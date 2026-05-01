@@ -1,0 +1,291 @@
+# Project Status
+
+Last updated: 2026-05-01
+
+## 当前项目目标
+
+Luma Music Player 是一个跨平台音乐播放器 MVP。当前重点是 Windows 桌面端本地音乐库能力：导入/扫描本地音频、解析 metadata、SQLite 持久化、重启后恢复授权和播放状态，并保留 Web/Demo 模式作为无 Tauri 环境的演示入口。
+
+## 当前技术栈
+
+- Frontend: React 18, TypeScript, Vite, Tailwind CSS.
+- State: Zustand.
+- Icons/UI helpers: lucide-react, clsx.
+- Desktop: Tauri v2.
+- Rust: Tauri commands, SQLite access, metadata parsing.
+- Database: SQLite via `rusqlite` bundled feature.
+- Metadata: `lofty`.
+- Packaging/deploy: npm scripts, Docker + Nginx for Web bundle.
+
+## 当前已完成功能
+
+- Demo/Web 音乐播放器基础 UI。
+- HTMLAudioElement 播放、暂停、上一首、下一首、进度、音量、静音。
+- 播放队列、Play Next、Add to Queue、队列移除、队列清空。
+- 播放模式：`sequence`、`repeat_all`、`repeat_one`、`shuffle`。
+- 本地文件导入。
+- 音乐文件夹递归扫描。
+- Rust metadata 解析和 fallback。
+- SQLite 本地音乐库持久化。
+- missing 文件状态检测和重新扫描同步。
+- 默认音乐文件夹保存和清除。
+- Tauri persisted-scope 授权恢复。
+- Liked Songs 持久化。
+- Recently Played / `playCount` / `lastPlayedAt`。
+- 播放状态恢复：队列、当前歌曲、进度、音量、静音、播放模式。
+- Playlists 播放列表：创建、编辑、删除、列表、详情、添加歌曲、移除歌曲、清空、播放。
+- Web/Demo 模式下播放状态和播放列表使用 `localStorage` fallback。
+
+## 当前未完成功能
+
+- 歌词。
+- iOS / mobile。
+- 系统托盘。
+- Windows 安装包/打包交付验证。
+- 播放列表拖拽排序 UI。
+- 专辑/歌手 metadata 深度编辑。
+- 音频波形、均衡器、跨设备同步。
+
+## 当前重要架构
+
+- `App.tsx` 启动时调用 `loadLibrary()`，再由 store 加载 settings、playlists、播放状态。
+- 前端所有播放器和曲库状态集中在 `src/store/playerStore.ts`。
+- 桌面端通过 `isTauri()` 分支调用 Tauri commands。
+- Web/Demo 模式跳过 Tauri API，使用 mock songs、内存状态和少量 `localStorage` fallback。
+- Rust database 层在每个 command 内打开 SQLite connection 并调用 `migrate()`，保证新表自动创建。
+- 本地音频播放 URL 由 `convertFileSrc(filePath)` 生成，依赖 Tauri asset protocol 和 persisted-scope。
+
+## 职责划分
+
+### Tauri
+
+- 初始化插件：fs、persisted-scope、dialog。
+- 注册 Rust commands。
+- 提供桌面窗口、asset protocol 和本地文件访问边界。
+
+### Rust
+
+- 解析本地音频 metadata。
+- 管理 SQLite 数据库迁移和查询。
+- 处理文件夹递归扫描。
+- 维护 missing 状态。
+- 通过 commands 给前端提供稳定 API。
+
+### SQLite
+
+- 保存本地歌曲、设置、播放状态、播放列表和播放列表歌曲关系。
+- 不保存真实音频文件内容。
+- 删除库记录或播放列表不会删除用户硬盘上的真实音乐文件。
+
+### React
+
+- 呈现播放器、曲库、专辑、歌手、喜欢、最近播放、播放列表和队列 UI。
+- 复用 `SongsView` 行操作，播放列表只增加轻量入口和移除操作。
+
+### Zustand
+
+- 集中管理歌曲、队列、播放状态、曲库视图、扫描状态、播放列表状态。
+- 桌面端调用 Tauri commands。
+- Web/Demo 模式使用 mock/localStorage fallback。
+
+## Web/Demo 模式和 Desktop 模式区别
+
+Desktop 模式：
+- `isTauri()` 为 true。
+- 使用 Tauri dialog 选择文件/文件夹。
+- 使用 Rust metadata 解析。
+- 使用 SQLite 持久化歌曲、设置、播放状态和播放列表。
+- 使用 persisted-scope 恢复本地文件授权。
+
+Web/Demo 模式：
+- `isTauri()` 为 false。
+- 加载 `mockSongs`。
+- 不调用 dialog、fs、SQLite、persisted-scope 或 Rust commands。
+- 播放状态和播放列表使用 browser `localStorage` fallback。
+- 本地导入/扫描只显示桌面端可用提示。
+
+## 当前数据库表结构
+
+### `songs`
+
+```text
+id TEXT PRIMARY KEY
+title TEXT NOT NULL
+artist TEXT NOT NULL
+album TEXT NOT NULL
+duration REAL NOT NULL DEFAULT 0
+cover_url TEXT NOT NULL
+file_path TEXT NOT NULL UNIQUE
+source TEXT NOT NULL
+extension TEXT NOT NULL
+file_size INTEGER NOT NULL DEFAULT 0
+liked INTEGER NOT NULL DEFAULT 0
+play_count INTEGER NOT NULL DEFAULT 0
+added_at TEXT NOT NULL
+last_played_at TEXT
+metadata_error TEXT
+missing INTEGER NOT NULL DEFAULT 0
+```
+
+Indexes:
+
+```text
+idx_songs_file_path(file_path)
+idx_songs_added_at(added_at)
+```
+
+### `settings`
+
+```text
+key TEXT PRIMARY KEY
+value TEXT NOT NULL
+updated_at TEXT NOT NULL
+```
+
+Known keys:
+
+```text
+default_music_folder
+playback_state
+```
+
+### `playlists`
+
+```text
+id TEXT PRIMARY KEY
+name TEXT NOT NULL
+description TEXT NOT NULL DEFAULT ''
+cover_url TEXT NOT NULL
+created_at TEXT NOT NULL
+updated_at TEXT NOT NULL
+```
+
+### `playlist_songs`
+
+```text
+playlist_id TEXT NOT NULL
+song_id TEXT NOT NULL
+added_at TEXT NOT NULL
+sort_order INTEGER NOT NULL DEFAULT 0
+PRIMARY KEY (playlist_id, song_id)
+FOREIGN KEY (playlist_id) REFERENCES playlists(id) ON DELETE CASCADE
+FOREIGN KEY (song_id) REFERENCES songs(id) ON DELETE CASCADE
+```
+
+Indexes:
+
+```text
+idx_playlist_songs_playlist_order(playlist_id, sort_order)
+idx_playlist_songs_song_id(song_id)
+```
+
+## 当前 Tauri Commands 列表
+
+Metadata:
+
+- `parse_audio_metadata`
+
+Library:
+
+- `load_library`
+- `save_imported_songs`
+- `remove_song_from_library`
+- `mark_song_missing`
+- `update_song_liked`
+- `record_song_played`
+- `scan_music_folder`
+
+Settings / playback:
+
+- `load_playback_state`
+- `save_playback_state`
+- `load_library_settings`
+- `set_default_music_folder`
+- `clear_default_music_folder`
+
+Playlists:
+
+- `create_playlist`
+- `update_playlist`
+- `delete_playlist`
+- `list_playlists`
+- `get_playlist_detail`
+- `add_song_to_playlist`
+- `remove_song_from_playlist`
+- `reorder_playlist_songs`
+
+## 当前关键文件说明
+
+- `src/App.tsx`: 应用入口，加载曲库并挂载主布局。
+- `src/store/playerStore.ts`: 核心 Zustand store，包含播放、曲库、扫描、设置、播放列表逻辑。
+- `src/components/LibraryPage.tsx`: 曲库主区域，按当前 tab 渲染歌曲/专辑/歌手/喜欢/最近播放/播放列表。
+- `src/components/SongsView.tsx`: 歌曲行列表和行级操作。
+- `src/components/AddToPlaylistMenu.tsx`: 歌曲行内添加到播放列表菜单。
+- `src/components/PlaylistsView.tsx`: 播放列表列表和创建表单。
+- `src/components/PlaylistDetailView.tsx`: 播放列表详情、编辑、播放、清空、移除歌曲、删除。
+- `src/components/ViewTabs.tsx`: 曲库 tab 入口。
+- `src/components/PlayerBar.tsx`: 底部播放器。
+- `src/components/QueuePanel.tsx`: 播放队列。
+- `src/hooks/useAudioPlayer.ts`: HTMLAudioElement 播放副作用。
+- `src-tauri/src/database.rs`: SQLite schema、library/settings/playback/playlists commands。
+- `src-tauri/src/metadata.rs`: metadata 解析。
+- `src-tauri/src/lib.rs`: Tauri 插件和 command 注册。
+- `src-tauri/tauri.conf.json`: Tauri app 配置。
+- `docker-compose.yml`: Web/Demo Docker 配置。
+- `README.md`: 用户和开发说明。
+- `DESKTOP_TESTING.md`: 桌面端验证流程。
+
+## 已知问题
+
+- 当前 `D:\musicplayer` 目录没有 `.git`，无法用 `git status` / `git diff` 追踪变更。
+- `npm run dev:desktop` 是长驻命令；自动化验证时需要启动、探活、再停止，不能等待自然退出。
+- 在非交互隐藏窗口方式启动 Tauri GUI 时，可能出现 Windows GUI 初始化失败；普通 `tauri dev` 编译链路和 Vite 服务已验证。
+- 桌面端播放列表只支持 SQLite `songs` 表里的本地曲库歌曲。Demo/mock 歌曲不在桌面端 SQLite 曲库中，不能持久加入桌面端播放列表；当前 UI/store/Rust 已明确限制并避免外键错误。
+- 本轮 Codex in-app browser backend 未发现可用 IAB，Web/Demo UI 验证改用本机 Chrome headless + DevTools Protocol。
+- `npm run tauri -- info` 会提示若干 Tauri 包 outdated，这是版本提示，不是当前功能错误。
+- `@tauri-apps/plugin-persisted-scope` JS 包未安装；当前项目通过 Rust plugin 注册 persisted-scope。
+- Docker build 依赖本机 Docker Desktop Linux engine；`docker compose config` 可在 daemon 未启动时验证配置。
+
+## 最新 Playlists 验证记录
+
+验证时间：2026-05-01。
+
+桌面端 SQLite 数据层验证：
+
+- 数据库：`C:\Users\Lan\AppData\Roaming\com.luma.musicplayer\library.sqlite3`。
+- 使用 `codex-playlist-verify-*` 临时播放列表验证，验证完成后已清理。
+- 创建播放列表成功。
+- 添加本地歌曲 `scan root one` 成功。
+- 重复添加同一首本地歌曲后关联数仍为 `1`。
+- 尝试把 Demo 歌曲 `fading-light` 写入桌面端 `playlist_songs` 被 SQLite 外键拒绝；这是预期限制。
+- 播放列表详情可包含 missing 本地歌曲；模拟播放队列过滤后只包含非 missing 歌曲。
+- 从播放列表移除歌曲成功。
+- 删除播放列表后 `playlist_songs` 关联为 `0`。
+- 删除播放列表前后 `songs` 表记录数保持 `4 -> 4`，真实音乐文件仍存在。
+- 关闭并重新打开 SQLite connection 后临时播放列表仍存在，确认持久化存储路径有效。
+
+桌面端启动验证：
+
+- `npm run dev:desktop` 在自动化后台验证中确认 Vite `http://localhost:1420` ready。
+- Rust/Tauri dev profile 编译完成。
+- 隐藏后台方式启动 GUI 进程返回 `STATUS_DLL_INIT_FAILED`；这是当前验证环境拉起 GUI 的限制，不是 Rust 编译失败。
+
+Web/Demo fallback 验证：
+
+- `npm run dev:web -- --port 1421` ready。
+- 使用 Chrome headless + DevTools Protocol 完成 UI 验证。
+- `window.__TAURI_INTERNALS__` 为 false。
+- 创建 Web fallback 播放列表成功。
+- 添加 Demo 歌曲 `doll` 成功。
+- 重复添加 `doll` 后 localStorage 关联数仍为 `1`。
+- 播放播放列表后 footer 当前歌曲为 `Doll`。
+- 从播放列表移除歌曲后关联数为 `0`。
+- 删除播放列表后 localStorage 播放列表数为 `0`。
+
+## 下一阶段建议
+
+- 先补端到端手工验证记录：真实桌面端创建播放列表、添加歌曲、重启恢复、播放、删除。
+- 再考虑播放列表拖拽排序 UI，复用已有 `reorder_playlist_songs` command。
+- 若继续扩大功能，优先拆小任务，避免改动 `playerStore.ts` 时同时重构 UI。
+- 若要做打包交付，单独建立 Windows build 验证任务。
+- 若要修复编码或文案问题，应作为独立文案清理任务，不要夹在功能开发里。

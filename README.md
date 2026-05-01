@@ -241,3 +241,38 @@ Web/Demo 模式使用 `localStorage` 保存同样的播放偏好。应用启动�
 - Playback mode switching works in Web mode.
 - Playback state is saved to `localStorage`.
 - Web mode does not call SQLite, dialog, fs, or persisted-scope commands.
+
+## Playlists 播放列表
+
+Playlists 用于把音乐库中的歌曲组织成自定义列表。桌面端会把播放列表保存到 SQLite；Web/Demo 模式会使用 `localStorage` fallback，方便在浏览器里验证交互。
+
+创建播放列表：
+
+1. 打开 Library 区域的 `Playlists` tab。
+2. 在创建表单中输入播放列表名称，可选填写描述。
+3. 点击 `Create`。
+
+添加歌曲到播放列表：
+
+1. 先至少创建一个播放列表。
+2. 回到 `Songs` tab。
+3. 在歌曲行右侧点击播放列表按钮。
+4. 如果只有一个播放列表，会直接加入；如果有多个播放列表，会弹出菜单选择目标列表。
+
+播放播放列表：
+
+1. 打开 `Playlists` tab。
+2. 点击播放列表卡片的 `Play`，或点击 `Open` 进入详情后点击 `Play`。
+3. 播放器会把该播放列表中的可播放歌曲作为当前队列。
+
+删除播放列表：
+
+1. 打开 `Playlists` tab。
+2. 在播放列表卡片点击删除按钮，或进入详情后点击 `Delete`。
+3. 删除播放列表只删除 SQLite 中的播放列表记录和歌曲关联。
+
+播放列表安全边界：
+
+- 从播放列表移除歌曲不会删除音乐库歌曲记录。
+- 删除播放列表不会删除真实音乐文件。
+- 从音乐库移除本地歌曲只删除 SQLite 曲库记录，不删除用户硬盘上的真实音乐文件。

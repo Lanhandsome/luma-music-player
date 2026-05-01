@@ -1,4 +1,5 @@
 import { Heart, ListPlus, Pause, Play, StepForward, Trash2 } from 'lucide-react';
+import { isTauri } from '@tauri-apps/api/core';
 import clsx from 'clsx';
 import type { Song } from '../types/music';
 import { formatDuration } from '../utils/time';
@@ -163,7 +164,14 @@ export function SongsView({
             </button>
 
             {showAddToPlaylist ? (
-              <AddToPlaylistMenu active={active} songId={song.id} songTitle={song.title} />
+              <AddToPlaylistMenu
+                active={active}
+                disabledReason={
+                  isTauri() && song.source !== 'local' ? 'Desktop playlists support local library songs only' : undefined
+                }
+                songId={song.id}
+                songTitle={song.title}
+              />
             ) : (
               <span className="hidden h-9 w-9 sm:block" />
             )}

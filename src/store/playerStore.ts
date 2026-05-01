@@ -924,9 +924,15 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     }
   },
   addSongToPlaylist: async (playlistId, songId) => {
+    const song = get().songs.find((item) => item.id === songId);
+
+    if (isTauri() && (!song || song.source !== 'local')) {
+      set({ playlistError: 'Desktop playlists support local library songs only' });
+      return;
+    }
+
     if (!isTauri()) {
       const storage = loadLocalPlaylistStorage();
-      const song = get().songs.find((item) => item.id === songId);
 
       if (!song) {
         set({ playlistError: 'Song not found' });

@@ -422,3 +422,202 @@ npm run dev:web -- --port 1421
 - 播放模式按钮可切换。
 - 播放状态写入 `localStorage`。
 - 没有调用 SQLite、dialog、fs 或 persisted-scope。
+
+## 13. Playlists 播放列表验证
+
+### 创建播放列表
+
+步骤：
+1. 运行 `npm run dev:desktop`。
+2. 进入 Library 区域的 `Playlists` tab。
+3. 在创建表单中输入名称，例如 `Desktop Smoke Test`。
+4. 可选填写描述。
+5. 点击 `Create`。
+
+预期：
+- 新播放列表出现在 Playlists 列表中。
+- SQLite `playlists` 表新增记录。
+- 新记录包含 `id`、`name`、`description`、`cover_url`、`created_at`、`updated_at`。
+
+### 添加歌曲
+
+步骤：
+1. 回到 `Songs` tab。
+2. 在任意歌曲行点击播放列表按钮。
+3. 如果存在多个播放列表，从弹出菜单中选择目标播放列表。
+4. 回到 `Playlists` tab 并打开该播放列表。
+
+预期：
+- 歌曲出现在播放列表详情中。
+- SQLite `playlist_songs` 表新增关联记录。
+- 重复添加同一首歌不会产生重复关联。
+- 歌曲仍保留在音乐库中。
+
+### 重启后播放列表仍存在
+
+步骤：
+1. 创建播放列表并添加至少一首歌。
+2. 关闭 Tauri 应用。
+3. 重新运行 `npm run dev:desktop`。
+4. 进入 `Playlists` tab。
+5. 打开之前创建的播放列表。
+
+预期：
+- 播放列表仍存在。
+- 已添加歌曲仍在播放列表详情中。
+- 歌曲顺序按 `playlist_songs.sort_order` 恢复。
+
+### 播放播放列表
+
+步骤：
+1. 打开包含歌曲的播放列表。
+2. 点击详情页 `Play` 按钮。
+
+预期：
+- 播放器队列替换为播放列表中的可播放歌曲。
+- 第一首可播放歌曲开始播放。
+- missing 歌曲不会导致播放器崩溃。
+- 后续播放仍遵循当前播放模式。
+
+### 移除歌曲
+
+步骤：
+1. 打开播放列表详情。
+2. 在歌曲行点击移除按钮。
+
+预期：
+- 歌曲从该播放列表详情中移除。
+- SQLite `playlist_songs` 对应关联被删除。
+- 音乐库中的歌曲记录仍存在。
+- 真实音乐文件不会被删除。
+
+### 删除播放列表
+
+步骤：
+1. 在 Playlists 卡片点击删除按钮，或打开详情后点击 `Delete`。
+2. 回到 Playlists 列表。
+
+预期：
+- 播放列表从 UI 中移除。
+- SQLite `playlists` 记录被删除。
+- SQLite `playlist_songs` 关联因外键 cascade 删除。
+- 音乐库歌曲记录仍存在。
+- 真实音乐文件不会被删除。
+
+### Web/Demo fallback 验证
+
+步骤：
+1. 运行：
+
+```powershell
+npm run dev:web -- --port 1421
+```
+
+2. 打开 `http://localhost:1421`。
+3. 确认 `window.__TAURI_INTERNALS__` 不存在。
+4. 在 `Playlists` tab 创建播放列表。
+5. 从 Demo 歌曲行添加歌曲。
+6. 打开播放列表并播放。
+7. 刷新页面后再次检查播放列表。
+8. 删除播放列表。
+
+预期：
+- Web/Demo 模式不调用 Tauri commands。
+- 播放列表使用 `localStorage` fallback。
+- 刷新页面后播放列表仍可恢复。
+- 删除播放列表只清除 Web fallback 数据。
+
+## 14. Playlists 本轮实测结果
+
+验证时间：2026-05-01。
+
+### 小修复
+
+发现的问题：
+- 桌面端播放列表使用 SQLite `playlist_songs.song_id -> songs.id` 外键。
+- Demo/mock 歌曲不在桌面端 SQLite `songs` 表中。
+- 修复前，桌面端 UI 仍允许尝试添加 Demo 歌曲，最后会得到数据库外键错误。
+
+已修复：
+- 桌面端 Demo 歌曲的“添加到播放列表”按钮现在会禁用，提示 `Desktop playlists support local library songs only`。
+- Store 的 `addSongToPlaylist` 在 Tauri 桌面端拒绝非 local 歌曲。
+- Rust `add_song_to_playlist` 在插入前检查 `songs` 表是否存在该歌曲，不存在时返回 `Song not found in local SQLite library`。
+
+限制说明：
+- 桌面端播放列表只支持本地曲库歌曲。
+- Web/Demo 模式仍支持 Demo 歌曲播放列表 fallback，并保存到浏览器 `localStorage`。
+
+### 桌面端 SQLite 验证
+
+验证数据库：
+
+```text
+C:\Users\Lan\AppData\Roaming\com.luma.musicplayer\library.sqlite3
+```
+
+验证方式：
+- 使用 `codex-playlist-verify-*` 临时播放列表。
+- 直接检查 SQLite 表结构、外键、重复插入、删除 cascade 和真实文件状态。
+- 验证完成后清理临时播放列表。
+
+结果：
+- 创建播放列表成功。
+- 添加本地歌曲 `scan root one` 成功。
+- 重复添加同一首歌后 `playlist_songs` 中关联数仍为 `1`。
+- 尝试添加 Demo 歌曲 `fading-light` 被 SQLite 外键拒绝，符合桌面端限制。
+- 添加已有 missing 本地歌曲后，详情查询可返回该歌曲；播放队列过滤逻辑只保留非 missing 歌曲。
+- 从播放列表移除歌曲成功。
+- 删除播放列表后 `playlist_songs` 关联数为 `0`。
+- 删除播放列表前后 `songs` 表数量保持 `4 -> 4`。
+- 删除播放列表不会删除真实音乐文件，验证文件仍存在：
+
+```text
+D:\musicplayer\desktop-test-audio\folder-scan-library\scan root one.mp3
+```
+
+- 关闭并重新打开 SQLite connection 后临时播放列表仍存在，验证持久化存储有效；后续已清理。
+
+### 桌面端启动验证
+
+命令：
+
+```powershell
+npm run dev:desktop
+```
+
+自动化后台验证结果：
+- Vite dev server 在 `http://localhost:1420` ready。
+- Rust/Tauri dev profile 编译完成。
+- 命令为长驻进程，验证后已清理子进程。
+- 当前环境用隐藏后台方式拉起 Tauri GUI 时返回：
+
+```text
+STATUS_DLL_INIT_FAILED
+```
+
+说明：
+- 该错误发生在 Windows GUI 进程初始化阶段。
+- 本轮已确认不是 TypeScript 或 Rust 编译错误。
+- 需要人工桌面交互时，建议在可见终端中直接运行 `npm run dev:desktop`。
+
+### Web/Demo fallback 实测
+
+命令：
+
+```powershell
+npm run dev:web -- --port 1421
+```
+
+验证方式：
+- 使用本机 Chrome headless + DevTools Protocol。
+- 由于本轮 Codex in-app browser backend 未发现可用 IAB，未使用 in-app browser 点击验证。
+
+结果：
+- `window.__TAURI_INTERNALS__` 为 false。
+- 创建 Web fallback 播放列表成功。
+- 从 Demo 歌曲行添加 `Doll` 成功。
+- 重复添加 `Doll` 后 localStorage 中关联数仍为 `1`。
+- 点击播放播放列表后，底部播放器当前歌曲显示 `Doll`。
+- 从播放列表移除歌曲后关联数为 `0`。
+- 删除播放列表后 localStorage 播放列表数为 `0`。
+- Web/Demo fallback 未依赖 SQLite 或 Tauri commands。

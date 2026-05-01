@@ -509,6 +509,17 @@ pub fn add_song_to_playlist(
         return Err("Playlist not found".to_string());
     }
 
+    let song_exists = conn
+        .query_row(
+            "SELECT COUNT(1) FROM songs WHERE id = ?1",
+            params![&song_id],
+            |row| row.get::<_, i64>(0),
+        )
+        .map_err(|error| format!("Unable to check playlist song: {error}"))?;
+    if song_exists == 0 {
+        return Err("Song not found in local SQLite library".to_string());
+    }
+
     let next_sort_order = conn
         .query_row(
             "SELECT COALESCE(MAX(sort_order) + 1, 0) FROM playlist_songs WHERE playlist_id = ?1",

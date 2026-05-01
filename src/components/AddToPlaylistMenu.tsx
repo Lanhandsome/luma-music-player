@@ -7,12 +7,14 @@ type AddToPlaylistMenuProps = {
   songId: string;
   songTitle: string;
   active: boolean;
+  disabledReason?: string;
 };
 
-export function AddToPlaylistMenu({ songId, songTitle, active }: AddToPlaylistMenuProps) {
+export function AddToPlaylistMenu({ songId, songTitle, active, disabledReason }: AddToPlaylistMenuProps) {
   const [open, setOpen] = useState(false);
   const playlists = usePlayerStore((state) => state.playlists);
   const addSongToPlaylist = usePlayerStore((state) => state.addSongToPlaylist);
+  const disabled = playlists.length === 0 || Boolean(disabledReason);
 
   const addToPlaylist = (playlistId: string) => {
     void addSongToPlaylist(playlistId, songId);
@@ -20,7 +22,7 @@ export function AddToPlaylistMenu({ songId, songTitle, active }: AddToPlaylistMe
   };
 
   const handleClick = () => {
-    if (playlists.length === 0) {
+    if (disabled) {
       return;
     }
 
@@ -42,9 +44,9 @@ export function AddToPlaylistMenu({ songId, songTitle, active }: AddToPlaylistMe
             ? 'text-white/72 hover:bg-white/10 hover:text-white'
             : 'text-zinc-400 hover:bg-zinc-200 hover:text-zinc-950',
         )}
-        disabled={playlists.length === 0}
+        disabled={disabled}
         onClick={handleClick}
-        title={playlists.length === 0 ? 'Create a playlist first' : 'Add to Playlist'}
+        title={disabledReason ?? (playlists.length === 0 ? 'Create a playlist first' : 'Add to Playlist')}
         type="button"
       >
         {open ? <ChevronDown size={16} /> : <FolderPlus size={16} />}
