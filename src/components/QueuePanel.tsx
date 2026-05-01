@@ -1,0 +1,106 @@
+import { Trash2, X } from 'lucide-react';
+import clsx from 'clsx';
+import { usePlayerStore } from '../store/playerStore';
+import { formatDuration } from '../utils/time';
+
+export function QueuePanel() {
+  const queue = usePlayerStore((state) => state.queue);
+  const currentIndex = usePlayerStore((state) => state.currentIndex);
+  const currentSong = usePlayerStore((state) => state.currentSong());
+  const selectQueueIndex = usePlayerStore((state) => state.selectQueueIndex);
+  const removeFromQueue = usePlayerStore((state) => state.removeFromQueue);
+  const clearQueue = usePlayerStore((state) => state.clearQueue);
+
+  if (!currentSong) {
+    return null;
+  }
+
+  return (
+    <aside className="hidden h-full w-80 shrink-0 border-l border-zinc-200/80 bg-white/76 px-4 py-6 backdrop-blur-xl xl:block">
+      <div className="mb-6 flex items-start justify-between gap-3">
+        <div>
+          <p className="text-sm font-semibold text-zinc-400">Current</p>
+          <h3 className="text-xl font-semibold text-zinc-950">播放队列</h3>
+        </div>
+        <button
+          aria-label="清空队列"
+          className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-950"
+          onClick={clearQueue}
+          title="清空队列"
+          type="button"
+        >
+          <Trash2 size={16} />
+        </button>
+      </div>
+
+      <div className="rounded-[24px] bg-zinc-950 p-4 text-white shadow-soft">
+        <img
+          alt={`${currentSong.album} cover`}
+          className={clsx('aspect-square w-full rounded-[20px] object-cover', currentSong.missing ? 'grayscale' : '')}
+          src={currentSong.coverUrl}
+        />
+        <h4 className="mt-4 truncate text-lg font-semibold">{currentSong.title}</h4>
+        <p className="mt-1 truncate text-sm text-white/62">
+          {currentSong.missing ? '文件不存在或权限已失效' : currentSong.artist}
+        </p>
+      </div>
+
+      <div className="mt-6 space-y-2">
+        {queue.map((song, index) => {
+          const active = index === currentIndex;
+
+          return (
+            <div
+              key={`${song.id}-${index}`}
+              className={clsx(
+                'group grid grid-cols-[44px_1fr_auto] items-center gap-3 rounded-2xl p-2 transition',
+                active ? 'bg-zinc-950 text-white' : 'hover:bg-zinc-100',
+                song.missing && !active ? 'opacity-70' : '',
+              )}
+            >
+              <button className="contents" onClick={() => selectQueueIndex(index)} type="button">
+                <img
+                  alt={`${song.album} cover`}
+                  className={clsx('h-11 w-11 rounded-xl object-cover', song.missing ? 'grayscale' : '')}
+                  src={song.coverUrl}
+                />
+                <span className="min-w-0 text-left">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className="block truncate text-sm font-semibold">{song.title}</span>
+                    {song.missing ? (
+                      <span
+                        className={clsx(
+                          'shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold',
+                          active ? 'bg-white/12 text-white/75' : 'bg-[#f04f5f]/10 text-[#b42334]',
+                        )}
+                      >
+                        Missing
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className={clsx('block truncate text-xs', active ? 'text-white/62' : 'text-zinc-500')}>
+                    {formatDuration(song.duration)}
+                  </span>
+                </span>
+              </button>
+
+              <button
+                aria-label={`从队列移除 ${song.title}`}
+                className={clsx(
+                  'flex h-8 w-8 items-center justify-center rounded-full opacity-0 transition group-hover:opacity-100',
+                  active
+                    ? 'text-white/62 hover:bg-white/10 hover:text-white'
+                    : 'text-zinc-400 hover:bg-zinc-200 hover:text-zinc-950',
+                )}
+                onClick={() => removeFromQueue(index)}
+                type="button"
+              >
+                <X size={15} />
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </aside>
+  );
+}

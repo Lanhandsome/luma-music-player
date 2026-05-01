@@ -1,0 +1,424 @@
+# 桌面端本地音乐库验证
+
+本文档记录 Windows 桌面端本地音乐导入、metadata 解析、SQLite 持久化、音乐文件夹扫描、missing 同步、persisted-scope 授权恢复，以及重启后播放的验证流程。
+
+## 1. 环境检查
+
+必需组件：
+
+- Windows 10 / 11 x64
+- WebView2 Runtime
+- Node.js 20+
+- npm 10+
+- Rust stable toolchain
+- Visual Studio 2022 Build Tools
+- MSVC
+- Windows SDK
+
+检查命令：
+
+```powershell
+node --version
+npm --version
+rustc --version
+cargo --version
+rustup --version
+npm run tauri -- info
+```
+
+本机验证结果：
+
+- WebView2：通过，版本 `147.0.3912.86`
+- MSVC：通过，Visual Studio Build Tools 2022
+- `rustc`：通过，`1.95.0`
+- `cargo`：通过，`1.95.0`
+- `rustup`：通过，`1.29.0`
+- Tauri plugins：`tauri-plugin-dialog 2.7.0`、`tauri-plugin-fs 2.5.0`、`tauri-plugin-persisted-scope 2.3.6`
+
+说明：`npm run tauri -- info` 会显示 `@tauri-apps/plugin-persisted-scope` 未安装。该 npm 包当前不存在，本项目通过 Rust crate 注册 persisted-scope。
+
+## 2. 启动桌面端
+
+```powershell
+npm install
+npm run dev:desktop
+```
+
+预期：
+
+- Vite dev server 运行在 `http://localhost:1420`
+- Tauri 窗口打开，标题为 `Luma Music Player`
+- 控制台出现 SQLite 初始化日志：
+
+```text
+[LumaPlayer] SQLite library initialized at C:\Users\Lan\AppData\Roaming\com.luma.musicplayer\library.sqlite3
+```
+
+如果当前终端识别不到 Rust / Cargo，可以刷新 PATH：
+
+```powershell
+$env:Path = [Environment]::GetEnvironmentVariable('Path','User') + ';' + [Environment]::GetEnvironmentVariable('Path','Machine')
+```
+
+## 3. Tauri 插件与权限
+
+插件注册顺序在 `src-tauri/src/lib.rs`：
+
+```rust
+.plugin(tauri_plugin_fs::init())
+.plugin(tauri_plugin_persisted_scope::init())
+.plugin(tauri_plugin_dialog::init())
+```
+
+`persisted-scope` 必须在 `fs` 插件之后注册，本项目已满足。
+
+`src-tauri/capabilities/default.json` 应包含：
+
+```json
+["core:default", "dialog:default", "fs:default"]
+```
+
+`src-tauri/tauri.conf.json` 已启用 asset protocol：
+
+```json
+"assetProtocol": {
+  "enable": true,
+  "scope": []
+}
+```
+
+当前 `csp` 为 `null`。若以后启用严格 CSP，至少需要允许：
+
+```text
+media-src 'self' asset: http://asset.localhost
+img-src 'self' asset: http://asset.localhost data:
+```
+
+## 4. SQLite 数据库
+
+Windows 默认位置：
+
+```text
+%APPDATA%\com.luma.musicplayer\library.sqlite3
+```
+
+本机实测：
+
+```text
+C:\Users\Lan\AppData\Roaming\com.luma.musicplayer\library.sqlite3
+```
+
+同目录还会保存：
+
+```text
+.persisted-scope
+.persisted-scope-asset
+```
+
+`songs` 表字段：
+
+```text
+id, title, artist, album, duration, coverUrl, filePath, source,
+extension, fileSize, liked, playCount, addedAt, lastPlayedAt,
+metadataError, missing
+```
+
+`settings` 表保存：
+
+```text
+default_music_folder
+```
+
+## 5. 音乐文件夹扫描验证
+
+支持格式：
+
+```text
+mp3, flac, wav, m4a, aac, ogg
+```
+
+步骤：
+
+1. 准备一个测试音乐文件夹。
+2. 在根目录放至少 2 首 MP3。
+3. 在子文件夹里放至少 1 首 MP3。
+4. 运行 `npm run dev:desktop`。
+5. 点击“扫描文件夹”或“设置文件夹”。
+6. 选择测试音乐文件夹。
+
+预期：
+
+- Rust 侧递归扫描子文件夹。
+- 支持格式写入 SQLite。
+- 非音频文件忽略。
+- 已存在的 `filePath` 跳过，不重复写入。
+- UI 显示扫描进度。
+
+扫描进度字段：
+
+- 当前正在扫描的路径
+- 总文件数
+- 已处理数量
+- 成功导入数量
+- 跳过重复数量
+- 解析失败数量
+- 缺失或无权限数量
+
+本轮实测：
+
+- 测试目录：`D:\musicplayer\desktop-test-audio\folder-scan-library`
+- 根目录 MP3：2 首
+- 子文件夹 MP3：1 首
+- 扫描结果：`total=3, imported=3, skipped=0`
+- 重复扫描结果：`total=3, imported=0, skipped=3`
+- 默认音乐文件夹写入 `settings.default_music_folder`
+
+## 6. missing 同步验证
+
+步骤：
+
+1. 扫描音乐文件夹并确认歌曲进入 SQLite。
+2. 删除其中一个真实音频文件。
+3. 点击“重新扫描”。
+4. 恢复该真实音频文件。
+5. 再次点击“重新扫描”。
+
+预期：
+
+- 删除文件后，数据库记录保留，`missing = true`。
+- UI 显示“缺失”和“文件不存在或权限已失效”。
+- 恢复文件后，重新扫描会将 `missing` 改回 `false`。
+- 不会自动删除数据库记录。
+
+本轮实测：
+
+- 删除 `scan root two.mp3` 后重新扫描，SQLite 中该记录 `missing = 1`。
+- 恢复 `scan root two.mp3` 后重新扫描，SQLite 中该记录 `missing = 0`。
+
+## 7. 重启后默认文件夹验证
+
+步骤：
+
+1. 完成一次文件夹扫描。
+2. 关闭 Tauri 应用。
+3. 确认生成：
+
+```text
+.persisted-scope
+.persisted-scope-asset
+```
+
+4. 重新运行 `npm run dev:desktop`。
+5. 确认“音乐文件夹”区域仍显示默认文件夹。
+6. 直接点击“重新扫描”。
+7. 播放扫描导入的本地歌曲。
+
+本轮实测：
+
+- 重启后默认文件夹仍从 SQLite settings 加载。
+- 重启后直接“重新扫描”成功，未再次选择文件夹。
+- 重启后播放扫描导入的 `scan root one.mp3` 成功。
+- `playCount` 从 `0` 更新为 `1`，`lastPlayedAt` 更新。
+
+## 8. 手动文件导入验证
+
+基础用例：
+
+| 用例 | 操作 | 预期 |
+| --- | --- | --- |
+| 单文件导入 | 选择一个 `mp3` | 歌曲进入列表，写入 SQLite |
+| 批量导入 | 一次选择多个支持格式文件 | 支持格式全部进入列表 |
+| 重复导入 | 再次选择同一个文件 | 不重复写入，提示跳过重复 |
+| 取消选择 | 打开选择器后取消 | 不报错，不改变曲库 |
+| 不支持格式 | 强制选择非音频文件 | 前端过滤并提示支持格式 |
+| 播放导入歌曲 | 点击导入歌曲播放 | 播放器切换到该歌曲并播放 |
+
+路径兼容性建议测试：
+
+```text
+D:\Music Test\song with spaces.mp3
+D:\音乐测试\中文歌曲.mp3
+D:\Music Test\中文 路径 [测试] #1\track (demo) - 01.mp3
+D:\Music Test\Symbols & Mix\demo+mix_01.flac
+```
+
+## 9. Web / Docker 验证
+
+Web 模式：
+
+```powershell
+npm run dev:web
+```
+
+预期：
+
+- 页面正常加载 Demo 曲库。
+- 非 Tauri 环境跳过 SQLite。
+- 点击“导入音乐”显示桌面端可用提示。
+- 点击“扫描文件夹”显示桌面端可用提示。
+- 不会调用 Tauri dialog、SQLite command、fs 或 persisted-scope。
+
+Docker 配置检查：
+
+```powershell
+docker compose config
+```
+
+本轮实测：
+
+- `npm run build` 通过，Web bundle 构建成功。
+- `docker compose config` 通过。
+- `docker compose build` 未完成，原因是 Docker Desktop Linux engine 未启动：
+
+```text
+open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified
+```
+
+## 10. 重置本地音乐库
+
+关闭应用后删除 SQLite：
+
+```powershell
+Remove-Item "$env:APPDATA\com.luma.musicplayer\library.sqlite3*" -Force
+```
+
+如果也要重置本地文件授权 scope：
+
+```powershell
+Remove-Item "$env:APPDATA\com.luma.musicplayer\.persisted-scope*" -Force
+```
+
+这不会删除真实音乐文件。
+
+## 11. 本轮命令验证结果
+
+```powershell
+npm run typecheck
+npm run build
+cd src-tauri
+cargo check
+cd ..
+npm run tauri -- info
+npm run dev:desktop
+docker compose config
+```
+
+结果：
+
+- `npm run typecheck`：通过。
+- `npm run build`：通过。
+- `cargo check`：通过。
+- `npm run tauri -- info`：通过。
+- `npm run dev:desktop`：通过。
+- `docker compose config`：通过。
+- `docker compose build`：未通过，Docker daemon 未启动；不是项目代码错误。
+
+## 12. Liked Songs / Recently Played / 播放模式验证
+
+### Liked Songs
+
+步骤：
+1. 运行 `npm run dev:desktop`。
+2. 在 Songs 中点击任意本地歌曲右侧爱心。
+3. 切换到 `Liked Songs`。
+4. 关闭应用并重新运行 `npm run dev:desktop`。
+5. 再次进入 `Liked Songs`。
+6. 点击同一首歌曲的爱心取消喜欢。
+
+预期：
+- 被喜欢的歌曲立即出现在 Liked Songs。
+- SQLite `songs.liked` 从 `0` 更新为 `1`。
+- 重启后 liked 状态仍然存在。
+- 取消喜欢后，Liked Songs 页面立即同步移除。
+- Web/Demo 模式只在内存中模拟 liked，不触发 Tauri command。
+
+### Recently Played
+
+步骤：
+1. 播放任意一首歌曲，确认音频实际开始播放。
+2. 切换到 `Recently Played`。
+3. 连续播放另一首歌曲。
+
+预期：
+- 播放成功后 `playCount` 增加。
+- `lastPlayedAt` 写入最近一次播放时间。
+- Recently Played 按 `lastPlayedAt` 倒序显示。
+- missing 歌曲显示 Missing 状态，点击不会导致播放器崩溃。
+
+### 播放模式
+
+步骤：
+1. 点击底部播放栏的播放模式按钮。
+2. 依次确认模式切换顺序：
+
+```text
+sequence -> repeat_all -> repeat_one -> shuffle
+```
+
+预期：
+- `sequence`：队列末尾后停止。
+- `repeat_all`：队列末尾后回到第一首。
+- `repeat_one`：当前歌曲结束后从头继续。
+- `shuffle`：随机下一首，尽量不连续重复当前歌曲。
+- 重启应用后播放模式恢复。
+
+### 播放队列
+
+步骤：
+1. 在歌曲行点击 `Play Next`。
+2. 在歌曲行点击 `Add to Queue`。
+3. 在 QueuePanel 点击队列歌曲。
+4. 从 QueuePanel 移除歌曲。
+5. 点击 QueuePanel 右上角清空队列按钮。
+
+预期：
+- Play Next 会把歌曲插到当前歌曲后面。
+- Add to Queue 会把歌曲追加到队列末尾。
+- 当前播放歌曲在队列中高亮。
+- 移除队列歌曲不删除音乐库记录和真实文件。
+- 清空队列保留当前播放歌曲，避免播放器进入异常状态。
+
+### 播放状态恢复
+
+步骤：
+1. 设置音量。
+2. 切换播放模式。
+3. 调整播放进度。
+4. 修改队列。
+5. 关闭应用并重新运行 `npm run dev:desktop`。
+
+预期：
+- SQLite `settings.playback_state` 保存当前歌曲、队列、音量、静音、播放模式和 `currentTime`。
+- 应用启动后恢复状态，但不会自动播放。
+- 点击播放后从恢复进度继续。
+- 如果恢复的当前歌曲 missing，播放器显示提示并保持停止。
+
+### 本阶段实测结果
+
+- `npm run typecheck`：通过。
+- `npm run build`：通过。
+- `cargo check`：通过。
+- `npm run tauri -- info`：通过。
+- `npm run dev:desktop`：通过，Tauri 窗口打开并加载 SQLite 本地库。
+- Liked Songs：`scan root two` 喜欢后写入 SQLite，重启后仍出现在 Liked Songs；取消喜欢后 `songs.liked = 0`。
+- Recently Played：真实点击播放 `scan root one` 后，`playCount` 从 `1` 更新到 `2`，`lastPlayedAt` 更新。
+- 播放状态恢复：重启后恢复当前歌曲 `scan root one`、进度 `0:05`、音量 `0.33`、播放模式 `repeat_one`，且不会自动播放。
+- 队列：`Play Next` 和 `Add to Queue` 可把 `scan child 三` 加入队列，重启后队列仍恢复。
+- 播放模式：已验证 `repeat_one` next 保持当前、`shuffle` next 不连续重复当前、`sequence` 队尾停止、`repeat_all` 队尾回到队首。
+- Web/Demo：生产构建通过，非 Tauri 路径通过 `isTauri()` 分支跳过 SQLite / dialog / fs / persisted-scope 调用。
+
+## Web/Demo Smoke Test
+
+本轮补充了纯 Web 模式验证：
+
+```powershell
+npm run dev:web -- --port 1421
+```
+
+验证结果：
+- Demo 曲库正常加载。
+- `window.__TAURI_INTERNALS__` 不存在，确认不是 Tauri runtime。
+- Liked Songs 可在内存中模拟喜欢状态。
+- 播放模式按钮可切换。
+- 播放状态写入 `localStorage`。
+- 没有调用 SQLite、dialog、fs 或 persisted-scope。

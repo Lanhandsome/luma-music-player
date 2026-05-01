@@ -1,0 +1,40 @@
+mod database;
+mod metadata;
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_fs::init())
+        .plugin(tauri_plugin_persisted_scope::init())
+        .plugin(tauri_plugin_dialog::init())
+        .setup(|app| {
+            database::init_database(app.handle())
+                .map_err(|error| std::io::Error::new(std::io::ErrorKind::Other, error))?;
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            metadata::parse_audio_metadata,
+            database::load_library,
+            database::save_imported_songs,
+            database::remove_song_from_library,
+            database::mark_song_missing,
+            database::update_song_liked,
+            database::record_song_played,
+            database::create_playlist,
+            database::update_playlist,
+            database::delete_playlist,
+            database::list_playlists,
+            database::get_playlist_detail,
+            database::add_song_to_playlist,
+            database::remove_song_from_playlist,
+            database::reorder_playlist_songs,
+            database::load_playback_state,
+            database::save_playback_state,
+            database::load_library_settings,
+            database::set_default_music_folder,
+            database::clear_default_music_folder,
+            database::scan_music_folder,
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}
