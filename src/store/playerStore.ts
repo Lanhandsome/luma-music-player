@@ -217,8 +217,8 @@ type PlayerState = {
 };
 
 const initialSong = mockSongs[0];
-const missingFileMessage = '文件不存在或权限已失效';
-const desktopOnlyScanMessage = '文件夹扫描仅桌面端支持';
+const missingFileMessage = 'File missing or permission expired. Rescan the library or remove this record.';
+const desktopOnlyScanMessage = 'Folder scanning is only available in the desktop app.';
 const playbackStateStorageKey = 'luma-music-player.playback-state';
 const playlistStorageKey = 'luma-music-player.playlists';
 const playbackPreferencesStorageKey = 'luma-music-player.playback-preferences';
@@ -682,7 +682,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       logger.error('Failed to load SQLite music library', error);
       set({
         libraryLoaded: true,
-        libraryError: message || '无法加载本地音乐库',
+        libraryError: message || 'Unable to load the local music library.',
       });
       await get().restorePlaybackState();
     }
@@ -737,7 +737,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     } catch (error) {
       logger.error('Failed to persist imported songs', error);
       set({
-        playbackError: error instanceof Error ? error.message : '导入音乐失败',
+        playbackError: error instanceof Error ? error.message : 'Music import failed.',
       });
       return { saved: 0, skipped: 0, parseFailed: localSongs.length, songs: [] };
     }
@@ -770,7 +770,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     }
 
     const initialProgress = {
-      ...emptyScanProgress(selectedFolder, '正在扫描音乐文件夹'),
+      ...emptyScanProgress(selectedFolder, 'Scanning music folder...'),
       isScanning: true,
     };
     set({
@@ -814,7 +814,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
             skipped: result.skipped,
             parseFailed: result.parseFailed,
             missingOrNoAccess: result.missingOrNoAccess,
-            message: '扫描完成',
+            message: 'Scan complete.',
           },
         };
       });
@@ -827,9 +827,9 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       logger.error('Music folder scan failed', error);
       set({
         isScanning: false,
-        scanError: message || '扫描音乐文件夹失败',
+        scanError: message || 'Music folder scan failed.',
         scanProgress: {
-          ...emptyScanProgress(selectedFolder, message || '扫描音乐文件夹失败'),
+          ...emptyScanProgress(selectedFolder, message || 'Music folder scan failed.'),
           isScanning: false,
         },
       });
@@ -859,7 +859,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     } catch (error) {
       logger.error('Failed to clear default music folder', error);
       set({
-        scanError: error instanceof Error ? error.message : '清除默认音乐文件夹失败',
+        scanError: error instanceof Error ? error.message : 'Failed to clear the default music folder.',
       });
     }
   },
@@ -1482,7 +1482,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     } catch (error) {
       logger.error('Failed to remove song record from SQLite library', error);
       set({
-        playbackError: error instanceof Error ? error.message : '移除音乐库记录失败',
+        playbackError: error instanceof Error ? error.message : 'Failed to remove the library record.',
       });
       return false;
     }
@@ -1519,7 +1519,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       } catch (error) {
         logger.error('Failed to persist liked state', { songId, liked, error });
         set({
-          playbackError: error instanceof Error ? error.message : '保存喜欢状态失败',
+          playbackError: error instanceof Error ? error.message : 'Failed to save liked state.',
         });
         return;
       }

@@ -55,7 +55,7 @@ export function LibraryPage() {
       <div className="mb-4 flex flex-col gap-4 px-1 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="text-sm font-semibold text-zinc-400">Library</p>
-          <h3 className="text-xl font-semibold text-zinc-950">音乐库</h3>
+          <h3 className="text-xl font-semibold text-zinc-950">Music Library</h3>
           <p className="mt-1 text-sm text-zinc-500">
             {librarySummary}
           </p>
@@ -69,21 +69,21 @@ export function LibraryPage() {
 
       {!libraryLoaded ? (
         <div className="mb-4 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-500">
-          正在加载本地音乐库...
+          Loading local music library...
         </div>
       ) : null}
 
       {libraryError ? (
         <div className="mb-4 rounded-2xl border border-[#f04f5f]/25 bg-[#f04f5f]/8 px-4 py-3 text-sm text-[#b42334]">
-          本地音乐库加载失败：{libraryError}
+          Local music library failed to load: {libraryError}
         </div>
       ) : null}
 
       {libraryLoaded && importedSongs.length === 0 && !searchQuery ? (
         <div className="mb-4 rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 px-4 py-4">
-          <p className="text-sm font-semibold text-zinc-800">本地音乐库为空</p>
+          <p className="text-sm font-semibold text-zinc-800">No local songs yet</p>
           <p className="mt-1 text-sm text-zinc-500">
-            可以从右上角导入音乐，或扫描一个音乐文件夹；Web 模式会继续显示 Demo 歌曲。
+            Import audio files or scan a music folder to build your desktop library. Web/Demo mode keeps demo songs available.
           </p>
         </div>
       ) : null}
@@ -91,7 +91,7 @@ export function LibraryPage() {
       {libraryView === 'playlists' ? (
         <PlaylistsView />
       ) : songs.length === 0 ? (
-        <EmptyState title="音乐库为空" description="导入本地音乐或扫描音乐文件夹后，歌曲会显示在这里。" />
+        <EmptyState title="No songs yet" description="Import local audio files or scan a music folder, then songs will appear here." />
       ) : libraryView === 'albums' ? (
         <AlbumsView albums={albums} />
       ) : libraryView === 'artists' ? (

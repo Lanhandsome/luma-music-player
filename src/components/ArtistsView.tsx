@@ -25,11 +25,11 @@ export function ArtistsView({ artists }: ArtistsViewProps) {
               onClick={() => selectArtist(null)}
               type="button"
             >
-              返回歌手
+              Back to Artists
             </button>
           }
-          description="当前搜索条件下没有这个歌手的歌曲。"
-          title="歌手不在结果中"
+          description="This artist has no songs under the current search."
+          title="Artist not in results"
         />
       );
     }
@@ -38,7 +38,7 @@ export function ArtistsView({ artists }: ArtistsViewProps) {
   }
 
   if (artists.length === 0) {
-    return <EmptyState title="没有匹配歌手" description="换一个歌曲、歌手、专辑或格式关键词后再试。" />;
+    return <EmptyState title="No matching artists" description="Try another song, artist, album, or format keyword." />;
   }
 
   return (
@@ -56,7 +56,7 @@ export function ArtistsView({ artists }: ArtistsViewProps) {
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold text-zinc-950">{artist.artist}</span>
             <span className="mt-1 block text-xs text-zinc-500">
-              {artist.songCount} 首歌 · {artist.albumCount} 张专辑
+              {artist.songCount} songs · {artist.albumCount} albums
             </span>
             <span className="mt-1 block text-xs text-zinc-400">{formatDuration(artist.totalDuration)}</span>
           </span>

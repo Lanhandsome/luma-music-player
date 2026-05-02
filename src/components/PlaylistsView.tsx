@@ -47,6 +47,16 @@ export function PlaylistsView() {
     }
   };
 
+  const confirmDeletePlaylist = (playlistId: string, playlistName: string) => {
+    const confirmed = window.confirm(
+      `Delete "${playlistName}"? This removes the playlist only. It will not delete songs or real music files from disk.`,
+    );
+
+    if (confirmed) {
+      void deletePlaylist(playlistId);
+    }
+  };
+
   return (
     <div className="space-y-4">
       <form className="grid gap-3 rounded-2xl bg-zinc-50 p-3 ring-1 ring-zinc-200/80 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_auto]" onSubmit={submitPlaylist}>
@@ -63,7 +73,8 @@ export function PlaylistsView() {
           value={description}
         />
         <button
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-45"
+          disabled={!name.trim()}
           type="submit"
         >
           <Plus size={16} />
@@ -128,7 +139,7 @@ export function PlaylistsView() {
                   </button>
                   <button
                     className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-400 transition hover:bg-[#f04f5f]/10 hover:text-[#b42334]"
-                    onClick={() => void deletePlaylist(playlist.id)}
+                    onClick={() => confirmDeletePlaylist(playlist.id, playlist.name)}
                     title="Delete"
                     type="button"
                   >

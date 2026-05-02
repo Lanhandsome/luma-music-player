@@ -13,7 +13,7 @@ export function ScanMusicFolderButton() {
       type="button"
     >
       {isScanning ? <Loader2 className="animate-spin" size={17} /> : <FolderSearch size={17} />}
-      <span>{isScanning ? '扫描中' : '扫描文件夹'}</span>
+      <span>{isScanning ? 'Scanning' : 'Scan Folder'}</span>
     </button>
   );
 }

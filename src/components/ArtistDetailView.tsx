@@ -27,14 +27,14 @@ export function ArtistDetailView({ artist, onBack }: ArtistDetailViewProps) {
         <p className="text-sm font-semibold text-zinc-400">Artist</p>
         <h3 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-950">{artist.artist}</h3>
         <p className="mt-2 text-sm text-zinc-500">
-          {artist.songCount} 首歌 · {artist.albumCount} 张专辑 · {formatDuration(artist.totalDuration)}
+          {artist.songCount} songs · {artist.albumCount} albums · {formatDuration(artist.totalDuration)}
         </p>
       </div>
 
       <div>
         <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-zinc-500">
           <Disc3 size={16} />
-          专辑
+          Albums
         </div>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {artist.albums.map((album) => (
@@ -46,7 +46,7 @@ export function ArtistDetailView({ artist, onBack }: ArtistDetailViewProps) {
             >
               <img alt={`${album.album} cover`} className="aspect-square w-full rounded-xl object-cover" src={album.coverUrl} />
               <p className="mt-2 truncate text-sm font-semibold text-zinc-900">{album.album}</p>
-              <p className="mt-1 text-xs text-zinc-400">{album.songCount} 首</p>
+              <p className="mt-1 text-xs text-zinc-400">{album.songCount} songs</p>
             </button>
           ))}
         </div>

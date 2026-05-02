@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronDown, FolderPlus } from 'lucide-react';
 import clsx from 'clsx';
 import { usePlayerStore } from '../store/playerStore';
@@ -14,12 +14,24 @@ export function AddToPlaylistMenu({ songId, songTitle, active, disabledReason }:
   const [open, setOpen] = useState(false);
   const playlists = usePlayerStore((state) => state.playlists);
   const addSongToPlaylist = usePlayerStore((state) => state.addSongToPlaylist);
+  const [notice, setNotice] = useState('');
   const disabled = playlists.length === 0 || Boolean(disabledReason);
 
   const addToPlaylist = (playlistId: string) => {
+    const playlist = playlists.find((item) => item.id === playlistId);
     void addSongToPlaylist(playlistId, songId);
+    setNotice(playlist ? `Added to ${playlist.name}. Duplicates are skipped.` : 'Added to playlist.');
     setOpen(false);
   };
+
+  useEffect(() => {
+    if (!notice) {
+      return;
+    }
+
+    const timeout = window.setTimeout(() => setNotice(''), 2800);
+    return () => window.clearTimeout(timeout);
+  }, [notice]);
 
   const handleClick = () => {
     if (disabled) {
@@ -65,6 +77,12 @@ export function AddToPlaylistMenu({ songId, songTitle, active, disabledReason }:
               <span className="shrink-0 text-xs text-zinc-400">{playlist.songCount}</span>
             </button>
           ))}
+        </div>
+      ) : null}
+
+      {notice ? (
+        <div className="absolute right-0 top-10 z-30 w-64 rounded-2xl border border-zinc-200 bg-white p-3 text-xs leading-5 text-zinc-600 shadow-lg">
+          {notice}
         </div>
       ) : null}
     </div>

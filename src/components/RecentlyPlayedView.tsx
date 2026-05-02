@@ -11,10 +11,10 @@ export function RecentlyPlayedView({ songs, hasHistory }: RecentlyPlayedViewProp
     <SongsView
       emptyDescription={
         hasHistory
-          ? '换一个关键词或清空搜索后再试。'
-          : '成功播放过的歌曲会按最近播放时间显示在这里。'
+          ? 'Try a different search term or clear the current search.'
+          : 'Songs appear here after playback starts successfully.'
       }
-      emptyTitle={hasHistory ? '没有匹配的最近播放' : '还没有播放历史'}
+      emptyTitle={hasHistory ? 'No matching recent plays' : 'No playback history yet'}
       songs={songs}
     />
   );

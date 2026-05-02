@@ -51,7 +51,23 @@ export function PlaylistDetailView() {
   };
 
   const deleteCurrentPlaylist = async () => {
-    await deletePlaylist(playlist.id);
+    const confirmed = window.confirm(
+      `Delete "${playlist.name}"? This removes the playlist only. It will not delete songs or real music files from disk.`,
+    );
+
+    if (confirmed) {
+      await deletePlaylist(playlist.id);
+    }
+  };
+
+  const clearCurrentPlaylist = async () => {
+    const confirmed = window.confirm(
+      `Clear all songs from "${playlist.name}"? This keeps the playlist and does not delete music files.`,
+    );
+
+    if (confirmed) {
+      await clearPlaylist(playlist.id);
+    }
   };
 
   return (
@@ -94,7 +110,7 @@ export function PlaylistDetailView() {
           <button
             className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-600 transition hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-45"
             disabled={songs.length === 0}
-            onClick={() => void clearPlaylist(playlist.id)}
+            onClick={() => void clearCurrentPlaylist()}
             type="button"
           >
             <Eraser size={16} />
@@ -125,7 +141,8 @@ export function PlaylistDetailView() {
           value={description}
         />
         <button
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-45"
+          disabled={!name.trim()}
           type="submit"
         >
           <Save size={16} />

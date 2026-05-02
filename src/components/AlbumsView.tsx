@@ -24,11 +24,11 @@ export function AlbumsView({ albums }: AlbumsViewProps) {
               onClick={() => selectAlbum(null)}
               type="button"
             >
-              返回专辑
+              Back to Albums
             </button>
           }
-          description="当前搜索条件下没有这个专辑的歌曲。"
-          title="专辑不在结果中"
+          description="This album has no songs under the current search."
+          title="Album not in results"
         />
       );
     }
@@ -37,7 +37,7 @@ export function AlbumsView({ albums }: AlbumsViewProps) {
   }
 
   if (albums.length === 0) {
-    return <EmptyState title="没有匹配专辑" description="换一个歌曲、歌手、专辑或格式关键词后再试。" />;
+    return <EmptyState title="No matching albums" description="Try another song, artist, album, or format keyword." />;
   }
 
   return (
@@ -59,7 +59,7 @@ export function AlbumsView({ albums }: AlbumsViewProps) {
           <h4 className="mt-3 truncate text-sm font-semibold text-zinc-950">{album.album}</h4>
           <p className="mt-1 truncate text-xs text-zinc-500">{album.artist}</p>
           <p className="mt-2 text-xs text-zinc-400">
-            {album.songCount} 首 · {formatDuration(album.totalDuration)}
+            {album.songCount} songs · {formatDuration(album.totalDuration)}
           </p>
         </button>
       ))}

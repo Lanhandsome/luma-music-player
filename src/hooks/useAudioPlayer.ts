@@ -69,7 +69,7 @@ export function useAudioPlayer() {
         void audio.play().catch((error) => {
           logger.error('Audio play rejected while repeating current song', error);
           setIsPlaying(false);
-          setPlaybackError('播放失败，请确认文件可访问并重新尝试');
+          setPlaybackError('Playback failed. Confirm the file is available, then try again.');
         });
         return;
       }
@@ -79,8 +79,8 @@ export function useAudioPlayer() {
     const handleError = () => {
       const song = currentSongRef.current;
       const message = song
-        ? `无法播放《${song.title}》，请确认文件存在、权限未失效且格式受支持`
-        : '无法播放当前音频';
+        ? `Unable to play "${song.title}". Confirm the file exists, permission is still valid, and the format is supported.`
+        : 'Unable to play the current audio.';
 
       logger.error('Audio element failed to load or play source', {
         title: song?.title,
@@ -130,7 +130,7 @@ export function useAudioPlayer() {
         .catch((error) => {
           logger.error('Audio play rejected after source change', error);
           setIsPlaying(false);
-          setPlaybackError('播放被系统或浏览器阻止，请重新点击播放');
+          setPlaybackError('Playback was blocked by the system or browser. Click Play again.');
         });
     }
   }, [audio, currentSongAudioUrl, currentSongDuration, setCurrentTime, setDuration, setIsPlaying, setPlaybackError]);
@@ -147,7 +147,7 @@ export function useAudioPlayer() {
         .catch((error) => {
           logger.error('Audio play rejected', error);
           setIsPlaying(false);
-          setPlaybackError('播放失败，请确认文件可访问并重新尝试');
+          setPlaybackError('Playback failed. Confirm the file is available, then try again.');
         });
     } else {
       audio.pause();

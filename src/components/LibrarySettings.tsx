@@ -14,13 +14,13 @@ export function LibrarySettings() {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-zinc-400">Library</p>
-          <h3 className="text-xl font-semibold text-zinc-950">音乐文件夹</h3>
+          <h3 className="text-xl font-semibold text-zinc-950">Music Folder</h3>
           <p className="mt-1 truncate text-sm text-zinc-500">
             {defaultMusicFolder
-              ? defaultMusicFolder
-              : isTauri()
-                ? '未设置默认音乐文件夹'
-                : '文件夹扫描仅桌面端支持'}
+                ? defaultMusicFolder
+                : isTauri()
+                ? 'No default music folder selected.'
+                : 'Folder scanning is only available in the desktop app.'}
           </p>
         </div>
 
@@ -32,7 +32,7 @@ export function LibrarySettings() {
             type="button"
           >
             <FolderCog size={16} />
-            <span>设置文件夹</span>
+            <span>Choose Folder</span>
           </button>
 
           <button
@@ -42,7 +42,7 @@ export function LibrarySettings() {
             type="button"
           >
             <RefreshCw size={16} />
-            <span>重新扫描</span>
+            <span>Rescan</span>
           </button>
 
           <button
@@ -52,7 +52,7 @@ export function LibrarySettings() {
             type="button"
           >
             <XCircle size={16} />
-            <span>清除默认</span>
+            <span>Clear Default</span>
           </button>
         </div>
       </div>

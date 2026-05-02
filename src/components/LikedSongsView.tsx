@@ -11,10 +11,10 @@ export function LikedSongsView({ songs, hasLikedSongs }: LikedSongsViewProps) {
     <SongsView
       emptyDescription={
         hasLikedSongs
-          ? '换一个关键词或清空搜索后再试。'
-          : '点击歌曲行里的爱心后，喜欢的歌曲会集中显示在这里。'
+          ? 'Try a different search term or clear the current search.'
+          : 'Click the heart button on a song row, then liked songs will appear here.'
       }
-      emptyTitle={hasLikedSongs ? '没有匹配的喜欢歌曲' : '还没有喜欢的歌曲'}
+      emptyTitle={hasLikedSongs ? 'No matching liked songs' : 'No liked songs yet'}
       songs={songs}
     />
   );

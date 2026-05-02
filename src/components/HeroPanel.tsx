@@ -32,7 +32,7 @@ export function HeroPanel() {
               type="button"
             >
               <PlayIcon size={18} fill="currentColor" />
-              {isPlaying ? '暂停' : '播放'}
+              {isPlaying ? 'Pause' : 'Play'}
             </button>
             <span className="rounded-full border border-white/18 px-4 py-3 text-sm text-white/76">
               {currentSong.album}

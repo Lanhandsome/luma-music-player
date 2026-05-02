@@ -4,10 +4,10 @@ import type { PlaybackMode } from '../store/playerStore';
 import { usePlayerStore } from '../store/playerStore';
 
 const modeMeta: Record<PlaybackMode, { label: string; icon: typeof Repeat }> = {
-  sequence: { label: '顺序播放', icon: ListRestart },
-  repeat_all: { label: '列表循环', icon: Repeat },
-  repeat_one: { label: '单曲循环', icon: Repeat1 },
-  shuffle: { label: '随机播放', icon: Shuffle },
+  sequence: { label: 'Sequence', icon: ListRestart },
+  repeat_all: { label: 'Repeat list', icon: Repeat },
+  repeat_one: { label: 'Repeat one', icon: Repeat1 },
+  shuffle: { label: 'Shuffle', icon: Shuffle },
 };
 
 export function PlaybackModeButton() {
@@ -18,7 +18,7 @@ export function PlaybackModeButton() {
 
   return (
     <button
-      aria-label={`播放模式：${label}`}
+      aria-label={`Playback mode: ${label}`}
       className={clsx(
         'hidden h-10 min-w-10 items-center justify-center gap-1 rounded-full px-2 text-xs font-semibold transition sm:flex',
         active ? 'bg-[#f04f5f]/10 text-[#f04f5f]' : 'text-zinc-400 hover:bg-zinc-100 hover:text-zinc-950',

@@ -330,14 +330,14 @@ export function SettingsPage() {
                   Dark
                 </button>
                 <button
-                  className="h-9 rounded-full border border-zinc-200 bg-zinc-50 px-3 text-sm font-semibold text-zinc-400"
+                  className="h-9 cursor-not-allowed rounded-full border border-zinc-200 bg-zinc-50 px-3 text-sm font-semibold text-zinc-400"
                   disabled
                   type="button"
                 >
                   Light - coming soon
                 </button>
                 <button
-                  className="h-9 rounded-full border border-zinc-200 bg-zinc-50 px-3 text-sm font-semibold text-zinc-400"
+                  className="h-9 cursor-not-allowed rounded-full border border-zinc-200 bg-zinc-50 px-3 text-sm font-semibold text-zinc-400"
                   disabled
                   type="button"
                 >
@@ -419,7 +419,7 @@ export function SettingsPage() {
         </div>
         <div className="mt-3 flex flex-wrap gap-2 border-t border-zinc-100 pt-3">
           <button
-            className="inline-flex h-10 items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-4 text-sm font-semibold text-zinc-400"
+            className="inline-flex h-10 cursor-not-allowed items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-4 text-sm font-semibold text-zinc-400"
             disabled
             type="button"
           >
@@ -435,6 +435,12 @@ export function SettingsPage() {
             Export includes songs, playlists, playlist song links, and settings. Reset clears local library records and
             playback state only; it does not delete real music files from disk.
           </p>
+          {confirmingReset ? (
+            <div className="rounded-2xl border border-[#f04f5f]/25 bg-[#f04f5f]/8 px-4 py-3 text-sm leading-6 text-[#b42334]">
+              Confirming reset will clear SQLite library records, playlists, playlist songs, recent plays, and playback
+              state. It will not delete real music files from your disk.
+            </div>
+          ) : null}
           <div className="flex flex-wrap gap-2">
             <button
               className="inline-flex h-10 items-center gap-2 rounded-full bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"

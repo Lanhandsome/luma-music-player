@@ -47,8 +47,8 @@ function SongStatusBadge({ song, active }: { song: Song; active: boolean }) {
 
 export function SongsView({
   songs,
-  emptyTitle = '没有匹配歌曲',
-  emptyDescription = '换一个关键词或清空搜索后再试。',
+  emptyTitle = 'No matching songs',
+  emptyDescription = 'Try a different search term or clear the current search.',
   showAddToPlaylist = true,
   onRemoveFromPlaylist,
 }: SongsViewProps) {
@@ -59,6 +59,16 @@ export function SongsView({
   const playNext = usePlayerStore((state) => state.playNext);
   const toggleSongLiked = usePlayerStore((state) => state.toggleSongLiked);
   const removeSongFromLibrary = usePlayerStore((state) => state.removeSongFromLibrary);
+
+  const confirmRemoveFromLibrary = (song: Song) => {
+    const confirmed = window.confirm(
+      `Remove "${song.title}" from the library? This removes the app record only and will not delete the real music file.`,
+    );
+
+    if (confirmed) {
+      void removeSongFromLibrary(song.id);
+    }
+  };
 
   if (songs.length === 0) {
     return <EmptyState title={emptyTitle} description={emptyDescription} />;
@@ -84,7 +94,7 @@ export function SongsView({
             </span>
 
             <button
-              aria-label={`${active && isPlaying ? '暂停' : '播放'} ${song.title}`}
+              aria-label={`${active && isPlaying ? 'Pause' : 'Play'} ${song.title}`}
               className={clsx(
                 'flex h-10 w-10 items-center justify-center rounded-full transition',
                 active ? 'bg-white text-zinc-950' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200',
@@ -107,7 +117,7 @@ export function SongsView({
                   <SongStatusBadge active={active} song={song} />
                 </div>
                 <p className={clsx('truncate text-xs', active ? 'text-white/62' : 'text-zinc-500')}>
-                  {song.missing ? '文件不存在或权限已失效' : song.artist}
+                  {song.missing ? 'File missing or permission expired. Rescan the library or remove this record.' : song.artist}
                 </p>
               </div>
             </div>
@@ -130,7 +140,7 @@ export function SongsView({
             </p>
 
             <button
-              aria-label={`${song.liked ? '取消喜欢' : '喜欢'} ${song.title}`}
+              aria-label={`${song.liked ? 'Unlike' : 'Like'} ${song.title}`}
               className={clsx(
                 'flex h-9 w-9 items-center justify-center rounded-full transition',
                 active
@@ -142,14 +152,14 @@ export function SongsView({
                     : 'text-zinc-400 hover:bg-zinc-200 hover:text-zinc-950',
               )}
               onClick={() => void toggleSongLiked(song.id)}
-              title={song.liked ? '取消喜欢' : '喜欢'}
+              title={song.liked ? 'Unlike' : 'Like'}
               type="button"
             >
               <Heart size={16} fill={song.liked ? 'currentColor' : 'none'} />
             </button>
 
             <button
-              aria-label={`下一首播放 ${song.title}`}
+              aria-label={`Play ${song.title} next`}
               className={clsx(
                 'hidden h-9 w-9 items-center justify-center rounded-full transition sm:flex',
                 active
@@ -167,7 +177,9 @@ export function SongsView({
               <AddToPlaylistMenu
                 active={active}
                 disabledReason={
-                  isTauri() && song.source !== 'local' ? 'Desktop playlists support local library songs only' : undefined
+                  isTauri() && song.source !== 'local'
+                    ? 'Demo songs cannot be added to desktop playlists. Add local library songs instead.'
+                    : undefined
                 }
                 songId={song.id}
                 songTitle={song.title}
@@ -177,7 +189,7 @@ export function SongsView({
             )}
 
             <button
-              aria-label={`添加 ${song.title} 到队列`}
+              aria-label={`Add ${song.title} to queue`}
               className={clsx(
                 'flex h-9 w-9 items-center justify-center rounded-full transition',
                 active
@@ -208,15 +220,15 @@ export function SongsView({
               </button>
             ) : song.source === 'local' ? (
               <button
-                aria-label={`从音乐库移除 ${song.title}`}
+                aria-label={`Remove ${song.title} from library`}
                 className={clsx(
                   'hidden h-9 w-9 items-center justify-center rounded-full transition md:flex',
                   active
                     ? 'text-white/72 hover:bg-white/10 hover:text-white'
                     : 'text-zinc-400 hover:bg-zinc-200 hover:text-zinc-950',
                 )}
-                onClick={() => void removeSongFromLibrary(song.id)}
-                title="从音乐库移除"
+                onClick={() => confirmRemoveFromLibrary(song)}
+                title="Remove from library"
                 type="button"
               >
                 <Trash2 size={16} />

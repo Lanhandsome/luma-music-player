@@ -1,5 +1,6 @@
 import { Trash2, X } from 'lucide-react';
 import clsx from 'clsx';
+import { EmptyState } from './EmptyState';
 import { usePlayerStore } from '../store/playerStore';
 import { formatDuration } from '../utils/time';
 
@@ -12,7 +13,18 @@ export function QueuePanel() {
   const clearQueue = usePlayerStore((state) => state.clearQueue);
 
   if (!currentSong) {
-    return null;
+    return (
+      <aside className="hidden h-full w-80 shrink-0 border-l border-zinc-200/80 bg-white/76 px-4 py-6 backdrop-blur-xl xl:block">
+        <div className="mb-6">
+          <p className="text-sm font-semibold text-zinc-400">Current</p>
+          <h3 className="text-xl font-semibold text-zinc-950">Queue</h3>
+        </div>
+        <EmptyState
+          description="Import songs, scan a folder, or add songs from the library to build a queue."
+          title="Queue is empty"
+        />
+      </aside>
+    );
   }
 
   return (
@@ -20,13 +32,13 @@ export function QueuePanel() {
       <div className="mb-6 flex items-start justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-zinc-400">Current</p>
-          <h3 className="text-xl font-semibold text-zinc-950">播放队列</h3>
+          <h3 className="text-xl font-semibold text-zinc-950">Queue</h3>
         </div>
         <button
-          aria-label="清空队列"
+          aria-label="Clear queue"
           className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-950"
           onClick={clearQueue}
-          title="清空队列"
+          title="Clear queue"
           type="button"
         >
           <Trash2 size={16} />
@@ -41,7 +53,7 @@ export function QueuePanel() {
         />
         <h4 className="mt-4 truncate text-lg font-semibold">{currentSong.title}</h4>
         <p className="mt-1 truncate text-sm text-white/62">
-          {currentSong.missing ? '文件不存在或权限已失效' : currentSong.artist}
+          {currentSong.missing ? 'File missing or permission expired' : currentSong.artist}
         </p>
       </div>
 
@@ -85,7 +97,7 @@ export function QueuePanel() {
               </button>
 
               <button
-                aria-label={`从队列移除 ${song.title}`}
+                aria-label={`Remove ${song.title} from queue`}
                 className={clsx(
                   'flex h-8 w-8 items-center justify-center rounded-full opacity-0 transition group-hover:opacity-100',
                   active

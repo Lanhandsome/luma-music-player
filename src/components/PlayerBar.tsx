@@ -19,7 +19,85 @@ export function PlayerBar() {
   const toggleMute = usePlayerStore((state) => state.toggleMute);
 
   if (!currentSong) {
-    return null;
+    return (
+      <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-zinc-200/80 bg-white/92 px-3 py-3 shadow-player backdrop-blur-xl sm:px-6">
+        <div className="mx-auto grid max-w-[1500px] items-center gap-4 lg:grid-cols-[minmax(220px,1fr)_minmax(320px,1.4fr)_minmax(220px,1fr)]">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-400 shadow-sm">
+              <Play size={18} fill="currentColor" />
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-zinc-950">No song selected</p>
+              <p className="truncate text-xs text-zinc-500">Import or scan music, then choose a song to play.</p>
+            </div>
+          </div>
+
+          <div className="min-w-0">
+            <div className="mb-2 flex items-center justify-center gap-3">
+              <PlaybackModeButton />
+              <button
+                aria-label="Previous song"
+                className="flex h-10 w-10 cursor-not-allowed items-center justify-center rounded-full text-zinc-300"
+                disabled
+                type="button"
+              >
+                <SkipBack size={19} fill="currentColor" />
+              </button>
+              <button
+                aria-label="Play"
+                className="flex h-12 w-12 cursor-not-allowed items-center justify-center rounded-full bg-zinc-200 text-white"
+                disabled
+                type="button"
+              >
+                <Play size={20} fill="currentColor" />
+              </button>
+              <button
+                aria-label="Next song"
+                className="flex h-10 w-10 cursor-not-allowed items-center justify-center rounded-full text-zinc-300"
+                disabled
+                type="button"
+              >
+                <SkipForward size={19} fill="currentColor" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-[42px_1fr_42px] items-center gap-2 text-xs font-medium text-zinc-400">
+              <span>0:00</span>
+              <input
+                aria-label="Playback progress"
+                className="h-1.5 w-full cursor-not-allowed accent-[#f04f5f]"
+                disabled
+                max={0}
+                min={0}
+                type="range"
+                value={0}
+              />
+              <span className="text-right">0:00</span>
+            </div>
+          </div>
+
+          <div className="hidden items-center justify-end gap-3 lg:flex">
+            <button
+              aria-label="Mute"
+              className="flex h-10 w-10 cursor-not-allowed items-center justify-center rounded-full text-zinc-300"
+              disabled
+              type="button"
+            >
+              <VolumeX size={18} />
+            </button>
+            <input
+              aria-label="Volume"
+              className="h-1.5 w-32 cursor-not-allowed accent-[#f04f5f]"
+              disabled
+              max={1}
+              min={0}
+              type="range"
+              value={0}
+            />
+          </div>
+        </div>
+      </footer>
+    );
   }
 
   const PlayIcon = isPlaying ? Pause : Play;
@@ -47,7 +125,7 @@ export function PlayerBar() {
           <div className="mb-2 flex items-center justify-center gap-3">
             <PlaybackModeButton />
             <button
-              aria-label="上一首"
+              aria-label="Previous song"
               className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-950"
               onClick={playPrevious}
               type="button"
@@ -55,7 +133,7 @@ export function PlayerBar() {
               <SkipBack size={19} fill="currentColor" />
             </button>
             <button
-              aria-label={isPlaying ? '暂停' : '播放'}
+              aria-label={isPlaying ? 'Pause' : 'Play'}
               className="flex h-12 w-12 items-center justify-center rounded-full bg-zinc-950 text-white shadow-soft transition hover:bg-zinc-800"
               onClick={togglePlay}
               type="button"
@@ -63,7 +141,7 @@ export function PlayerBar() {
               <PlayIcon size={20} fill="currentColor" />
             </button>
             <button
-              aria-label="下一首"
+              aria-label="Next song"
               className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-950"
               onClick={() => playNext()}
               type="button"
@@ -75,7 +153,7 @@ export function PlayerBar() {
           <div className="grid grid-cols-[42px_1fr_42px] items-center gap-2 text-xs font-medium text-zinc-400">
             <span>{formatDuration(progressValue)}</span>
             <input
-              aria-label="播放进度"
+              aria-label="Playback progress"
               className="h-1.5 w-full cursor-pointer accent-[#f04f5f]"
               max={duration || 0}
               min={0}
@@ -90,7 +168,7 @@ export function PlayerBar() {
 
         <div className="hidden items-center justify-end gap-3 lg:flex">
           <button
-            aria-label={muted ? '取消静音' : '静音'}
+            aria-label={muted ? 'Unmute' : 'Mute'}
             className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-950"
             onClick={toggleMute}
             type="button"
@@ -98,7 +176,7 @@ export function PlayerBar() {
             <VolumeIcon size={18} />
           </button>
           <input
-            aria-label="音量"
+            aria-label="Volume"
             className="h-1.5 w-32 cursor-pointer accent-[#f04f5f]"
             max={1}
             min={0}

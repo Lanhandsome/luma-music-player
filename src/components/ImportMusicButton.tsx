@@ -26,7 +26,7 @@ export function ImportMusicButton() {
     if (!isTauri()) {
       setStatus({
         tone: 'warning',
-        message: '本地音乐导入仅桌面端支持',
+        message: 'Local music import is only available in the desktop app.',
       });
       logger.info('Local import ignored outside Tauri runtime');
       return;
@@ -62,7 +62,7 @@ export function ImportMusicButton() {
       if (supportedPaths.length === 0) {
         setStatus({
           tone: 'warning',
-          message: `未找到支持的音频文件。支持格式：${SUPPORTED_AUDIO_EXTENSIONS.join(', ')}`,
+          message: `No supported audio files were selected. Supported formats: ${SUPPORTED_AUDIO_EXTENSIONS.join(', ')}`,
         });
         logger.warn('No supported audio files selected', { selectedPaths });
         return;
@@ -71,15 +71,15 @@ export function ImportMusicButton() {
       const importedSongs = await createImportedSongs(supportedPaths);
       const result = await saveImportedSongs(importedSongs);
       const details = [
-        result.saved > 0 ? `成功导入 ${result.saved} 首` : '',
-        result.skipped > 0 ? `跳过重复 ${result.skipped} 首` : '',
-        result.parseFailed > 0 ? `解析失败 ${result.parseFailed} 首，已使用 fallback 信息` : '',
-        unsupportedCount > 0 ? `不支持 ${unsupportedCount} 个文件` : '',
+        result.saved > 0 ? `Imported ${result.saved}` : '',
+        result.skipped > 0 ? `Skipped ${result.skipped} duplicate${result.skipped === 1 ? '' : 's'}` : '',
+        result.parseFailed > 0 ? `Used fallback metadata for ${result.parseFailed}` : '',
+        unsupportedCount > 0 ? `Unsupported files: ${unsupportedCount}` : '',
       ].filter(Boolean);
 
       setStatus({
         tone: result.saved > 0 ? 'success' : 'warning',
-        message: details.join('；') || '没有新的歌曲需要导入',
+        message: details.join('; ') || 'No new songs were imported.',
       });
       logger.info('Local music import completed', {
         importedCount: result.saved,
@@ -91,7 +91,7 @@ export function ImportMusicButton() {
       logger.error('Local music import failed', error);
       setStatus({
         tone: 'error',
-        message: error instanceof Error ? error.message : '导入失败，请重试',
+        message: error instanceof Error ? error.message : 'Import failed. Please try again.',
       });
     } finally {
       setIsImporting(false);
@@ -109,7 +109,7 @@ export function ImportMusicButton() {
         type="button"
       >
         {isImporting ? <Loader2 className="animate-spin" size={17} /> : <Upload size={17} />}
-        <span>{isImporting ? '导入中' : '导入音乐'}</span>
+        <span>{isImporting ? 'Importing' : 'Import Music'}</span>
       </button>
 
       {status.message ? (
