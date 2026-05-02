@@ -328,3 +328,41 @@ Web/Demo mode:
 - Does not create a tray icon.
 - Does not call tray, window-state, or SQLite/Tauri desktop commands.
 - Shows Desktop settings as unavailable placeholders.
+
+## Windows installer build
+
+Current Windows release metadata:
+
+- Product name: `Luma Music Player`
+- Version: `0.1.0`
+- Bundle identifier: `com.luma.musicplayer`
+- Installer target: NSIS 64-bit Windows installer
+- Code signing: not configured yet
+
+Build the installer from the repository root:
+
+```bash
+npm run typecheck
+npm run build
+cd src-tauri
+cargo check
+cd ..
+npm run tauri -- info
+npm run tauri build
+```
+
+The generated installer is written under:
+
+```text
+src-tauri/target/release/bundle/nsis/
+```
+
+The expected filename pattern is:
+
+```text
+Luma Music Player_0.1.0_x64-setup.exe
+```
+
+The installer uses a current-user NSIS install and WebView2 download bootstrapper. Installing, uninstalling, deleting playlists, resetting the SQLite library, or removing songs from the app does not delete real music files from the user's disk.
+
+Release build and installation verification details are in [RELEASE.md](./RELEASE.md).

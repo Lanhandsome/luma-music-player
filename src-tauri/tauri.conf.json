@@ -32,6 +32,29 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all"
+    "targets": ["nsis"],
+    "publisher": "Luma Music Player",
+    "category": "Music",
+    "shortDescription": "Local music player",
+    "longDescription": "A Windows desktop music player for importing, scanning, organizing, and playing local music with SQLite-backed library data.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "allowDowngrades": false,
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      },
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "installMode": "currentUser",
+        "displayLanguageSelector": false,
+        "startMenuFolder": "Luma Music Player"
+      }
+    }
   }
 }

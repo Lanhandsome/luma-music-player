@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-05-01
+Last updated: 2026-05-02
 
 ## 当前项目目标
 
@@ -484,3 +484,73 @@ Reset safety verification:
 
 - The live user SQLite library was not reset automatically.
 - A disposable SQLite database plus sentinel audio file verified the reset SQL clears library records without deleting files.
+
+## Windows release preparation checkpoint
+
+Last updated: 2026-05-02
+
+Current stage:
+
+- The project is in Windows release preparation for version `0.1.0`.
+- Scope is limited to app metadata, icon assets, Windows installer configuration, release build validation, and release documentation.
+- No iOS, lyrics, cloud sync, new feature expansion, or broad UI redesign work is included.
+
+Release metadata:
+
+- Product name: `Luma Music Player`
+- Version: `0.1.0`
+- Bundle identifier: `com.luma.musicplayer`
+- Publisher: `Luma Music Player`
+- Description: local music player built with Tauri
+- Windows bundle target: NSIS only
+- Code signing: not configured
+
+Packaging configuration:
+
+- `src-tauri/tauri.conf.json` now references generated project icons.
+- NSIS uses current-user install mode.
+- WebView2 install mode uses the silent download bootstrapper.
+- MSI/WiX is not enabled in this release pass.
+
+Icon assets:
+
+- `scripts/generate-icons.py` generates original app icon artwork.
+- Generated files live under `src-tauri/icons/`.
+- The icon uses a dark rounded-square base, a red/pink record shape, and a music-note mark.
+- No Apple logo or Apple official artwork is used.
+
+Release documentation:
+
+- `RELEASE.md` records Windows requirements, build commands, installer output location, install test steps, uninstall safety checks, WebView2 behavior, and known limits.
+- `README.md` includes the Windows installer build command and output path.
+
+Data safety boundary:
+
+- Release build and installer work must not delete or reset `%APPDATA%\com.luma.musicplayer\library.sqlite3`.
+- Uninstall testing must confirm real user music files remain untouched.
+- Generated build outputs under `src-tauri/target/` are ignored by Git and should not be committed.
+
+Known release limits:
+
+- Windows SmartScreen may warn because code signing is not configured.
+- Offline WebView2 installation is not bundled; first install on a machine without WebView2 requires internet access.
+- Startup auto-launch remains a disabled placeholder.
+- Manual installed-app smoke testing is still required after each release build.
+
+Release verification record:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `npm run tauri -- info`: passed with existing outdated package notices only.
+- `docker compose config`: passed.
+- `npm run tauri build`: passed after Tauri's NSIS helper files were cached locally.
+- Generated installer: `D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.0_x64-setup.exe`.
+- Installer size: 36,520,978 bytes.
+- Installer SHA256: `514CF122698CECA1A56FD2923331834434FD8711B76E0CF469D7455ADB355D32`.
+- Authenticode status: `NotSigned`.
+- Silent install smoke test to `D:\musicplayer\.codex-release-install`: passed.
+- Installed executable started successfully.
+- Silent uninstall smoke test: passed.
+- The Codex temporary install directory was removed after uninstall.
+- Existing `%APPDATA%\com.luma.musicplayer\library.sqlite3` remained present.

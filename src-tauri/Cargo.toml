@@ -1,7 +1,7 @@
 [package]
 name = "luma-music-player"
 version = "0.1.0"
-description = "A cross-platform music player MVP built with Tauri."
+description = "A local music player built with Tauri."
 authors = ["Luma Music Player"]
 edition = "2021"
 
