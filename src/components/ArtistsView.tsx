@@ -56,7 +56,7 @@ export function ArtistsView({ artists }: ArtistsViewProps) {
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold text-zinc-950">{artist.artist}</span>
             <span className="mt-1 block text-xs text-zinc-500">
-              {artist.songCount} songs · {artist.albumCount} albums
+              {artist.songCount} songs - {artist.albumCount} albums
             </span>
             <span className="mt-1 block text-xs text-zinc-400">{formatDuration(artist.totalDuration)}</span>
           </span>

@@ -776,3 +776,81 @@ Notes:
 
 - The direct runtime check verifies the current Tauri binary startup path and tray setup because a tray setup failure would abort `setup()` before the app remained running.
 - Final visual tray interactions still require a manual Windows desktop session: confirm tray icon visibility, close-to-tray behavior, tray Show/Hide, Settings, playback controls, and Quit.
+
+## 17. v0.1.0 stability polish validation
+
+Scope:
+
+- Existing functionality only.
+- No lyrics, iOS, cloud sync, auto-update, code signing, or new feature development.
+- Do not reset the real user music library during automated checks.
+- Do not delete real user music files.
+
+Experience checklist:
+
+1. Install the latest NSIS package.
+2. Confirm app name is `Luma Music Player`.
+3. Confirm the app icon appears on the installed executable/shortcut.
+4. Launch the app and confirm the SQLite path remains under:
+
+```text
+%APPDATA%\com.luma.musicplayer\library.sqlite3
+```
+
+5. Confirm empty library, empty queue, empty playlists, liked songs, and recently played states are readable.
+6. Import music and confirm imported, duplicate skipped, unsupported, and metadata fallback messages are clear.
+7. Scan a folder and confirm progress shows total files, processed, imported, duplicates, metadata fallback, and missing/no-access counts.
+8. Make a song missing and confirm the row and player show a clear missing-file message.
+9. Confirm playback failure messages use one clear wording style.
+10. Confirm playback mode labels are readable: `Sequence`, `Repeat list`, `Repeat one`, `Shuffle`.
+11. Confirm the current song row remains visually highlighted.
+12. Confirm playlist empty state is visible before any playlist exists.
+13. Confirm playlist creation works with a simple name/description form.
+14. Confirm adding a song to a playlist gives clear feedback and duplicates do not duplicate rows.
+15. Confirm demo songs in desktop mode show a desktop-only playlist limitation instead of a SQLite error.
+16. Confirm deleting a playlist shows a confirmation and does not delete songs or real files.
+17. Confirm clearing a playlist shows a confirmation and does not delete songs or real files.
+18. Confirm Settings reset requires two steps and explicitly says real music files are not deleted.
+19. Confirm Settings export explains that songs, playlists, playlist links, and settings are included.
+20. Confirm Web/Demo mode disables desktop-only Settings controls and does not call Tauri APIs.
+21. Confirm coming-soon controls are disabled and use non-interactive styling.
+
+Command validation - 2026-05-02:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `npm run tauri -- info`: passed with existing outdated package notices only.
+- `npm run tauri build`: passed.
+- `docker compose config`: passed.
+
+Installer smoke validation - 2026-05-02:
+
+- Installer path:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.0_x64-setup.exe
+```
+
+- SHA256:
+
+```text
+DC1F9338FFDF1C3D90707E7794F8430409AE8BE60FCBE6B0D72517A575E4210A
+```
+
+- Silent install to `D:\musicplayer\.codex-release-install`: passed.
+- Installed executable product name: `Luma Music Player`.
+- Installed executable file description: `Luma Music Player`.
+- Installed executable product version: `0.1.0`.
+- Installed app process started successfully.
+- Silent uninstall: passed.
+- Temporary install directory was removed.
+- No temporary test process remained running.
+- No `Luma Music Player` uninstall registry entry remained.
+- Existing `%APPDATA%\com.luma.musicplayer\library.sqlite3` remained present.
+
+Manual checks still recommended:
+
+- Confirm the icon visually from Start Menu/shortcut after a normal interactive install.
+- Confirm tray icon, close-to-tray, tray Show/Hide, Settings, playback controls, and Quit in a visible Windows session.
+- Confirm import/scan/playback flows against a disposable set of audio files before publishing.

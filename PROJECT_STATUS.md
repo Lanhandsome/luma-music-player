@@ -554,3 +554,62 @@ Release verification record:
 - Silent uninstall smoke test: passed.
 - The Codex temporary install directory was removed after uninstall.
 - Existing `%APPDATA%\com.luma.musicplayer\library.sqlite3` remained present.
+
+## v0.1.0 stability polish checkpoint
+
+Last updated: 2026-05-02
+
+Current stage:
+
+- The project is in v0.1.0 stability testing and experience polish.
+- Scope is limited to bug fixes, empty states, clearer errors, confirmation wording, disabled states, and documentation.
+- No lyrics, iOS, cloud sync, auto-update, code signing, or large UI redesign work is included.
+
+Polish completed:
+
+- Source UI text was normalized to readable English for visible labels, empty states, playback messages, scan/import feedback, and legacy unused components.
+- Remaining non-ASCII source UI separators were replaced with ASCII separators to avoid terminal/codepage display issues.
+- Queue empty state remains visible instead of disappearing when no song is selected.
+- Player bar shows a disabled empty state when no song is selected.
+- Missing songs clearly state that the file is missing or permission expired.
+- Import feedback now distinguishes imported files, duplicate skips, unsupported files, and metadata fallback.
+- Scan progress labels now show total files, processed count, imported count, duplicates, metadata fallback, and missing/no-access counts.
+- Playlist deletion and playlist clearing require confirmation and state that real music files are not deleted.
+- Local library record removal requires confirmation and states that the real file is not deleted.
+- Settings reset keeps the existing two-step confirmation and clarifies that real music files are not deleted.
+- Coming-soon Settings controls use disabled styling and a not-allowed cursor.
+
+Verification record:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `npm run tauri -- info`: passed with existing outdated package notices only.
+- `npm run tauri build`: passed and regenerated the NSIS installer.
+- `docker compose config`: passed.
+- Silent install smoke test to `D:\musicplayer\.codex-release-install`: passed.
+- Installed app executable started successfully.
+- Installed executable product name/file description: `Luma Music Player`.
+- Installed executable version: `0.1.0`.
+- Silent uninstall smoke test: passed.
+- No temporary install process or uninstall registry entry remained after cleanup.
+- Existing `%APPDATA%\com.luma.musicplayer\library.sqlite3` remained present.
+
+Current installer:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.0_x64-setup.exe
+```
+
+Current installer SHA256:
+
+```text
+DC1F9338FFDF1C3D90707E7794F8430409AE8BE60FCBE6B0D72517A575E4210A
+```
+
+Known remaining issues:
+
+- Installer is still unsigned, so Windows SmartScreen may warn.
+- `npm run tauri -- info` reports Tauri packages as outdated; this is not treated as a v0.1.0 blocker.
+- `@tauri-apps/plugin-persisted-scope` JavaScript package is not installed; the project currently relies on the Rust persisted-scope plugin.
+- Full tray visual interaction still needs manual desktop verification in a visible Windows session.

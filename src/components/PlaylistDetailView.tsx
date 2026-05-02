@@ -93,7 +93,7 @@ export function PlaylistDetailView() {
           <h3 className="mt-1 truncate text-3xl font-semibold tracking-tight text-zinc-950">{playlist.name}</h3>
           {playlist.description ? <p className="mt-2 text-sm text-zinc-500">{playlist.description}</p> : null}
           <p className="mt-1 text-sm text-zinc-400">
-            {songs.length} songs · {formatDuration(totalDuration)}
+            {songs.length} songs - {formatDuration(totalDuration)}
           </p>
         </div>
 

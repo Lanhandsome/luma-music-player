@@ -27,7 +27,7 @@ export function ArtistDetailView({ artist, onBack }: ArtistDetailViewProps) {
         <p className="text-sm font-semibold text-zinc-400">Artist</p>
         <h3 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-950">{artist.artist}</h3>
         <p className="mt-2 text-sm text-zinc-500">
-          {artist.songCount} songs · {artist.albumCount} albums · {formatDuration(artist.totalDuration)}
+          {artist.songCount} songs - {artist.albumCount} albums - {formatDuration(artist.totalDuration)}
         </p>
       </div>
 

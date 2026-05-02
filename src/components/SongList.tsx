@@ -19,26 +19,26 @@ export function SongList() {
       <div className="mb-4 flex items-end justify-between px-1">
         <div>
           <p className="text-sm font-semibold text-zinc-400">Songs</p>
-          <h3 className="text-xl font-semibold text-zinc-950">歌曲列表</h3>
+          <h3 className="text-xl font-semibold text-zinc-950">Songs</h3>
         </div>
       </div>
 
       {!libraryLoaded ? (
         <div className="mb-4 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-500">
-          正在加载本地音乐库...
+          Loading local music library...
         </div>
       ) : null}
 
       {libraryError ? (
         <div className="mb-4 rounded-2xl border border-[#f04f5f]/25 bg-[#f04f5f]/8 px-4 py-3 text-sm text-[#b42334]">
-          本地音乐库加载失败：{libraryError}
+          Local music library failed to load: {libraryError}
         </div>
       ) : null}
 
       {libraryLoaded && importedSongs.length === 0 ? (
         <div className="mb-4 rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 px-4 py-4">
-          <p className="text-sm font-semibold text-zinc-800">本地音乐库为空</p>
-          <p className="mt-1 text-sm text-zinc-500">点击右上角“导入音乐”添加本地歌曲；Web 模式会保留 Demo 歌曲。</p>
+          <p className="text-sm font-semibold text-zinc-800">No local songs yet</p>
+          <p className="mt-1 text-sm text-zinc-500">Use Import Music or Scan Folder to add local songs. Web mode keeps demo songs available.</p>
         </div>
       ) : null}
 
@@ -58,7 +58,7 @@ export function SongList() {
               )}
             >
               <button
-                aria-label={`${active && isPlaying ? '暂停' : '播放'} ${song.title}`}
+                aria-label={`${active && isPlaying ? 'Pause' : 'Play'} ${song.title}`}
                 className={clsx(
                   'flex h-10 w-10 items-center justify-center rounded-full transition',
                   active ? 'bg-white text-zinc-950' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200',
@@ -85,7 +85,7 @@ export function SongList() {
                           active ? 'bg-white/12 text-white/76' : 'bg-[#f04f5f]/10 text-[#b42334]',
                         )}
                       >
-                        缺失
+                        Missing
                       </span>
                     ) : null}
                     <span
@@ -98,11 +98,11 @@ export function SongList() {
                             : 'bg-zinc-200 text-zinc-500',
                       )}
                     >
-                      {song.source === 'local' ? '本地' : 'Demo'}
+                      {song.source === 'local' ? 'Local' : 'Demo'}
                     </span>
                   </div>
                   <p className={clsx('truncate text-xs', active ? 'text-white/62' : 'text-zinc-500')}>
-                    {missing ? '文件不存在或权限已失效' : song.artist}
+                    {missing ? 'File missing or permission expired' : song.artist}
                   </p>
                 </div>
               </div>
@@ -116,7 +116,7 @@ export function SongList() {
               </p>
 
               <button
-                aria-label={`添加 ${song.title} 到队列`}
+                aria-label={`Add ${song.title} to queue`}
                 className={clsx(
                   'flex h-10 w-10 items-center justify-center rounded-full transition',
                   active
@@ -131,7 +131,7 @@ export function SongList() {
 
               {song.source === 'local' ? (
                 <button
-                  aria-label={`从音乐库移除 ${song.title}`}
+                  aria-label={`Remove ${song.title} from library`}
                   className={clsx(
                     'flex h-10 w-10 items-center justify-center rounded-full transition',
                     active

@@ -59,7 +59,7 @@ export function AlbumsView({ albums }: AlbumsViewProps) {
           <h4 className="mt-3 truncate text-sm font-semibold text-zinc-950">{album.album}</h4>
           <p className="mt-1 truncate text-xs text-zinc-500">{album.artist}</p>
           <p className="mt-2 text-xs text-zinc-400">
-            {album.songCount} songs · {formatDuration(album.totalDuration)}
+            {album.songCount} songs - {formatDuration(album.totalDuration)}
           </p>
         </button>
       ))}

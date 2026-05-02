@@ -47,8 +47,8 @@ export function LibraryPage() {
           : sortedSongs.length;
   const librarySummary =
     libraryView === 'playlists'
-      ? `${playlists.length} playlists · ${songs.length} songs`
-      : `${activeSongCount} songs · ${albums.length} albums · ${artists.length} artists`;
+      ? `${playlists.length} playlists - ${songs.length} songs`
+      : `${activeSongCount} songs - ${albums.length} albums - ${artists.length} artists`;
 
   return (
     <section className="rounded-[24px] bg-white p-4 shadow-sm ring-1 ring-zinc-200/80">

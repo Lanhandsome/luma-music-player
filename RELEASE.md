@@ -83,8 +83,8 @@ D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.0_x64-
 Artifact details from the local build:
 
 ```text
-Size: 36,520,978 bytes
-SHA256: 514CF122698CECA1A56FD2923331834434FD8711B76E0CF469D7455ADB355D32
+Size: 36,523,811 bytes
+SHA256: DC1F9338FFDF1C3D90707E7794F8430409AE8BE60FCBE6B0D72517A575E4210A
 Signature: NotSigned
 ```
 
@@ -191,3 +191,57 @@ Manual UI checks still recommended before publishing:
 - Restart the installed app and confirm the music library persists.
 - Confirm tray icon, close-to-tray, `Show Window`, and `Quit` from the installed app.
 - Uninstall from Windows Apps settings and confirm real music files remain untouched.
+
+## v0.1.0 Stability Polish Verification
+
+Verified on: 2026-05-02
+
+Scope:
+
+- Existing feature stability only.
+- No lyrics, iOS, cloud sync, auto-update, code signing, or new feature expansion.
+- No database reset and no real music file deletion.
+
+Polish included:
+
+- Standardized visible UI text for empty states, playback errors, scan/import feedback, and legacy unused components.
+- Clarified missing-file copy and desktop-only playlist limits for demo songs.
+- Added/kept confirmations before playlist deletion, playlist clearing, library record removal, and library reset.
+- Made coming-soon Settings items visibly disabled with a not-allowed cursor.
+- Kept current Apple Music inspired layout; no large UI redesign.
+
+Command checks:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed in `src-tauri`.
+- `npm run tauri -- info`: passed with existing outdated package notices only.
+- `npm run tauri build`: passed and regenerated the NSIS installer.
+- `docker compose config`: passed.
+
+Current artifact:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.0_x64-setup.exe
+```
+
+Artifact details:
+
+```text
+Size: 36,523,811 bytes
+SHA256: DC1F9338FFDF1C3D90707E7794F8430409AE8BE60FCBE6B0D72517A575E4210A
+Signature: NotSigned
+```
+
+Installer smoke test:
+
+- Silent install to `D:\musicplayer\.codex-release-install`: passed.
+- Installed executable product name: `Luma Music Player`.
+- Installed executable file description: `Luma Music Player`.
+- Installed executable product version: `0.1.0`.
+- Installed executable started successfully.
+- Silent uninstall: passed.
+- No temporary install process remained running after cleanup.
+- No `Luma Music Player` uninstall registry entry remained after uninstall.
+- The temporary `.codex-release-install` directory was removed.
+- `%APPDATA%\com.luma.musicplayer` and `library.sqlite3` remained present.

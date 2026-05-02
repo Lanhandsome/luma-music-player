@@ -366,3 +366,21 @@ Luma Music Player_0.1.0_x64-setup.exe
 The installer uses a current-user NSIS install and WebView2 download bootstrapper. Installing, uninstalling, deleting playlists, resetting the SQLite library, or removing songs from the app does not delete real music files from the user's disk.
 
 Release build and installation verification details are in [RELEASE.md](./RELEASE.md).
+
+## v0.1.0 stability polish
+
+The v0.1.0 stability pass focuses on existing behavior only:
+
+- Friendlier empty states for the library, playlists, queue, liked songs, and recently played views.
+- Clear import and scan feedback, including duplicate skips and metadata fallback counts.
+- Unified playback and missing-file error messages.
+- Clear desktop-only wording when demo songs cannot be added to SQLite-backed desktop playlists.
+- Confirmation before deleting playlists, clearing playlists, removing local library records, or resetting library data.
+- Disabled coming-soon controls in Settings are visually non-interactive.
+
+Latest local NSIS build:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.0_x64-setup.exe
+SHA256: DC1F9338FFDF1C3D90707E7794F8430409AE8BE60FCBE6B0D72517A575E4210A
+```

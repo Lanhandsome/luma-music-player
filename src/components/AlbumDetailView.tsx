@@ -34,7 +34,7 @@ export function AlbumDetailView({ album, onBack }: AlbumDetailViewProps) {
           <h3 className="mt-1 truncate text-3xl font-semibold tracking-tight text-zinc-950">{album.album}</h3>
           <p className="mt-2 truncate text-sm text-zinc-500">{album.artist}</p>
           <p className="mt-1 text-sm text-zinc-400">
-            {album.songCount} songs · {formatDuration(album.totalDuration)}
+            {album.songCount} songs - {formatDuration(album.totalDuration)}
           </p>
         </div>
         <button

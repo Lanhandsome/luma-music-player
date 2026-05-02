@@ -10,7 +10,7 @@ export function AlbumGrid() {
       <div className="mb-4 flex items-end justify-between">
         <div>
           <p className="text-sm font-semibold text-zinc-400">Albums</p>
-          <h3 className="text-xl font-semibold text-zinc-950">推荐专辑</h3>
+          <h3 className="text-xl font-semibold text-zinc-950">Recommended Albums</h3>
         </div>
       </div>
 
