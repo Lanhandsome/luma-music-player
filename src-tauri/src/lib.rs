@@ -1,4 +1,5 @@
 mod database;
+mod desktop;
 mod metadata;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -10,8 +11,11 @@ pub fn run() {
         .setup(|app| {
             database::init_database(app.handle())
                 .map_err(|error| std::io::Error::new(std::io::ErrorKind::Other, error))?;
+            desktop::setup_desktop(app)
+                .map_err(|error| std::io::Error::new(std::io::ErrorKind::Other, error))?;
             Ok(())
         })
+        .on_window_event(|window, event| desktop::handle_window_event(window, event))
         .invoke_handler(tauri::generate_handler![
             metadata::parse_audio_metadata,
             database::load_library,
@@ -39,6 +43,8 @@ pub fn run() {
             database::set_default_music_folder,
             database::clear_default_music_folder,
             database::scan_music_folder,
+            desktop::load_desktop_settings,
+            desktop::update_desktop_settings,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

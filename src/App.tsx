@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { isTauri } from '@tauri-apps/api/core';
 import { Header } from './components/Header';
 import { HeroPanel } from './components/HeroPanel';
 import { LibraryPage } from './components/LibraryPage';
@@ -20,6 +21,42 @@ export default function App() {
   useEffect(() => {
     void loadLibrary();
   }, [loadLibrary]);
+
+  useEffect(() => {
+    if (!isTauri()) {
+      return;
+    }
+
+    let active = true;
+    let cleanup: Array<() => void> = [];
+
+    void import('@tauri-apps/api/event').then(async ({ listen }) => {
+      const unlisteners = await Promise.all([
+        listen('desktop-tray-toggle-play', () => usePlayerStore.getState().togglePlay()),
+        listen('desktop-tray-next', () => usePlayerStore.getState().playNext()),
+        listen('desktop-tray-previous', () => usePlayerStore.getState().playPrevious()),
+        listen('desktop-tray-rescan-library', () => {
+          const state = usePlayerStore.getState();
+
+          if (state.defaultMusicFolder && !state.isScanning) {
+            void state.rescanLibrary();
+          }
+        }),
+        listen('desktop-tray-open-settings', () => usePlayerStore.getState().setLibraryView('settings')),
+      ]);
+
+      if (active) {
+        cleanup = unlisteners;
+      } else {
+        unlisteners.forEach((unlisten) => unlisten());
+      }
+    });
+
+    return () => {
+      active = false;
+      cleanup.forEach((unlisten) => unlisten());
+    };
+  }, []);
 
   return (
     <div className="h-screen overflow-hidden bg-[#f3f4f6] text-zinc-950">

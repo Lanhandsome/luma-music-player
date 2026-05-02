@@ -14,6 +14,8 @@ use crate::metadata;
 const DATABASE_FILENAME: &str = "library.sqlite3";
 const DEFAULT_MUSIC_FOLDER_KEY: &str = "default_music_folder";
 const PLAYBACK_STATE_KEY: &str = "playback_state";
+const DESKTOP_SETTINGS_KEY: &str = "desktop_settings";
+const WINDOW_STATE_KEY: &str = "window_state";
 const SCAN_PROGRESS_EVENT: &str = "library-scan-progress";
 const LOCAL_MUSIC_COVER: &str = "/covers/local-import.svg";
 const UNKNOWN_ARTIST: &str = "Unknown Artist";
@@ -65,6 +67,24 @@ pub struct PlaybackState {
     pub muted: bool,
     pub playback_mode: String,
     pub updated_at: String,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DesktopSettings {
+    pub close_to_tray: bool,
+    pub show_tray_icon: bool,
+    pub remember_window_state: bool,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WindowStateRecord {
+    pub x: i32,
+    pub y: i32,
+    pub width: u32,
+    pub height: u32,
+    pub maximized: bool,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -708,6 +728,64 @@ pub fn save_playback_state(app: AppHandle, state: PlaybackState) -> Result<(), S
     Ok(())
 }
 
+pub fn default_desktop_settings() -> DesktopSettings {
+    DesktopSettings {
+        close_to_tray: true,
+        show_tray_icon: true,
+        remember_window_state: true,
+    }
+}
+
+pub fn load_desktop_settings_record(app: &AppHandle) -> Result<DesktopSettings, String> {
+    let conn = open_connection(app)?;
+    migrate(&conn)?;
+
+    let Some(value) = get_setting_value(&conn, DESKTOP_SETTINGS_KEY)? else {
+        return Ok(default_desktop_settings());
+    };
+
+    serde_json::from_str::<DesktopSettings>(&value)
+        .map(normalize_desktop_settings)
+        .map_err(|error| format!("Unable to parse desktop settings: {error}"))
+}
+
+pub fn save_desktop_settings_record(
+    app: &AppHandle,
+    settings: &DesktopSettings,
+) -> Result<DesktopSettings, String> {
+    let conn = open_connection(app)?;
+    migrate(&conn)?;
+    let settings = normalize_desktop_settings(settings.clone());
+    let value = serde_json::to_string(&settings)
+        .map_err(|error| format!("Unable to serialize desktop settings: {error}"))?;
+    set_setting_value(&conn, DESKTOP_SETTINGS_KEY, &value)?;
+
+    Ok(settings)
+}
+
+pub fn load_window_state_record(app: &AppHandle) -> Result<Option<WindowStateRecord>, String> {
+    let conn = open_connection(app)?;
+    migrate(&conn)?;
+
+    let Some(value) = get_setting_value(&conn, WINDOW_STATE_KEY)? else {
+        return Ok(None);
+    };
+
+    serde_json::from_str::<WindowStateRecord>(&value)
+        .map(Some)
+        .map_err(|error| format!("Unable to parse window state: {error}"))
+}
+
+pub fn save_window_state_record(app: &AppHandle, state: &WindowStateRecord) -> Result<(), String> {
+    let conn = open_connection(app)?;
+    migrate(&conn)?;
+    let value = serde_json::to_string(state)
+        .map_err(|error| format!("Unable to serialize window state: {error}"))?;
+    set_setting_value(&conn, WINDOW_STATE_KEY, &value)?;
+
+    Ok(())
+}
+
 #[tauri::command]
 pub fn get_app_data_info(app: AppHandle) -> Result<AppDataInfo, String> {
     let app_data_dir = app
@@ -1300,6 +1378,14 @@ fn normalize_playlist_cover(value: Option<String>) -> String {
         .map(|cover_url| cover_url.trim().to_string())
         .filter(|cover_url| !cover_url.is_empty())
         .unwrap_or_else(|| LOCAL_MUSIC_COVER.to_string())
+}
+
+fn normalize_desktop_settings(mut settings: DesktopSettings) -> DesktopSettings {
+    if !settings.show_tray_icon {
+        settings.close_to_tray = false;
+    }
+
+    settings
 }
 
 fn query_existing_file_paths(conn: &Connection) -> Result<HashSet<String>, String> {

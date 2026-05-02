@@ -297,3 +297,34 @@ Data reset safety:
 - Web/Demo reset clears the app's localStorage fallback data only.
 
 Export JSON includes `songs`, `playlists`, `playlistSongs`, and `settings`.
+
+## Windows native desktop experience
+
+The Windows Tauri desktop app now includes the first native desktop integration pass:
+
+- System tray icon with a tray menu.
+- Close window to tray, enabled by default.
+- Show / Hide Window, Play / Pause, Next, Previous, Rescan Library, Settings, and Quit tray menu entries.
+- Tray playback entries emit frontend events and reuse the existing player store actions.
+- Quit exits the app for real instead of hiding the window.
+- Window size, position, and maximized state are saved to SQLite and restored on startup.
+
+Settings > Desktop includes:
+
+- Close window to tray.
+- Show system tray icon.
+- Remember window size and position.
+- Start at login placeholder, marked coming soon.
+
+Safety notes:
+
+- Closing to tray only hides the main window. Playback state and the app process remain active.
+- Disabling the tray icon also disables close-to-tray so the app cannot be hidden without a way back.
+- Window state and desktop preferences are stored in the SQLite `settings` table as `window_state` and `desktop_settings`.
+- These settings do not delete or move real music files.
+
+Web/Demo mode:
+
+- Does not create a tray icon.
+- Does not call tray, window-state, or SQLite/Tauri desktop commands.
+- Shows Desktop settings as unavailable placeholders.

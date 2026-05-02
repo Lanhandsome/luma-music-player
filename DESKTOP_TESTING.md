@@ -691,3 +691,88 @@ Results:
 - Desktop `dev:desktop` started Vite on `http://localhost:1420`, compiled the Tauri dev profile, initialized SQLite, and loaded 4 local songs.
 - Reset safety was verified against a disposable SQLite database and sentinel audio file: records were cleared, `default_music_folder` was preserved, and the sentinel file still existed.
 - The live user SQLite library was not reset during automated verification.
+
+## 16. Windows native desktop experience validation
+
+Scope for this phase:
+
+- System tray.
+- Close window to tray.
+- Tray menu basic controls.
+- Window size, position, and maximized-state memory.
+- Settings Desktop switches for those features.
+
+Desktop flow:
+
+1. Run `npm run dev:desktop`.
+2. Confirm the main window opens and the system tray icon appears.
+3. Open Settings > Desktop.
+4. Confirm `Close window to tray`, `Show system tray icon`, and `Remember window size and position` are enabled by default.
+5. Resize and move the window.
+6. Close the main window with the window close button.
+7. Confirm the app remains running in the tray.
+8. Click or double-click the tray icon and confirm the main window returns.
+9. Use tray menu `Show / Hide Window` and confirm it toggles the main window.
+10. Use tray menu `Settings` and confirm the main window opens on Settings.
+11. Use tray menu `Play / Pause`, `Next`, and `Previous`; these should trigger the existing frontend player actions.
+12. Use tray menu `Rescan Library` when a default music folder exists; it should call the existing rescan path.
+13. Use tray menu `Quit` and confirm the app exits for real.
+14. Restart `npm run dev:desktop` and confirm the window restores its previous size, position, and maximized state.
+15. Turn off `Close window to tray` in Settings, close the window, and confirm the app exits instead of staying in tray.
+16. Turn off `Show system tray icon` and confirm close-to-tray is also disabled.
+
+Expected SQLite settings:
+
+```text
+settings.desktop_settings
+settings.window_state
+```
+
+Safety boundary:
+
+- Close-to-tray only hides the window.
+- Tray Quit exits the process.
+- Window-state memory writes only to SQLite settings.
+- No real music files are deleted or modified.
+
+Web/Demo fallback:
+
+1. Run `npm run dev:web -- --port 1421`.
+2. Open Settings > Desktop.
+3. Confirm `window.__TAURI_INTERNALS__` is absent.
+4. Confirm desktop-only switches are disabled or shown as unavailable.
+5. Confirm no Tauri tray, window, or SQLite command errors appear in the browser console.
+
+### Windows native desktop verification result - 2026-05-02
+
+Commands:
+
+```powershell
+npm run typecheck
+npm run build
+cd src-tauri
+cargo check
+cargo check --no-default-features
+cd ..
+npm run tauri -- info
+npm run dev:web -- --port 1421
+npm run dev:desktop
+docker compose config
+```
+
+Results:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `cargo check --no-default-features`: passed, matching the Tauri dev command's feature mode.
+- `npm run tauri -- info`: passed, with existing outdated package notices only.
+- `docker compose config`: passed.
+- `npm run dev:web -- --port 1421`: Vite ready on port 1421 and returned HTTP 200, then the long-running process was stopped.
+- `npm run dev:desktop`: Vite started on port 1420. Hidden background launch still hit the existing Windows `STATUS_DLL_INIT_FAILED` limitation in this automation environment.
+- Direct desktop runtime check with Vite on port 1420 plus `cargo run --no-default-features --color never --`: app compiled, launched, initialized SQLite, loaded 4 local songs, and stayed running until deliberately stopped.
+
+Notes:
+
+- The direct runtime check verifies the current Tauri binary startup path and tray setup because a tray setup failure would abort `setup()` before the app remained running.
+- Final visual tray interactions still require a manual Windows desktop session: confirm tray icon visibility, close-to-tray behavior, tray Show/Hide, Settings, playback controls, and Quit.

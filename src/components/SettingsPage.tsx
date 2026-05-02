@@ -6,7 +6,6 @@ import {
   Clipboard,
   Database,
   FolderCog,
-  HardDrive,
   Info,
   Loader2,
   Monitor,
@@ -74,6 +73,7 @@ export function SettingsPage() {
   const defaultMusicFolder = usePlayerStore((state) => state.defaultMusicFolder);
   const libraryStats = usePlayerStore((state) => state.libraryStats);
   const appDataInfo = usePlayerStore((state) => state.appDataInfo);
+  const desktopSettings = usePlayerStore((state) => state.desktopSettings);
   const settingsError = usePlayerStore((state) => state.settingsError);
   const isScanning = usePlayerStore((state) => state.isScanning);
   const loadLibrary = usePlayerStore((state) => state.loadLibrary);
@@ -83,6 +83,8 @@ export function SettingsPage() {
   const clearDefaultMusicFolder = usePlayerStore((state) => state.clearDefaultMusicFolder);
   const loadLibraryStats = usePlayerStore((state) => state.loadLibraryStats);
   const loadAppDataInfo = usePlayerStore((state) => state.loadAppDataInfo);
+  const loadDesktopSettings = usePlayerStore((state) => state.loadDesktopSettings);
+  const updateDesktopSettings = usePlayerStore((state) => state.updateDesktopSettings);
   const clearQueue = usePlayerStore((state) => state.clearQueue);
   const setVolume = usePlayerStore((state) => state.setVolume);
   const setPlaybackMode = usePlayerStore((state) => state.setPlaybackMode);
@@ -100,7 +102,8 @@ export function SettingsPage() {
     void loadLibrarySettings();
     void loadLibraryStats();
     void loadAppDataInfo();
-  }, [loadAppDataInfo, loadLibrarySettings, loadLibraryStats]);
+    void loadDesktopSettings();
+  }, [loadAppDataInfo, loadDesktopSettings, loadLibrarySettings, loadLibraryStats]);
 
   const stats = useMemo(
     () =>
@@ -367,15 +370,54 @@ export function SettingsPage() {
               : 'Web/Demo mode uses mock songs and localStorage only.'
           }
         />
+        <div className="mt-3 space-y-1 border-t border-zinc-100 pt-3">
+          <label className="flex items-center justify-between gap-4 py-3 text-sm">
+            <span>
+              <span className="block font-semibold text-zinc-800">Close window to tray</span>
+              <span className="text-zinc-500">
+                {desktop ? 'Closing the main window keeps the app in the system tray.' : 'Desktop only.'}
+              </span>
+            </span>
+            <input
+              checked={desktopSettings.closeToTray}
+              className="h-5 w-5 accent-[#f04f5f]"
+              disabled={!desktop || !desktopSettings.showTrayIcon}
+              onChange={(event) => void updateDesktopSettings({ closeToTray: event.target.checked })}
+              type="checkbox"
+            />
+          </label>
+          <label className="flex items-center justify-between gap-4 border-t border-zinc-100 py-3 text-sm">
+            <span>
+              <span className="block font-semibold text-zinc-800">Show system tray icon</span>
+              <span className="text-zinc-500">
+                {desktop ? 'Enable the Windows tray icon and tray menu controls.' : 'Desktop only.'}
+              </span>
+            </span>
+            <input
+              checked={desktopSettings.showTrayIcon}
+              className="h-5 w-5 accent-[#f04f5f]"
+              disabled={!desktop}
+              onChange={(event) => void updateDesktopSettings({ showTrayIcon: event.target.checked })}
+              type="checkbox"
+            />
+          </label>
+          <label className="flex items-center justify-between gap-4 border-t border-zinc-100 py-3 text-sm">
+            <span>
+              <span className="block font-semibold text-zinc-800">Remember window size and position</span>
+              <span className="text-zinc-500">
+                {desktop ? 'Restore window bounds and maximized state on next startup.' : 'Desktop only.'}
+              </span>
+            </span>
+            <input
+              checked={desktopSettings.rememberWindowState}
+              className="h-5 w-5 accent-[#f04f5f]"
+              disabled={!desktop}
+              onChange={(event) => void updateDesktopSettings({ rememberWindowState: event.target.checked })}
+              type="checkbox"
+            />
+          </label>
+        </div>
         <div className="mt-3 flex flex-wrap gap-2 border-t border-zinc-100 pt-3">
-          <button
-            className="inline-flex h-10 items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-4 text-sm font-semibold text-zinc-400"
-            disabled
-            type="button"
-          >
-            <HardDrive size={16} />
-            Minimize to tray - coming soon
-          </button>
           <button
             className="inline-flex h-10 items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-4 text-sm font-semibold text-zinc-400"
             disabled

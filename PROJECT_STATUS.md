@@ -391,6 +391,95 @@ Small fix made during verification:
 - Web/Demo reset originally cleared localStorage but playback state was immediately recreated by the audio hook.
 - `resetLibrary()` now clears the queue and playback state after reset, so `luma-music-player.playback-state` remains cleared.
 
+## Windows native desktop phase checkpoint
+
+Last updated: 2026-05-02
+
+Current stage:
+
+- Windows native desktop experience enhancement is implemented as a focused phase.
+- Scope includes system tray, close-to-tray, tray menu basic controls, window state memory, and Settings Desktop switches.
+- No iOS, lyrics, Windows installer packaging, cloud sync, or broad UI redesign work is included.
+
+Implemented desktop scope:
+
+- Tauri system tray icon created from Rust.
+- Tray menu entries: `Show / Hide Window`, `Play / Pause`, `Next`, `Previous`, `Rescan Library`, `Settings`, and `Quit`.
+- Single-click or double-click on the tray icon shows the main window.
+- `Quit` marks the app as quitting and exits the process.
+- Close-window behavior follows `desktop_settings.closeToTray`.
+- Window size, position, and maximized state are saved to SQLite and restored at startup.
+- Main window starts hidden in Tauri config, then Rust restores bounds and shows it to reduce startup flicker.
+- Settings > Desktop now controls close-to-tray, tray icon visibility, and window-state memory.
+- Turning off the tray icon also disables close-to-tray to avoid hiding the app with no restore path.
+
+New SQLite settings keys:
+
+```text
+desktop_settings
+window_state
+```
+
+Desktop settings JSON:
+
+```json
+{
+  "closeToTray": true,
+  "showTrayIcon": true,
+  "rememberWindowState": true
+}
+```
+
+Window state JSON:
+
+```json
+{
+  "x": 100,
+  "y": 100,
+  "width": 1240,
+  "height": 820,
+  "maximized": false
+}
+```
+
+New Tauri commands:
+
+- `load_desktop_settings`
+- `update_desktop_settings`
+
+New key files:
+
+- `src-tauri/src/desktop.rs`: tray creation, tray menu handling, close-to-tray, window state save/restore, desktop settings commands.
+- `src-tauri/src/database.rs`: structured desktop settings and window state helpers stored in the existing `settings` table.
+- `src/App.tsx`: frontend Tauri event listeners for tray playback/settings/rescan events.
+- `src/components/SettingsPage.tsx`: Desktop section switches.
+- `src/store/playerStore.ts`: `desktopSettings`, `loadDesktopSettings()`, and `updateDesktopSettings()`.
+
+Web/Demo boundary:
+
+- Web/Demo mode does not call the new Tauri commands.
+- Web/Demo mode does not create tray icons or persist window state.
+- Settings Desktop controls are disabled outside Tauri.
+
+Known issues and limits:
+
+- Startup auto-launch remains a disabled `Coming soon` UI placeholder.
+- Tray playback controls depend on the already-mounted frontend event listeners and reuse existing player actions.
+- `Rescan Library` from the tray only does useful work when a default music folder is already saved.
+- Window state is restored from saved coordinates without multi-monitor bounds correction; if a display layout changes drastically, users may need to delete `settings.window_state` from SQLite.
+
+Verification record:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `cargo check --no-default-features`: passed.
+- `npm run tauri -- info`: passed, with existing outdated package notices only.
+- `npm run dev:web -- --port 1421`: Vite ready on port 1421 and returned HTTP 200.
+- `docker compose config`: passed.
+- `npm run dev:desktop`: Vite started on port 1420; hidden automation launch still hit the known Windows `STATUS_DLL_INIT_FAILED` environment issue.
+- Direct desktop runtime check with Vite plus `cargo run --no-default-features --color never --`: app compiled, launched, initialized SQLite, loaded 4 local songs, and stayed running until stopped.
+
 Reset safety verification:
 
 - The live user SQLite library was not reset automatically.

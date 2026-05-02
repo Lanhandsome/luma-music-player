@@ -58,6 +58,12 @@ export type AppDataInfo = {
   databasePath: string;
 };
 
+export type DesktopSettings = {
+  closeToTray: boolean;
+  showTrayIcon: boolean;
+  rememberWindowState: boolean;
+};
+
 export type LibraryView = 'songs' | 'albums' | 'artists' | 'liked' | 'recent' | 'playlists' | 'settings';
 export type LibrarySortBy = 'addedAt' | 'title' | 'artist' | 'album' | 'duration' | 'playCount' | 'lastPlayedAt';
 export type SortDirection = 'asc' | 'desc';
@@ -135,6 +141,7 @@ type PlayerState = {
   defaultMusicFolder: string | null;
   libraryStats: LibraryStats | null;
   appDataInfo: AppDataInfo | null;
+  desktopSettings: DesktopSettings;
   settingsError: string | null;
   scanProgress: ScanProgress | null;
   isScanning: boolean;
@@ -163,6 +170,8 @@ type PlayerState = {
   resetLibrary: () => Promise<void>;
   clearRecentlyPlayed: () => Promise<void>;
   exportLibraryJson: () => Promise<string>;
+  loadDesktopSettings: () => Promise<void>;
+  updateDesktopSettings: (patch: Partial<DesktopSettings>) => Promise<void>;
   loadPlaylists: () => Promise<void>;
   createPlaylist: (name: string, description?: string) => Promise<Playlist | null>;
   updatePlaylist: (playlistId: string, patch: Partial<Pick<Playlist, 'name' | 'description' | 'coverUrl'>>) => Promise<Playlist | null>;
@@ -215,6 +224,12 @@ const playlistStorageKey = 'luma-music-player.playlists';
 const playbackPreferencesStorageKey = 'luma-music-player.playback-preferences';
 const playbackModes: PlaybackMode[] = ['sequence', 'repeat_all', 'repeat_one', 'shuffle'];
 let playbackStateSaveTimer: ReturnType<typeof setTimeout> | undefined;
+
+const defaultDesktopSettings: DesktopSettings = {
+  closeToTray: true,
+  showTrayIcon: true,
+  rememberWindowState: true,
+};
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 const patchSongDuration = (songs: Song[], songId: string, duration: number) =>
@@ -414,6 +429,20 @@ function normalizePlaybackMode(value: unknown): PlaybackMode {
   return playbackModes.includes(value as PlaybackMode) ? (value as PlaybackMode) : 'sequence';
 }
 
+function normalizeDesktopSettings(settings: Partial<DesktopSettings> | null | undefined): DesktopSettings {
+  const normalized = {
+    closeToTray: settings?.closeToTray ?? defaultDesktopSettings.closeToTray,
+    showTrayIcon: settings?.showTrayIcon ?? defaultDesktopSettings.showTrayIcon,
+    rememberWindowState: settings?.rememberWindowState ?? defaultDesktopSettings.rememberWindowState,
+  };
+
+  if (!normalized.showTrayIcon) {
+    normalized.closeToTray = false;
+  }
+
+  return normalized;
+}
+
 function normalizePlaybackState(value: unknown): PlaybackStateRecord | null {
   if (!value || typeof value !== 'object') {
     return null;
@@ -513,6 +542,7 @@ function exportLocalLibraryJson(state: PlayerState): string {
       restoreQueue: state.restorePlaybackQueue,
       restoreProgress: state.restorePlaybackProgress,
     },
+    desktopSettings: state.desktopSettings,
   };
 
   return JSON.stringify(
@@ -591,6 +621,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   defaultMusicFolder: null,
   libraryStats: null,
   appDataInfo: null,
+  desktopSettings: defaultDesktopSettings,
   settingsError: null,
   scanProgress: null,
   isScanning: false,
@@ -621,6 +652,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       await get().loadPlaylists();
       await get().loadLibraryStats();
       await get().loadAppDataInfo();
+      await get().loadDesktopSettings();
       await get().restorePlaybackState();
       return;
     }
@@ -643,6 +675,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       await get().loadPlaylists();
       await get().loadLibraryStats();
       await get().loadAppDataInfo();
+      await get().loadDesktopSettings();
       await get().restorePlaybackState();
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -951,6 +984,43 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       const message = error instanceof Error ? error.message : 'Failed to export library JSON';
       set({ settingsError: message });
       return exportLocalLibraryJson(get());
+    }
+  },
+  loadDesktopSettings: async () => {
+    if (!isTauri()) {
+      set({ desktopSettings: defaultDesktopSettings, settingsError: null });
+      return;
+    }
+
+    try {
+      const desktopSettings = normalizeDesktopSettings(await invoke<DesktopSettings>('load_desktop_settings'));
+      set({ desktopSettings, settingsError: null });
+    } catch (error) {
+      logger.error('Failed to load desktop settings', error);
+      set({ settingsError: error instanceof Error ? error.message : 'Failed to load desktop settings' });
+    }
+  },
+  updateDesktopSettings: async (patch) => {
+    const nextSettings = normalizeDesktopSettings({
+      ...get().desktopSettings,
+      ...patch,
+    });
+
+    if (!isTauri()) {
+      set({ desktopSettings: nextSettings, settingsError: null });
+      return;
+    }
+
+    try {
+      const desktopSettings = normalizeDesktopSettings(
+        await invoke<DesktopSettings>('update_desktop_settings', {
+          settings: nextSettings,
+        }),
+      );
+      set({ desktopSettings, settingsError: null });
+    } catch (error) {
+      logger.error('Failed to update desktop settings', error);
+      set({ settingsError: error instanceof Error ? error.message : 'Failed to update desktop settings' });
     }
   },
   loadPlaylists: async () => {
