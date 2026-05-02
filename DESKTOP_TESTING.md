@@ -621,3 +621,73 @@ npm run dev:web -- --port 1421
 - 从播放列表移除歌曲后关联数为 `0`。
 - 删除播放列表后 localStorage 播放列表数为 `0`。
 - Web/Demo fallback 未依赖 SQLite 或 Tauri commands。
+## 15. Settings page validation
+
+Scope: Settings only. Do not include iOS, lyrics, tray, Windows packaging, or broad UI redesign work in this phase.
+
+Desktop flow:
+
+1. Start the desktop app with `npm run dev:desktop`.
+2. Open Settings from the sidebar or the header settings button.
+3. Confirm the Library section shows the current default music folder, or the "No default music folder selected" fallback.
+4. Use `Choose folder` only in a manual desktop session; it should open the Tauri folder picker.
+5. Use `Rescan` when a default folder exists; it should call the existing folder scan path.
+6. Use `Recheck missing files`; it should reload the SQLite library and refresh missing flags.
+7. Confirm Library stats show local song count, demo song count, missing song count, playlist count, and total duration.
+8. In Playback, change volume and playback mode, then confirm the player state updates.
+9. Toggle restore queue and restore progress; preferences are stored in `localStorage` because they are UI restore preferences.
+10. Click `Clear queue`; the queue should reduce to the current song when one is active.
+11. Click `Clear recent plays`; SQLite local songs should have `play_count = 0` and `last_played_at = NULL`.
+12. Click `Export library JSON`; output should include songs, playlists, playlist song links, and settings.
+13. For `Reset local library`, first click arms the confirmation, second click calls `reset_library`.
+14. Confirm reset clears SQLite `songs`, `playlists`, `playlist_songs`, and `settings.playback_state`.
+15. Confirm reset does not delete real music files on disk.
+
+Web/Demo fallback:
+
+1. Run `npm run dev:web -- --port 1421`.
+2. Open Settings.
+3. Confirm `window.__TAURI_INTERNALS__` is absent.
+4. Confirm folder scan buttons are disabled or show desktop-only limits.
+5. Confirm Library stats are computed from demo/mock songs and Web playlists.
+6. Click `Export library JSON`; output should come from mock songs and localStorage fallback data.
+7. Click `Reset local library`, then `Confirm reset`; it should clear only app localStorage fallback data.
+8. Confirm the page still renders mock songs after reset and no SQLite/Tauri command is called.
+
+Notes:
+
+- `reset_library` is destructive to SQLite records, so use a disposable database copy or explicit manual confirmation before running it against a real library.
+- The command intentionally does not delete user music files.
+
+### Settings verification result - 2026-05-01
+
+Commands:
+
+```powershell
+npm run typecheck
+npm run build
+cd src-tauri
+cargo check
+cd ..
+npm run tauri -- info
+npm run dev:web -- --port 1421
+npm run dev:desktop
+docker compose config
+```
+
+Results:
+
+- Settings opened from the header settings button in Web/Demo mode.
+- Web/Demo mode reported `window.__TAURI_INTERNALS__ = false`.
+- Library, Playback, Appearance, Desktop, Data, and About sections rendered.
+- Default folder fallback displayed the desktop-only folder scanning limit in Web/Demo mode.
+- Web/Demo folder scan, rescan, and missing-file recheck buttons were disabled and did not call Tauri.
+- Library stats rendered with 7 demo songs in Web/Demo mode.
+- Export library JSON returned `songs`, `playlists`, `playlistSongs`, and `settings`.
+- Clear queue action kept the Settings page stable and did not crash.
+- Reset local library required the second `Confirm reset` click.
+- Web/Demo reset cleared `luma-music-player.playlists`, `luma-music-player.playback-state`, and `luma-music-player.playback-preferences`.
+- Desktop SQLite read showed default folder `D:\musicplayer\desktop-test-audio\folder-scan-library`, 4 local songs, 1 missing song, 0 playlists, and total duration `697.454`.
+- Desktop `dev:desktop` started Vite on `http://localhost:1420`, compiled the Tauri dev profile, initialized SQLite, and loaded 4 local songs.
+- Reset safety was verified against a disposable SQLite database and sentinel audio file: records were cleared, `default_music_folder` was preserved, and the sentinel file still existed.
+- The live user SQLite library was not reset during automated verification.

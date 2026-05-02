@@ -1,0 +1,349 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/components/PlaylistDetailView.tsx");import __vite__cjsImport0_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=7167b47c"; const jsxDEV = __vite__cjsImport0_react_jsxDevRuntime["jsxDEV"];
+import * as RefreshRuntime from "/@react-refresh";
+const inWebWorker = typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope;
+let prevRefreshReg;
+let prevRefreshSig;
+if (import.meta.hot && !inWebWorker) {
+  if (!window.$RefreshReg$) {
+    throw new Error(
+      "@vitejs/plugin-react can't detect preamble. Something is wrong."
+    );
+  }
+  prevRefreshReg = window.$RefreshReg$;
+  prevRefreshSig = window.$RefreshSig$;
+  window.$RefreshReg$ = RefreshRuntime.getRefreshReg("D:/musicplayer/src/components/PlaylistDetailView.tsx");
+  window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
+}
+var _s = $RefreshSig$();
+import __vite__cjsImport3_react from "/node_modules/.vite/deps/react.js?v=7167b47c"; const useEffect = __vite__cjsImport3_react["useEffect"]; const useMemo = __vite__cjsImport3_react["useMemo"]; const useState = __vite__cjsImport3_react["useState"];
+import { ChevronLeft, Eraser, Play, Save, Trash2 } from "/node_modules/.vite/deps/lucide-react.js?v=7167b47c";
+import { EmptyState } from "/src/components/EmptyState.tsx";
+import { SongsView } from "/src/components/SongsView.tsx";
+import { usePlayerStore } from "/src/store/playerStore.ts";
+import { formatDuration } from "/src/utils/time.ts";
+export function PlaylistDetailView() {
+  _s();
+  const playlists = usePlayerStore((state) => state.playlists);
+  const selectedPlaylistId = usePlayerStore((state) => state.selectedPlaylistId);
+  const songs = usePlayerStore((state) => state.selectedPlaylistSongs);
+  const selectPlaylist = usePlayerStore((state) => state.selectPlaylist);
+  const updatePlaylist = usePlayerStore((state) => state.updatePlaylist);
+  const deletePlaylist = usePlayerStore((state) => state.deletePlaylist);
+  const removeSongFromPlaylist = usePlayerStore((state) => state.removeSongFromPlaylist);
+  const clearPlaylist = usePlayerStore((state) => state.clearPlaylist);
+  const playPlaylist = usePlayerStore((state) => state.playPlaylist);
+  const playlist = playlists.find((item) => item.id === selectedPlaylistId) ?? null;
+  const [name, setName] = useState(playlist?.name ?? "");
+  const [description, setDescription] = useState(playlist?.description ?? "");
+  useEffect(() => {
+    setName(playlist?.name ?? "");
+    setDescription(playlist?.description ?? "");
+  }, [playlist?.id, playlist?.name, playlist?.description]);
+  const totalDuration = useMemo(() => songs.reduce((total, song) => total + song.duration, 0), [songs]);
+  if (!selectedPlaylistId || !playlist) {
+    return /* @__PURE__ */ jsxDEV(
+      EmptyState,
+      {
+        action: /* @__PURE__ */ jsxDEV(
+          "button",
+          {
+            className: "rounded-full bg-zinc-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800",
+            onClick: () => void selectPlaylist(null),
+            type: "button",
+            children: "Back to Playlists"
+          },
+          void 0,
+          false,
+          {
+            fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+            lineNumber: 53,
+            columnNumber: 9
+          },
+          this
+        ),
+        description: "Select a playlist to view its songs.",
+        title: "Playlist not selected"
+      },
+      void 0,
+      false,
+      {
+        fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+        lineNumber: 51,
+        columnNumber: 7
+      },
+      this
+    );
+  }
+  const saveDetails = (event) => {
+    event.preventDefault();
+    void updatePlaylist(playlist.id, { name, description });
+  };
+  const deleteCurrentPlaylist = async () => {
+    await deletePlaylist(playlist.id);
+  };
+  return /* @__PURE__ */ jsxDEV("div", { className: "space-y-5", children: [
+    /* @__PURE__ */ jsxDEV(
+      "button",
+      {
+        className: "inline-flex h-9 items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 text-sm font-semibold text-zinc-600 transition hover:text-zinc-950",
+        onClick: () => void selectPlaylist(null),
+        type: "button",
+        children: [
+          /* @__PURE__ */ jsxDEV(ChevronLeft, { size: 16 }, void 0, false, {
+            fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+            lineNumber: 83,
+            columnNumber: 9
+          }, this),
+          "Playlists"
+        ]
+      },
+      void 0,
+      true,
+      {
+        fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+        lineNumber: 78,
+        columnNumber: 7
+      },
+      this
+    ),
+    /* @__PURE__ */ jsxDEV("div", { className: "flex flex-col gap-4 sm:flex-row sm:items-end", children: [
+      /* @__PURE__ */ jsxDEV(
+        "img",
+        {
+          alt: `${playlist.name} cover`,
+          className: "h-36 w-36 rounded-[22px] object-cover shadow-sm ring-1 ring-zinc-200/80",
+          src: playlist.coverUrl
+        },
+        void 0,
+        false,
+        {
+          fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+          lineNumber: 88,
+          columnNumber: 9
+        },
+        this
+      ),
+      /* @__PURE__ */ jsxDEV("div", { className: "min-w-0 flex-1", children: [
+        /* @__PURE__ */ jsxDEV("p", { className: "text-sm font-semibold text-zinc-400", children: "Playlist" }, void 0, false, {
+          fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+          lineNumber: 95,
+          columnNumber: 11
+        }, this),
+        /* @__PURE__ */ jsxDEV("h3", { className: "mt-1 truncate text-3xl font-semibold tracking-tight text-zinc-950", children: playlist.name }, void 0, false, {
+          fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+          lineNumber: 96,
+          columnNumber: 11
+        }, this),
+        playlist.description ? /* @__PURE__ */ jsxDEV("p", { className: "mt-2 text-sm text-zinc-500", children: playlist.description }, void 0, false, {
+          fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+          lineNumber: 97,
+          columnNumber: 35
+        }, this) : null,
+        /* @__PURE__ */ jsxDEV("p", { className: "mt-1 text-sm text-zinc-400", children: [
+          songs.length,
+          " songs · ",
+          formatDuration(totalDuration)
+        ] }, void 0, true, {
+          fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+          lineNumber: 98,
+          columnNumber: 11
+        }, this)
+      ] }, void 0, true, {
+        fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+        lineNumber: 94,
+        columnNumber: 9
+      }, this),
+      /* @__PURE__ */ jsxDEV("div", { className: "flex flex-wrap gap-2", children: [
+        /* @__PURE__ */ jsxDEV(
+          "button",
+          {
+            className: "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-45",
+            disabled: songs.length === 0,
+            onClick: () => void playPlaylist(playlist.id),
+            type: "button",
+            children: [
+              /* @__PURE__ */ jsxDEV(Play, { size: 16, fill: "currentColor" }, void 0, false, {
+                fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+                lineNumber: 110,
+                columnNumber: 13
+              }, this),
+              "Play"
+            ]
+          },
+          void 0,
+          true,
+          {
+            fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+            lineNumber: 104,
+            columnNumber: 11
+          },
+          this
+        ),
+        /* @__PURE__ */ jsxDEV(
+          "button",
+          {
+            className: "inline-flex h-11 items-center justify-center gap-2 rounded-full border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-600 transition hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-45",
+            disabled: songs.length === 0,
+            onClick: () => void clearPlaylist(playlist.id),
+            type: "button",
+            children: [
+              /* @__PURE__ */ jsxDEV(Eraser, { size: 16 }, void 0, false, {
+                fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+                lineNumber: 119,
+                columnNumber: 13
+              }, this),
+              "Clear"
+            ]
+          },
+          void 0,
+          true,
+          {
+            fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+            lineNumber: 113,
+            columnNumber: 11
+          },
+          this
+        ),
+        /* @__PURE__ */ jsxDEV(
+          "button",
+          {
+            className: "inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#f04f5f]/25 bg-white px-4 text-sm font-semibold text-[#b42334] transition hover:bg-[#f04f5f]/8",
+            onClick: () => void deleteCurrentPlaylist(),
+            type: "button",
+            children: [
+              /* @__PURE__ */ jsxDEV(Trash2, { size: 16 }, void 0, false, {
+                fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+                lineNumber: 127,
+                columnNumber: 13
+              }, this),
+              "Delete"
+            ]
+          },
+          void 0,
+          true,
+          {
+            fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+            lineNumber: 122,
+            columnNumber: 11
+          },
+          this
+        )
+      ] }, void 0, true, {
+        fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+        lineNumber: 103,
+        columnNumber: 9
+      }, this)
+    ] }, void 0, true, {
+      fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+      lineNumber: 87,
+      columnNumber: 7
+    }, this),
+    /* @__PURE__ */ jsxDEV("form", { className: "grid gap-3 rounded-2xl bg-zinc-50 p-3 ring-1 ring-zinc-200/80 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_auto]", onSubmit: saveDetails, children: [
+      /* @__PURE__ */ jsxDEV(
+        "input",
+        {
+          className: "h-10 rounded-full border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-900 outline-none transition focus:border-zinc-400",
+          onChange: (event) => setName(event.target.value),
+          placeholder: "Playlist name",
+          value: name
+        },
+        void 0,
+        false,
+        {
+          fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+          lineNumber: 134,
+          columnNumber: 9
+        },
+        this
+      ),
+      /* @__PURE__ */ jsxDEV(
+        "input",
+        {
+          className: "h-10 rounded-full border border-zinc-200 bg-white px-4 text-sm text-zinc-700 outline-none transition focus:border-zinc-400",
+          onChange: (event) => setDescription(event.target.value),
+          placeholder: "Description",
+          value: description
+        },
+        void 0,
+        false,
+        {
+          fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+          lineNumber: 140,
+          columnNumber: 9
+        },
+        this
+      ),
+      /* @__PURE__ */ jsxDEV(
+        "button",
+        {
+          className: "inline-flex h-10 items-center justify-center gap-2 rounded-full bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800",
+          type: "submit",
+          children: [
+            /* @__PURE__ */ jsxDEV(Save, { size: 16 }, void 0, false, {
+              fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+              lineNumber: 150,
+              columnNumber: 11
+            }, this),
+            "Save"
+          ]
+        },
+        void 0,
+        true,
+        {
+          fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+          lineNumber: 146,
+          columnNumber: 9
+        },
+        this
+      )
+    ] }, void 0, true, {
+      fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+      lineNumber: 133,
+      columnNumber: 7
+    }, this),
+    /* @__PURE__ */ jsxDEV(
+      SongsView,
+      {
+        emptyDescription: "Add songs from the Songs tab using the playlist button.",
+        emptyTitle: "No songs in this playlist",
+        onRemoveFromPlaylist: (songId) => void removeSongFromPlaylist(playlist.id, songId),
+        showAddToPlaylist: false,
+        songs
+      },
+      void 0,
+      false,
+      {
+        fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+        lineNumber: 155,
+        columnNumber: 7
+      },
+      this
+    )
+  ] }, void 0, true, {
+    fileName: "D:/musicplayer/src/components/PlaylistDetailView.tsx",
+    lineNumber: 77,
+    columnNumber: 5
+  }, this);
+}
+_s(PlaylistDetailView, "Ayw0LMwjLTnaHFt3AiGienze7Wk=", false, function() {
+  return [usePlayerStore, usePlayerStore, usePlayerStore, usePlayerStore, usePlayerStore, usePlayerStore, usePlayerStore, usePlayerStore, usePlayerStore];
+});
+_c = PlaylistDetailView;
+var _c;
+$RefreshReg$(_c, "PlaylistDetailView");
+if (import.meta.hot && !inWebWorker) {
+  window.$RefreshReg$ = prevRefreshReg;
+  window.$RefreshSig$ = prevRefreshSig;
+}
+if (import.meta.hot && !inWebWorker) {
+  RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
+    RefreshRuntime.registerExportsForReactRefresh("D:/musicplayer/src/components/PlaylistDetailView.tsx", currentExports);
+    import.meta.hot.accept((nextExports) => {
+      if (!nextExports) return;
+      const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("D:/musicplayer/src/components/PlaylistDetailView.tsx", currentExports, nextExports);
+      if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+    });
+  });
+}
+
+//# sourceMappingURL=data:application/json;base64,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ZUFBZU8sTUFBTUssT0FBT0MsS0FBSztBQUFBLFVBQ3RELGFBQVk7QUFBQSxVQUNaLE9BQU9kO0FBQUFBO0FBQUFBLFFBSlQ7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBLE1BSXFCO0FBQUEsTUFFckI7QUFBQSxRQUFDO0FBQUE7QUFBQSxVQUNDLFdBQVU7QUFBQSxVQUNWLE1BQUs7QUFBQSxVQUVMO0FBQUEsbUNBQUMsUUFBSyxNQUFNLE1BQVo7QUFBQTtBQUFBO0FBQUE7QUFBQSxtQkFBZTtBQUFBO0FBQUE7QUFBQTtBQUFBLFFBSmpCO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQSxNQU1BO0FBQUEsU0FuQkY7QUFBQTtBQUFBO0FBQUE7QUFBQSxXQW9CQTtBQUFBLElBRUE7QUFBQSxNQUFDO0FBQUE7QUFBQSxRQUNDLGtCQUFpQjtBQUFBLFFBQ2pCLFlBQVc7QUFBQSxRQUNYLHNCQUFzQixDQUFDZSxXQUFXLEtBQUt4Qix1QkFBdUJHLFNBQVNHLElBQUlrQixNQUFNO0FBQUEsUUFDakYsbUJBQW1CO0FBQUEsUUFDbkI7QUFBQTtBQUFBLE1BTEY7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBLElBS2U7QUFBQSxPQW5GakI7QUFBQTtBQUFBO0FBQUE7QUFBQSxTQXFGQTtBQUVKO0FBQUNqQyxHQXpJZUQsb0JBQWtCO0FBQUEsVUFDZEYsZ0JBQ1NBLGdCQUNiQSxnQkFDU0EsZ0JBQ0FBLGdCQUNBQSxnQkFDUUEsZ0JBQ1RBLGdCQUNEQSxjQUFjO0FBQUE7QUFBQSxLQVRyQkU7QUFBa0IsSUFBQW1DO0FBQUEsYUFBQUEsSUFBQSIsIm5hbWVzIjpbInVzZUVmZmVjdCIsInVzZU1lbW8iLCJ1c2VTdGF0ZSIsIkNoZXZyb25MZWZ0IiwiRXJhc2VyIiwiUGxheSIsIlNhdmUiLCJUcmFzaDIiLCJFbXB0eVN0YXRlIiwiU29uZ3NWaWV3IiwidXNlUGxheWVyU3RvcmUiLCJmb3JtYXREdXJhdGlvbiIsIlBsYXlsaXN0RGV0YWlsVmlldyIsIl9zIiwicGxheWxpc3RzIiwic3RhdGUiLCJzZWxlY3RlZFBsYXlsaXN0SWQiLCJzb25ncyIsInNlbGVjdGVkUGxheWxpc3RTb25ncyIsInNlbGVjdFBsYXlsaXN0IiwidXBkYXRlUGxheWxpc3QiLCJkZWxldGVQbGF5bGlzdCIsInJlbW92ZVNvbmdGcm9tUGxheWxpc3QiLCJjbGVhclBsYXlsaXN0IiwicGxheVBsYXlsaXN0IiwicGxheWxpc3QiLCJmaW5kIiwiaXRlbSIsImlkIiwibmFtZSIsInNldE5hbWUiLCJkZXNjcmlwdGlvbiIsInNldERlc2NyaXB0aW9uIiwidG90YWxEdXJhdGlvbiIsInJlZHVjZSIsInRvdGFsIiwic29uZyIsImR1cmF0aW9uIiwic2F2ZURldGFpbHMiLCJldmVudCIsInByZXZlbnREZWZhdWx0IiwiZGVsZXRlQ3VycmVudFBsYXlsaXN0IiwiY292ZXJVcmwiLCJsZW5ndGgiLCJ0YXJnZXQiLCJ2YWx1ZSIsInNvbmdJZCIsIl9jIl0sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbIlBsYXlsaXN0RGV0YWlsVmlldy50c3giXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IHsgRm9ybUV2ZW50LCB1c2VFZmZlY3QsIHVzZU1lbW8sIHVzZVN0YXRlIH0gZnJvbSAncmVhY3QnO1xuaW1wb3J0IHsgQ2hldnJvbkxlZnQsIEVyYXNlciwgUGxheSwgU2F2ZSwgVHJhc2gyIH0gZnJvbSAnbHVjaWRlLXJlYWN0JztcbmltcG9ydCB7IEVtcHR5U3RhdGUgfSBmcm9tICcuL0VtcHR5U3RhdGUnO1xuaW1wb3J0IHsgU29uZ3NWaWV3IH0gZnJvbSAnLi9Tb25nc1ZpZXcnO1xuaW1wb3J0IHsgdXNlUGxheWVyU3RvcmUgfSBmcm9tICcuLi9zdG9yZS9wbGF5ZXJTdG9yZSc7XG5pbXBvcnQgeyBmb3JtYXREdXJhdGlvbiB9IGZyb20gJy4uL3V0aWxzL3RpbWUnO1xuXG5leHBvcnQgZnVuY3Rpb24gUGxheWxpc3REZXRhaWxWaWV3KCkge1xuICBjb25zdCBwbGF5bGlzdHMgPSB1c2VQbGF5ZXJTdG9yZSgoc3RhdGUpID0+IHN0YXRlLnBsYXlsaXN0cyk7XG4gIGNvbnN0IHNlbGVjdGVkUGxheWxpc3RJZCA9IHVzZVBsYXllclN0b3JlKChzdGF0ZSkgPT4gc3RhdGUuc2VsZWN0ZWRQbGF5bGlzdElkKTtcbiAgY29uc3Qgc29uZ3MgPSB1c2VQbGF5ZXJTdG9yZSgoc3RhdGUpID0+IHN0YXRlLnNlbGVjdGVkUGxheWxpc3RTb25ncyk7XG4gIGNvbnN0IHNlbGVjdFBsYXlsaXN0ID0gdXNlUGxheWVyU3RvcmUoKHN0YXRlKSA9PiBzdGF0ZS5zZWxlY3RQbGF5bGlzdCk7XG4gIGNvbnN0IHVwZGF0ZVBsYXlsaXN0ID0gdXNlUGxheWVyU3RvcmUoKHN0YXRlKSA9PiBzdGF0ZS51cGRhdGVQbGF5bGlzdCk7XG4gIGNvbnN0IGRlbGV0ZVBsYXlsaXN0ID0gdXNlUGxheWVyU3RvcmUoKHN0YXRlKSA9PiBzdGF0ZS5kZWxldGVQbGF5bGlzdCk7XG4gIGNvbnN0IHJlbW92ZVNvbmdGcm9tUGxheWxpc3QgPSB1c2VQbGF5ZXJTdG9yZSgoc3RhdGUpID0+IHN0YXRlLnJlbW92ZVNvbmdGcm9tUGxheWxpc3QpO1xuICBjb25zdCBjbGVhclBsYXlsaXN0ID0gdXNlUGxheWVyU3RvcmUoKHN0YXRlKSA9PiBzdGF0ZS5jbGVhclBsYXlsaXN0KTtcbiAgY29uc3QgcGxheVBsYXlsaXN0ID0gdXNlUGxheWVyU3RvcmUoKHN0YXRlKSA9PiBzdGF0ZS5wbGF5UGxheWxpc3QpO1xuXG4gIGNvbnN0IHBsYXlsaXN0ID0gcGxheWxpc3RzLmZpbmQoKGl0ZW0pID0+IGl0ZW0uaWQgPT09IHNlbGVjdGVkUGxheWxpc3RJZCkgPz8gbnVsbDtcbiAgY29uc3QgW25hbWUsIHNldE5hbWVdID0gdXNlU3RhdGUocGxheWxpc3Q/Lm5hbWUgPz8gJycpO1xuICBjb25zdCBbZGVzY3JpcHRpb24sIHNldERlc2NyaXB0aW9uXSA9IHVzZVN0YXRlKHBsYXlsaXN0Py5kZXNjcmlwdGlvbiA/PyAnJyk7XG5cbiAgdXNlRWZmZWN0KCgpID0+IHtcbiAgICBzZXROYW1lKHBsYXlsaXN0Py5uYW1lID8/ICcnKTtcbiAgICBzZXREZXNjcmlwdGlvbihwbGF5bGlzdD8uZGVzY3JpcHRpb24gPz8gJycpO1xuICB9LCBbcGxheWxpc3Q/LmlkLCBwbGF5bGlzdD8ubmFtZSwgcGxheWxpc3Q/LmRlc2NyaXB0aW9uXSk7XG5cbiAgY29uc3QgdG90YWxEdXJhdGlvbiA9IHVzZU1lbW8oKCkgPT4gc29uZ3MucmVkdWNlKCh0b3RhbCwgc29uZykgPT4gdG90YWwgKyBzb25nLmR1cmF0aW9uLCAwKSwgW3NvbmdzXSk7XG5cbiAgaWYgKCFzZWxlY3RlZFBsYXlsaXN0SWQgfHwgIXBsYXlsaXN0KSB7XG4gICAgcmV0dXJuIChcbiAgICAgIDxFbXB0eVN0YXRlXG4gICAgICAgIGFjdGlvbj17XG4gICAgICAgICAgPGJ1dHRvblxuICAgICAgICAgICAgY2xhc3NOYW1lPVwicm91bmRlZC1mdWxsIGJnLXppbmMtOTUwIHB4LTQgcHktMiB0ZXh0LXNtIGZvbnQtc2VtaWJvbGQgdGV4dC13aGl0ZSB0cmFuc2l0aW9uIGhvdmVyOmJnLXppbmMtODAwXCJcbiAgICAgICAgICAgIG9uQ2xpY2s9eygpID0+IHZvaWQgc2VsZWN0UGxheWxpc3QobnVsbCl9XG4gICAgICAgICAgICB0eXBlPVwiYnV0dG9uXCJcbiAgICAgICAgICA+XG4gICAgICAgICAgICBCYWNrIHRvIFBsYXlsaXN0c1xuICAgICAgICAgIDwvYnV0dG9uPlxuICAgICAgICB9XG4gICAgICAgIGRlc2NyaXB0aW9uPVwiU2VsZWN0IGEgcGxheWxpc3QgdG8gdmlldyBpdHMgc29uZ3MuXCJcbiAgICAgICAgdGl0bGU9XCJQbGF5bGlzdCBub3Qgc2VsZWN0ZWRcIlxuICAgICAgLz5cbiAgICApO1xuICB9XG5cbiAgY29uc3Qgc2F2ZURldGFpbHMgPSAoZXZlbnQ6IEZvcm1FdmVudDxIVE1MRm9ybUVsZW1lbnQ+KSA9PiB7XG4gICAgZXZlbnQucHJldmVudERlZmF1bHQoKTtcbiAgICB2b2lkIHVwZGF0ZVBsYXlsaXN0KHBsYXlsaXN0LmlkLCB7IG5hbWUsIGRlc2NyaXB0aW9uIH0pO1xuICB9O1xuXG4gIGNvbnN0IGRlbGV0ZUN1cnJlbnRQbGF5bGlzdCA9IGFzeW5jICgpID0+IHtcbiAgICBhd2FpdCBkZWxldGVQbGF5bGlzdChwbGF5bGlzdC5pZCk7XG4gIH07XG5cbiAgcmV0dXJuIChcbiAgICA8ZGl2IGNsYXNzTmFtZT1cInNwYWNlLXktNVwiPlxuICAgICAgPGJ1dHRvblxuICAgICAgICBjbGFzc05hbWU9XCJpbmxpbmUtZmxleCBoLTkgaXRlbXMtY2VudGVyIGdhcC0yIHJvdW5kZWQtZnVsbCBib3JkZXIgYm9yZGVyLXppbmMtMjAwIGJnLXdoaXRlIHB4LTMgdGV4dC1zbSBmb250LXNlbWlib2xkIHRleHQtemluYy02MDAgdHJhbnNpdGlvbiBob3Zlcjp0ZXh0LXppbmMtOTUwXCJcbiAgICAgICAgb25DbGljaz17KCkgPT4gdm9pZCBzZWxlY3RQbGF5bGlzdChudWxsKX1cbiAgICAgICAgdHlwZT1cImJ1dHRvblwiXG4gICAgICA+XG4gICAgICAgIDxDaGV2cm9uTGVmdCBzaXplPXsxNn0gLz5cbiAgICAgICAgUGxheWxpc3RzXG4gICAgICA8L2J1dHRvbj5cblxuICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGZsZXgtY29sIGdhcC00IHNtOmZsZXgtcm93IHNtOml0ZW1zLWVuZFwiPlxuICAgICAgICA8aW1nXG4gICAgICAgICAgYWx0PXtgJHtwbGF5bGlzdC5uYW1lfSBjb3ZlcmB9XG4gICAgICAgICAgY2xhc3NOYW1lPVwiaC0zNiB3LTM2IHJvdW5kZWQtWzIycHhdIG9iamVjdC1jb3ZlciBzaGFkb3ctc20gcmluZy0xIHJpbmctemluYy0yMDAvODBcIlxuICAgICAgICAgIHNyYz17cGxheWxpc3QuY292ZXJVcmx9XG4gICAgICAgIC8+XG5cbiAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJtaW4tdy0wIGZsZXgtMVwiPlxuICAgICAgICAgIDxwIGNsYXNzTmFtZT1cInRleHQtc20gZm9udC1zZW1pYm9sZCB0ZXh0LXppbmMtNDAwXCI+UGxheWxpc3Q8L3A+XG4gICAgICAgICAgPGgzIGNsYXNzTmFtZT1cIm10LTEgdHJ1bmNhdGUgdGV4dC0zeGwgZm9udC1zZW1pYm9sZCB0cmFja2luZy10aWdodCB0ZXh0LXppbmMtOTUwXCI+e3BsYXlsaXN0Lm5hbWV9PC9oMz5cbiAgICAgICAgICB7cGxheWxpc3QuZGVzY3JpcHRpb24gPyA8cCBjbGFzc05hbWU9XCJtdC0yIHRleHQtc20gdGV4dC16aW5jLTUwMFwiPntwbGF5bGlzdC5kZXNjcmlwdGlvbn08L3A+IDogbnVsbH1cbiAgICAgICAgICA8cCBjbGFzc05hbWU9XCJtdC0xIHRleHQtc20gdGV4dC16aW5jLTQwMFwiPlxuICAgICAgICAgICAge3NvbmdzLmxlbmd0aH0gc29uZ3Mgwrcge2Zvcm1hdER1cmF0aW9uKHRvdGFsRHVyYXRpb24pfVxuICAgICAgICAgIDwvcD5cbiAgICAgICAgPC9kaXY+XG5cbiAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGZsZXgtd3JhcCBnYXAtMlwiPlxuICAgICAgICAgIDxidXR0b25cbiAgICAgICAgICAgIGNsYXNzTmFtZT1cImlubGluZS1mbGV4IGgtMTEgaXRlbXMtY2VudGVyIGp1c3RpZnktY2VudGVyIGdhcC0yIHJvdW5kZWQtZnVsbCBiZy16aW5jLTk1MCBweC00IHRleHQtc20gZm9udC1zZW1pYm9sZCB0ZXh0LXdoaXRlIHRyYW5zaXRpb24gaG92ZXI6YmctemluYy04MDAgZGlzYWJsZWQ6Y3Vyc29yLW5vdC1hbGxvd2VkIGRpc2FibGVkOm9wYWNpdHktNDVcIlxuICAgICAgICAgICAgZGlzYWJsZWQ9e3NvbmdzLmxlbmd0aCA9PT0gMH1cbiAgICAgICAgICAgIG9uQ2xpY2s9eygpID0+IHZvaWQgcGxheVBsYXlsaXN0KHBsYXlsaXN0LmlkKX1cbiAgICAgICAgICAgIHR5cGU9XCJidXR0b25cIlxuICAgICAgICAgID5cbiAgICAgICAgICAgIDxQbGF5IHNpemU9ezE2fSBmaWxsPVwiY3VycmVudENvbG9yXCIgLz5cbiAgICAgICAgICAgIFBsYXlcbiAgICAgICAgICA8L2J1dHRvbj5cbiAgICAgICAgICA8YnV0dG9uXG4gICAgICAgICAgICBjbGFzc05hbWU9XCJpbmxpbmUtZmxleCBoLTExIGl0ZW1zLWNlbnRlciBqdXN0aWZ5LWNlbnRlciBnYXAtMiByb3VuZGVkLWZ1bGwgYm9yZGVyIGJvcmRlci16aW5jLTIwMCBiZy13aGl0ZSBweC00IHRleHQtc20gZm9udC1zZW1pYm9sZCB0ZXh0LXppbmMtNjAwIHRyYW5zaXRpb24gaG92ZXI6dGV4dC16aW5jLTk1MCBkaXNhYmxlZDpjdXJzb3Itbm90LWFsbG93ZWQgZGlzYWJsZWQ6b3BhY2l0eS00NVwiXG4gICAgICAgICAgICBkaXNhYmxlZD17c29uZ3MubGVuZ3RoID09PSAwfVxuICAgICAgICAgICAgb25DbGljaz17KCkgPT4gdm9pZCBjbGVhclBsYXlsaXN0KHBsYXlsaXN0LmlkKX1cbiAgICAgICAgICAgIHR5cGU9XCJidXR0b25cIlxuICAgICAgICAgID5cbiAgICAgICAgICAgIDxFcmFzZXIgc2l6ZT17MTZ9IC8+XG4gICAgICAgICAgICBDbGVhclxuICAgICAgICAgIDwvYnV0dG9uPlxuICAgICAgICAgIDxidXR0b25cbiAgICAgICAgICAgIGNsYXNzTmFtZT1cImlubGluZS1mbGV4IGgtMTEgaXRlbXMtY2VudGVyIGp1c3RpZnktY2VudGVyIGdhcC0yIHJvdW5kZWQtZnVsbCBib3JkZXIgYm9yZGVyLVsjZjA0ZjVmXS8yNSBiZy13aGl0ZSBweC00IHRleHQtc20gZm9udC1zZW1pYm9sZCB0ZXh0LVsjYjQyMzM0XSB0cmFuc2l0aW9uIGhvdmVyOmJnLVsjZjA0ZjVmXS84XCJcbiAgICAgICAgICAgIG9uQ2xpY2s9eygpID0+IHZvaWQgZGVsZXRlQ3VycmVudFBsYXlsaXN0KCl9XG4gICAgICAgICAgICB0eXBlPVwiYnV0dG9uXCJcbiAgICAgICAgICA+XG4gICAgICAgICAgICA8VHJhc2gyIHNpemU9ezE2fSAvPlxuICAgICAgICAgICAgRGVsZXRlXG4gICAgICAgICAgPC9idXR0b24+XG4gICAgICAgIDwvZGl2PlxuICAgICAgPC9kaXY+XG5cbiAgICAgIDxmb3JtIGNsYXNzTmFtZT1cImdyaWQgZ2FwLTMgcm91bmRlZC0yeGwgYmctemluYy01MCBwLTMgcmluZy0xIHJpbmctemluYy0yMDAvODAgbWQ6Z3JpZC1jb2xzLVttaW5tYXgoMCwwLjhmcilfbWlubWF4KDAsMWZyKV9hdXRvXVwiIG9uU3VibWl0PXtzYXZlRGV0YWlsc30+XG4gICAgICAgIDxpbnB1dFxuICAgICAgICAgIGNsYXNzTmFtZT1cImgtMTAgcm91bmRlZC1mdWxsIGJvcmRlciBib3JkZXItemluYy0yMDAgYmctd2hpdGUgcHgtNCB0ZXh0LXNtIGZvbnQtc2VtaWJvbGQgdGV4dC16aW5jLTkwMCBvdXRsaW5lLW5vbmUgdHJhbnNpdGlvbiBmb2N1czpib3JkZXItemluYy00MDBcIlxuICAgICAgICAgIG9uQ2hhbmdlPXsoZXZlbnQpID0+IHNldE5hbWUoZXZlbnQudGFyZ2V0LnZhbHVlKX1cbiAgICAgICAgICBwbGFjZWhvbGRlcj1cIlBsYXlsaXN0IG5hbWVcIlxuICAgICAgICAgIHZhbHVlPXtuYW1lfVxuICAgICAgICAvPlxuICAgICAgICA8aW5wdXRcbiAgICAgICAgICBjbGFzc05hbWU9XCJoLTEwIHJvdW5kZWQtZnVsbCBib3JkZXIgYm9yZGVyLXppbmMtMjAwIGJnLXdoaXRlIHB4LTQgdGV4dC1zbSB0ZXh0LXppbmMtNzAwIG91dGxpbmUtbm9uZSB0cmFuc2l0aW9uIGZvY3VzOmJvcmRlci16aW5jLTQwMFwiXG4gICAgICAgICAgb25DaGFuZ2U9eyhldmVudCkgPT4gc2V0RGVzY3JpcHRpb24oZXZlbnQudGFyZ2V0LnZhbHVlKX1cbiAgICAgICAgICBwbGFjZWhvbGRlcj1cIkRlc2NyaXB0aW9uXCJcbiAgICAgICAgICB2YWx1ZT17ZGVzY3JpcHRpb259XG4gICAgICAgIC8+XG4gICAgICAgIDxidXR0b25cbiAgICAgICAgICBjbGFzc05hbWU9XCJpbmxpbmUtZmxleCBoLTEwIGl0ZW1zLWNlbnRlciBqdXN0aWZ5LWNlbnRlciBnYXAtMiByb3VuZGVkLWZ1bGwgYmctemluYy05NTAgcHgtNCB0ZXh0LXNtIGZvbnQtc2VtaWJvbGQgdGV4dC13aGl0ZSB0cmFuc2l0aW9uIGhvdmVyOmJnLXppbmMtODAwXCJcbiAgICAgICAgICB0eXBlPVwic3VibWl0XCJcbiAgICAgICAgPlxuICAgICAgICAgIDxTYXZlIHNpemU9ezE2fSAvPlxuICAgICAgICAgIFNhdmVcbiAgICAgICAgPC9idXR0b24+XG4gICAgICA8L2Zvcm0+XG5cbiAgICAgIDxTb25nc1ZpZXdcbiAgICAgICAgZW1wdHlEZXNjcmlwdGlvbj1cIkFkZCBzb25ncyBmcm9tIHRoZSBTb25ncyB0YWIgdXNpbmcgdGhlIHBsYXlsaXN0IGJ1dHRvbi5cIlxuICAgICAgICBlbXB0eVRpdGxlPVwiTm8gc29uZ3MgaW4gdGhpcyBwbGF5bGlzdFwiXG4gICAgICAgIG9uUmVtb3ZlRnJvbVBsYXlsaXN0PXsoc29uZ0lkKSA9PiB2b2lkIHJlbW92ZVNvbmdGcm9tUGxheWxpc3QocGxheWxpc3QuaWQsIHNvbmdJZCl9XG4gICAgICAgIHNob3dBZGRUb1BsYXlsaXN0PXtmYWxzZX1cbiAgICAgICAgc29uZ3M9e3NvbmdzfVxuICAgICAgLz5cbiAgICA8L2Rpdj5cbiAgKTtcbn1cbiJdLCJmaWxlIjoiRDovbXVzaWNwbGF5ZXIvc3JjL2NvbXBvbmVudHMvUGxheWxpc3REZXRhaWxWaWV3LnRzeCJ9

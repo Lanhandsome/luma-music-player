@@ -96,6 +96,50 @@ pub struct PlaylistDetail {
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct AppDataInfo {
+    pub app_data_dir: String,
+    pub database_path: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LibraryStats {
+    pub local_song_count: i64,
+    pub demo_song_count: i64,
+    pub missing_song_count: i64,
+    pub playlist_count: i64,
+    pub total_duration: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlaylistSongLink {
+    pub playlist_id: String,
+    pub song_id: String,
+    pub added_at: String,
+    pub sort_order: i64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SettingRecord {
+    pub key: String,
+    pub value: String,
+    pub updated_at: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LibraryExport {
+    pub exported_at: String,
+    pub songs: Vec<LibrarySong>,
+    pub playlists: Vec<Playlist>,
+    pub playlist_songs: Vec<PlaylistSongLink>,
+    pub settings: Vec<SettingRecord>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct FolderScanProgress {
     pub is_scanning: bool,
     pub folder_path: Option<String>,
@@ -665,6 +709,109 @@ pub fn save_playback_state(app: AppHandle, state: PlaybackState) -> Result<(), S
 }
 
 #[tauri::command]
+pub fn get_app_data_info(app: AppHandle) -> Result<AppDataInfo, String> {
+    let app_data_dir = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| format!("Unable to resolve app data directory: {error}"))?;
+    let database_path = database_path(&app)?;
+
+    Ok(AppDataInfo {
+        app_data_dir: app_data_dir.display().to_string(),
+        database_path: database_path.display().to_string(),
+    })
+}
+
+#[tauri::command]
+pub fn get_library_stats(app: AppHandle) -> Result<LibraryStats, String> {
+    let conn = open_connection(&app)?;
+    migrate(&conn)?;
+
+    let local_song_count = conn
+        .query_row(
+            "SELECT COUNT(1) FROM songs WHERE source = 'local'",
+            [],
+            |row| row.get::<_, i64>(0),
+        )
+        .map_err(|error| format!("Unable to count local songs: {error}"))?;
+    let missing_song_count = conn
+        .query_row("SELECT COUNT(1) FROM songs WHERE missing != 0", [], |row| {
+            row.get::<_, i64>(0)
+        })
+        .map_err(|error| format!("Unable to count missing songs: {error}"))?;
+    let playlist_count = conn
+        .query_row("SELECT COUNT(1) FROM playlists", [], |row| {
+            row.get::<_, i64>(0)
+        })
+        .map_err(|error| format!("Unable to count playlists: {error}"))?;
+    let total_duration = conn
+        .query_row("SELECT COALESCE(SUM(duration), 0) FROM songs", [], |row| {
+            row.get::<_, f64>(0)
+        })
+        .map_err(|error| format!("Unable to calculate library duration: {error}"))?;
+
+    Ok(LibraryStats {
+        local_song_count,
+        demo_song_count: 0,
+        missing_song_count,
+        playlist_count,
+        total_duration,
+    })
+}
+
+#[tauri::command]
+pub fn clear_recently_played(app: AppHandle) -> Result<bool, String> {
+    let conn = open_connection(&app)?;
+    migrate(&conn)?;
+    conn.execute("UPDATE songs SET play_count = 0, last_played_at = NULL", [])
+        .map_err(|error| format!("Unable to clear recently played data: {error}"))?;
+
+    Ok(true)
+}
+
+#[tauri::command]
+pub fn reset_library(app: AppHandle) -> Result<(), String> {
+    let mut conn = open_connection(&app)?;
+    migrate(&conn)?;
+
+    let tx = conn
+        .transaction()
+        .map_err(|error| format!("Unable to start library reset transaction: {error}"))?;
+    tx.execute("DELETE FROM playlist_songs", [])
+        .map_err(|error| format!("Unable to clear playlist songs: {error}"))?;
+    tx.execute("DELETE FROM playlists", [])
+        .map_err(|error| format!("Unable to clear playlists: {error}"))?;
+    tx.execute("DELETE FROM songs", [])
+        .map_err(|error| format!("Unable to clear songs: {error}"))?;
+    tx.execute(
+        "DELETE FROM settings WHERE key = ?1",
+        params![PLAYBACK_STATE_KEY],
+    )
+    .map_err(|error| format!("Unable to clear playback state: {error}"))?;
+    tx.commit()
+        .map_err(|error| format!("Unable to commit library reset: {error}"))?;
+
+    Ok(())
+}
+
+#[tauri::command]
+pub fn export_library_json(app: AppHandle) -> Result<String, String> {
+    let conn = open_connection(&app)?;
+    migrate(&conn)?;
+
+    let export = LibraryExport {
+        exported_at: timestamp_now(),
+        songs: query_all_songs(&conn)?,
+        playlists: query_playlists(&conn)?,
+        playlist_songs: query_playlist_song_links(&conn)?,
+        settings: query_settings(&conn)?,
+    };
+
+    serde_json::to_string_pretty(&export)
+        .map_err(|error| format!("Unable to serialize library export: {error}"))
+}
+
+#[tauri::command]
 pub fn load_library_settings(app: AppHandle) -> Result<LibrarySettings, String> {
     let conn = open_connection(&app)?;
     migrate(&conn)?;
@@ -1046,6 +1193,63 @@ fn query_playlist_detail(conn: &Connection, id: &str) -> Result<Option<PlaylistD
     }
 
     Ok(Some(PlaylistDetail { playlist, songs }))
+}
+
+fn query_playlist_song_links(conn: &Connection) -> Result<Vec<PlaylistSongLink>, String> {
+    let mut statement = conn
+        .prepare(
+            r#"
+            SELECT playlist_id, song_id, added_at, sort_order
+            FROM playlist_songs
+            ORDER BY playlist_id ASC, sort_order ASC, datetime(added_at) ASC
+            "#,
+        )
+        .map_err(|error| format!("Unable to prepare playlist song export query: {error}"))?;
+    let rows = statement
+        .query_map([], |row| {
+            Ok(PlaylistSongLink {
+                playlist_id: row.get("playlist_id")?,
+                song_id: row.get("song_id")?,
+                added_at: row.get("added_at")?,
+                sort_order: row.get("sort_order")?,
+            })
+        })
+        .map_err(|error| format!("Unable to query playlist song links: {error}"))?;
+
+    let mut links = Vec::new();
+    for row in rows {
+        links.push(row.map_err(|error| format!("Unable to read playlist song link: {error}"))?);
+    }
+
+    Ok(links)
+}
+
+fn query_settings(conn: &Connection) -> Result<Vec<SettingRecord>, String> {
+    let mut statement = conn
+        .prepare(
+            r#"
+            SELECT key, value, updated_at
+            FROM settings
+            ORDER BY key COLLATE NOCASE ASC
+            "#,
+        )
+        .map_err(|error| format!("Unable to prepare settings export query: {error}"))?;
+    let rows = statement
+        .query_map([], |row| {
+            Ok(SettingRecord {
+                key: row.get("key")?,
+                value: row.get("value")?,
+                updated_at: row.get("updated_at")?,
+            })
+        })
+        .map_err(|error| format!("Unable to query settings: {error}"))?;
+
+    let mut settings = Vec::new();
+    for row in rows {
+        settings.push(row.map_err(|error| format!("Unable to read setting row: {error}"))?);
+    }
+
+    Ok(settings)
 }
 
 fn row_to_playlist(row: &Row<'_>) -> rusqlite::Result<Playlist> {

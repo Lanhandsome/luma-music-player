@@ -1,16 +1,21 @@
-import { Album, Heart, Home, Library, ListMusic, Search } from 'lucide-react';
+import { Album, Heart, Home, Library, ListMusic, Search, Settings2 } from 'lucide-react';
 import clsx from 'clsx';
+import { usePlayerStore, type LibraryView } from '../store/playerStore';
 
-const navItems = [
-  { label: '首页', icon: Home, active: true },
-  { label: '搜索', icon: Search },
-  { label: '乐库', icon: Library },
-  { label: '专辑', icon: Album },
-  { label: '播放队列', icon: ListMusic },
-  { label: '喜欢', icon: Heart },
+const navItems: Array<{ label: string; icon: typeof Home; view: LibraryView }> = [
+  { label: 'Home', icon: Home, view: 'songs' },
+  { label: 'Search', icon: Search, view: 'songs' },
+  { label: 'Library', icon: Library, view: 'songs' },
+  { label: 'Albums', icon: Album, view: 'albums' },
+  { label: 'Playlists', icon: ListMusic, view: 'playlists' },
+  { label: 'Liked', icon: Heart, view: 'liked' },
+  { label: 'Settings', icon: Settings2, view: 'settings' },
 ];
 
 export function Sidebar() {
+  const libraryView = usePlayerStore((state) => state.libraryView);
+  const setLibraryView = usePlayerStore((state) => state.setLibraryView);
+
   return (
     <aside className="hidden h-full w-64 shrink-0 border-r border-zinc-200/80 bg-white/76 px-4 py-6 backdrop-blur-xl lg:block">
       <div className="mb-8 flex items-center gap-3 px-2">
@@ -26,16 +31,18 @@ export function Sidebar() {
       <nav className="space-y-1.5">
         {navItems.map((item) => {
           const Icon = item.icon;
+          const active = libraryView === item.view && (item.view !== 'songs' || item.label === 'Home');
 
           return (
             <button
               key={item.label}
               className={clsx(
                 'flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition',
-                item.active
+                active
                   ? 'bg-zinc-950 text-white shadow-soft'
                   : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950',
               )}
+              onClick={() => setLibraryView(item.view)}
               type="button"
             >
               <Icon size={18} />
@@ -47,7 +54,9 @@ export function Sidebar() {
 
       <div className="mt-8 rounded-2xl bg-zinc-100 p-4">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400">MVP</p>
-        <p className="mt-2 text-sm leading-6 text-zinc-600">本地 mock 曲库，面向桌面端与 Web 部署。</p>
+        <p className="mt-2 text-sm leading-6 text-zinc-600">
+          Desktop library and Web/Demo fallback share one player surface.
+        </p>
       </div>
     </aside>
   );

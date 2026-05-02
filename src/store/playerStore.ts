@@ -45,7 +45,20 @@ export type ScanProgress = {
   message: string | null;
 };
 
-export type LibraryView = 'songs' | 'albums' | 'artists' | 'liked' | 'recent' | 'playlists';
+export type LibraryStats = {
+  localSongCount: number;
+  demoSongCount: number;
+  missingSongCount: number;
+  playlistCount: number;
+  totalDuration: number;
+};
+
+export type AppDataInfo = {
+  appDataDir: string;
+  databasePath: string;
+};
+
+export type LibraryView = 'songs' | 'albums' | 'artists' | 'liked' | 'recent' | 'playlists' | 'settings';
 export type LibrarySortBy = 'addedAt' | 'title' | 'artist' | 'album' | 'duration' | 'playCount' | 'lastPlayedAt';
 export type SortDirection = 'asc' | 'desc';
 export type PlaybackMode = 'sequence' | 'repeat_all' | 'repeat_one' | 'shuffle';
@@ -95,6 +108,11 @@ type LocalPlaylistStorage = {
   playlistSongs: Record<string, LocalPlaylistSongRecord[]>;
 };
 
+type PlaybackPreferences = {
+  restoreQueue: boolean;
+  restoreProgress: boolean;
+};
+
 type PlayerState = {
   songs: Song[];
   importedSongs: Song[];
@@ -115,6 +133,9 @@ type PlayerState = {
   libraryLoaded: boolean;
   libraryError: string | null;
   defaultMusicFolder: string | null;
+  libraryStats: LibraryStats | null;
+  appDataInfo: AppDataInfo | null;
+  settingsError: string | null;
   scanProgress: ScanProgress | null;
   isScanning: boolean;
   scanError: string | null;
@@ -125,6 +146,8 @@ type PlayerState = {
   selectedAlbum: string | null;
   selectedArtist: string | null;
   playbackMode: PlaybackMode;
+  restorePlaybackQueue: boolean;
+  restorePlaybackProgress: boolean;
   shuffleHistory: string[];
   playbackStateLoaded: boolean;
   currentSong: () => Song | undefined;
@@ -135,6 +158,11 @@ type PlayerState = {
   scanLibraryFolder: (folderPath?: string, saveAsDefault?: boolean) => Promise<FolderScanResult | null>;
   rescanLibrary: () => Promise<FolderScanResult | null>;
   clearDefaultMusicFolder: () => Promise<void>;
+  loadLibraryStats: () => Promise<void>;
+  loadAppDataInfo: () => Promise<void>;
+  resetLibrary: () => Promise<void>;
+  clearRecentlyPlayed: () => Promise<void>;
+  exportLibraryJson: () => Promise<string>;
   loadPlaylists: () => Promise<void>;
   createPlaylist: (name: string, description?: string) => Promise<Playlist | null>;
   updatePlaylist: (playlistId: string, patch: Partial<Pick<Playlist, 'name' | 'description' | 'coverUrl'>>) => Promise<Playlist | null>;
@@ -167,6 +195,8 @@ type PlayerState = {
   selectQueueIndex: (index: number) => void;
   setPlaybackMode: (mode: PlaybackMode) => void;
   togglePlaybackMode: () => void;
+  setRestorePlaybackQueue: (enabled: boolean) => void;
+  setRestorePlaybackProgress: (enabled: boolean) => void;
   restorePlaybackState: () => Promise<void>;
   savePlaybackState: () => Promise<void>;
   setLibraryView: (view: LibraryView) => void;
@@ -182,6 +212,7 @@ const missingFileMessage = '文件不存在或权限已失效';
 const desktopOnlyScanMessage = '文件夹扫描仅桌面端支持';
 const playbackStateStorageKey = 'luma-music-player.playback-state';
 const playlistStorageKey = 'luma-music-player.playlists';
+const playbackPreferencesStorageKey = 'luma-music-player.playback-preferences';
 const playbackModes: PlaybackMode[] = ['sequence', 'repeat_all', 'repeat_one', 'shuffle'];
 let playbackStateSaveTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -419,6 +450,84 @@ function savePlaybackStateToLocalStorage(state: PlaybackStateRecord) {
   }
 }
 
+function buildLibraryStats(songs: Song[], playlists: Playlist[]): LibraryStats {
+  return {
+    localSongCount: songs.filter((song) => song.source === 'local').length,
+    demoSongCount: songs.filter((song) => song.source === 'mock').length,
+    missingSongCount: songs.filter((song) => song.missing).length,
+    playlistCount: playlists.length,
+    totalDuration: songs.reduce((total, song) => total + (Number.isFinite(song.duration) ? song.duration : 0), 0),
+  };
+}
+
+function mergeDesktopStats(record: LibraryStats, songs: Song[]): LibraryStats {
+  const demoSongs = songs.filter((song) => song.source === 'mock');
+  return {
+    ...record,
+    demoSongCount: demoSongs.length,
+    totalDuration:
+      record.totalDuration +
+      demoSongs.reduce((total, song) => total + (Number.isFinite(song.duration) ? song.duration : 0), 0),
+  };
+}
+
+function clearPlaybackHistory(songs: Song[]): Song[] {
+  return songs.map((song) => ({ ...song, playCount: 0, lastPlayedAt: null }));
+}
+
+function loadPlaybackPreferences(): PlaybackPreferences {
+  try {
+    const rawValue = localStorage.getItem(playbackPreferencesStorageKey);
+    const parsed = rawValue ? (JSON.parse(rawValue) as Partial<PlaybackPreferences>) : {};
+    return {
+      restoreQueue: parsed.restoreQueue ?? true,
+      restoreProgress: parsed.restoreProgress ?? true,
+    };
+  } catch (error) {
+    logger.error('Failed to load playback preferences from localStorage', error);
+    return { restoreQueue: true, restoreProgress: true };
+  }
+}
+
+function savePlaybackPreferences(preferences: PlaybackPreferences) {
+  try {
+    localStorage.setItem(playbackPreferencesStorageKey, JSON.stringify(preferences));
+  } catch (error) {
+    logger.error('Failed to save playback preferences to localStorage', error);
+  }
+}
+
+function exportLocalLibraryJson(state: PlayerState): string {
+  const storage = loadLocalPlaylistStorage();
+  const playlistSongs = Object.entries(storage.playlistSongs).flatMap(([playlistId, songs]) =>
+    songs.map((song) => ({
+      playlistId,
+      songId: song.songId,
+      addedAt: song.addedAt,
+      sortOrder: song.sortOrder,
+    })),
+  );
+  const settings = {
+    playbackState: loadPlaybackStateFromLocalStorage(),
+    playbackPreferences: {
+      restoreQueue: state.restorePlaybackQueue,
+      restoreProgress: state.restorePlaybackProgress,
+    },
+  };
+
+  return JSON.stringify(
+    {
+      exportedAt: new Date().toISOString(),
+      songs: state.songs,
+      playlists: state.playlists,
+      playlistSongs,
+      settings,
+    },
+    null,
+    2,
+  );
+}
+
 function schedulePlaybackStateSave(get: () => PlayerState, delay = 500) {
   if (!get().playbackStateLoaded) {
     return;
@@ -458,6 +567,8 @@ function applyCurrentSongPatch(state: PlayerState, patch: Partial<PlayerState>):
   };
 }
 
+const initialPlaybackPreferences = loadPlaybackPreferences();
+
 export const usePlayerStore = create<PlayerState>((set, get) => ({
   songs: mockSongs,
   importedSongs: [],
@@ -478,6 +589,9 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   libraryLoaded: false,
   libraryError: null,
   defaultMusicFolder: null,
+  libraryStats: null,
+  appDataInfo: null,
+  settingsError: null,
   scanProgress: null,
   isScanning: false,
   scanError: null,
@@ -488,6 +602,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   selectedAlbum: null,
   selectedArtist: null,
   playbackMode: 'sequence',
+  restorePlaybackQueue: initialPlaybackPreferences.restoreQueue,
+  restorePlaybackProgress: initialPlaybackPreferences.restoreProgress,
   shuffleHistory: [],
   playbackStateLoaded: false,
   currentSong: () => get().queue[get().currentIndex],
@@ -503,6 +619,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       }));
       logger.info('SQLite music library skipped outside Tauri runtime');
       await get().loadPlaylists();
+      await get().loadLibraryStats();
+      await get().loadAppDataInfo();
       await get().restorePlaybackState();
       return;
     }
@@ -523,6 +641,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       logger.info('SQLite music library loaded', { count: importedSongs.length });
       await get().loadLibrarySettings();
       await get().loadPlaylists();
+      await get().loadLibraryStats();
+      await get().loadAppDataInfo();
       await get().restorePlaybackState();
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -572,6 +692,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         };
       });
       schedulePlaybackStateSave(get);
+      void get().loadLibraryStats();
 
       logger.info('Imported songs persisted to SQLite', {
         saved: result.saved,
@@ -665,6 +786,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         };
       });
       schedulePlaybackStateSave(get);
+      void get().loadLibraryStats();
       logger.info('Music folder scan completed', result);
       return result;
     } catch (error) {
@@ -706,6 +828,129 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       set({
         scanError: error instanceof Error ? error.message : '清除默认音乐文件夹失败',
       });
+    }
+  },
+  loadLibraryStats: async () => {
+    if (!isTauri()) {
+      set((state) => ({
+        libraryStats: buildLibraryStats(state.songs, state.playlists),
+        settingsError: null,
+      }));
+      return;
+    }
+
+    try {
+      const stats = await invoke<LibraryStats>('get_library_stats');
+      set((state) => ({
+        libraryStats: mergeDesktopStats(stats, state.songs),
+        settingsError: null,
+      }));
+    } catch (error) {
+      logger.error('Failed to load library stats', error);
+      set((state) => ({
+        libraryStats: buildLibraryStats(state.songs, state.playlists),
+        settingsError: error instanceof Error ? error.message : 'Failed to load library stats',
+      }));
+    }
+  },
+  loadAppDataInfo: async () => {
+    if (!isTauri()) {
+      set({
+        appDataInfo: {
+          appDataDir: 'Web/Demo mode',
+          databasePath: 'SQLite is not available outside the Tauri desktop app',
+        },
+        settingsError: null,
+      });
+      return;
+    }
+
+    try {
+      const appDataInfo = await invoke<AppDataInfo>('get_app_data_info');
+      set({ appDataInfo, settingsError: null });
+    } catch (error) {
+      logger.error('Failed to load app data info', error);
+      set({ settingsError: error instanceof Error ? error.message : 'Failed to load app data info' });
+    }
+  },
+  resetLibrary: async () => {
+    const restorePlaybackQueue = get().restorePlaybackQueue;
+    const restorePlaybackProgress = get().restorePlaybackProgress;
+
+    if (isTauri()) {
+      try {
+        await invoke('reset_library');
+      } catch (error) {
+        logger.error('Failed to reset SQLite library', error);
+        set({ settingsError: error instanceof Error ? error.message : 'Failed to reset library' });
+        return;
+      }
+    } else {
+      localStorage.removeItem(playlistStorageKey);
+      localStorage.removeItem(playbackStateStorageKey);
+      localStorage.removeItem(playbackPreferencesStorageKey);
+    }
+
+    const demoSongs = buildMockSongs([]);
+    set({
+      importedSongs: [],
+      songs: demoSongs,
+      playlists: [],
+      selectedPlaylistId: null,
+      selectedPlaylistSongs: [],
+      queue: [],
+      currentIndex: 0,
+      currentTime: 0,
+      duration: 0,
+      isPlaying: false,
+      playbackError: null,
+      playlistError: null,
+      libraryError: null,
+      scanProgress: null,
+      scanError: null,
+      shuffleHistory: [],
+      playbackStateLoaded: true,
+      restorePlaybackQueue,
+      restorePlaybackProgress,
+      settingsError: null,
+    });
+    await get().loadLibraryStats();
+    await get().loadPlaylists();
+  },
+  clearRecentlyPlayed: async () => {
+    if (isTauri()) {
+      try {
+        await invoke<boolean>('clear_recently_played');
+      } catch (error) {
+        logger.error('Failed to clear recently played data', error);
+        set({ settingsError: error instanceof Error ? error.message : 'Failed to clear recently played data' });
+        return;
+      }
+    }
+
+    set((state) => ({
+      importedSongs: clearPlaybackHistory(state.importedSongs),
+      songs: clearPlaybackHistory(state.songs),
+      queue: clearPlaybackHistory(state.queue),
+      selectedPlaylistSongs: clearPlaybackHistory(state.selectedPlaylistSongs) as PlaylistSong[],
+      settingsError: null,
+    }));
+    schedulePlaybackStateSave(get);
+    await get().loadLibraryStats();
+  },
+  exportLibraryJson: async () => {
+    if (!isTauri()) {
+      return exportLocalLibraryJson(get());
+    }
+
+    try {
+      set({ settingsError: null });
+      return await invoke<string>('export_library_json');
+    } catch (error) {
+      logger.error('Failed to export library JSON', error);
+      const message = error instanceof Error ? error.message : 'Failed to export library JSON';
+      set({ settingsError: message });
+      return exportLocalLibraryJson(get());
     }
   },
   loadPlaylists: async () => {
@@ -768,6 +1013,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         selectedPlaylistSongs: [],
         playlistError: null,
       });
+      void get().loadLibraryStats();
       return playlist;
     }
 
@@ -784,6 +1030,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         selectedPlaylistSongs: [],
         playlistError: null,
       }));
+      void get().loadLibraryStats();
       return playlist;
     } catch (error) {
       logger.error('Failed to create playlist', error);
@@ -865,6 +1112,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         selectedPlaylistSongs: state.selectedPlaylistId === playlistId ? [] : state.selectedPlaylistSongs,
         playlistError: null,
       }));
+      void get().loadLibraryStats();
       return true;
     }
 
@@ -880,6 +1128,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         selectedPlaylistSongs: state.selectedPlaylistId === playlistId ? [] : state.selectedPlaylistSongs,
         playlistError: null,
       }));
+      void get().loadLibraryStats();
       return true;
     } catch (error) {
       logger.error('Failed to delete playlist', error);
@@ -1599,6 +1848,20 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     const nextMode = playbackModes[(playbackModes.indexOf(currentMode) + 1) % playbackModes.length];
     get().setPlaybackMode(nextMode);
   },
+  setRestorePlaybackQueue: (enabled) => {
+    set({ restorePlaybackQueue: enabled });
+    savePlaybackPreferences({
+      restoreQueue: enabled,
+      restoreProgress: get().restorePlaybackProgress,
+    });
+  },
+  setRestorePlaybackProgress: (enabled) => {
+    set({ restorePlaybackProgress: enabled });
+    savePlaybackPreferences({
+      restoreQueue: get().restorePlaybackQueue,
+      restoreProgress: enabled,
+    });
+  },
   restorePlaybackState: async () => {
     let playbackState: PlaybackStateRecord | null = null;
 
@@ -1619,16 +1882,21 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     }
 
     set((state) => {
-      const queue = playbackState.queueIds
-        .map((songId) => state.songs.find((song) => song.id === songId))
-        .filter((song): song is Song => Boolean(song));
+      const queue = state.restorePlaybackQueue
+        ? playbackState.queueIds
+            .map((songId) => state.songs.find((song) => song.id === songId))
+            .filter((song): song is Song => Boolean(song))
+        : [];
       const fallbackQueue = queue.length > 0 ? queue : state.queue;
       const currentIndexFromId = playbackState.currentSongId
         ? fallbackQueue.findIndex((song) => song.id === playbackState.currentSongId)
         : -1;
-      const currentIndex = currentIndexFromId >= 0 ? currentIndexFromId : 0;
+      const currentIndex = state.restorePlaybackQueue && currentIndexFromId >= 0 ? currentIndexFromId : 0;
       const currentSong = fallbackQueue[currentIndex];
-      const currentTime = currentSong ? clamp(playbackState.currentTime, 0, currentSong.duration || playbackState.currentTime) : 0;
+      const currentTime =
+        state.restorePlaybackProgress && currentSong
+          ? clamp(playbackState.currentTime, 0, currentSong.duration || playbackState.currentTime)
+          : 0;
 
       return {
         queue: fallbackQueue,

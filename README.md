@@ -276,3 +276,24 @@ Playlists 用于把音乐库中的歌曲组织成自定义列表。桌面端会�
 - 从播放列表移除歌曲不会删除音乐库歌曲记录。
 - 删除播放列表不会删除真实音乐文件。
 - 从音乐库移除本地歌曲只删除 SQLite 曲库记录，不删除用户硬盘上的真实音乐文件。
+
+## Settings page
+
+The Settings entry is available from the sidebar and the header settings button.
+
+Settings sections:
+
+- Library: shows the default music folder, folder scan/rescan actions, missing-file recheck, and library stats.
+- Playback: controls volume, playback mode, restore queue/progress preferences, queue clearing, and recent-play clearing.
+- Appearance: keeps the current dark theme and shows lightweight placeholders for future light/system themes and accent colors.
+- Desktop: shows whether the app is running inside Tauri, plus the app data directory and SQLite database path.
+- Data: exports library JSON and resets local library records.
+- About: lists version, stack, and data ownership boundaries.
+
+Data reset safety:
+
+- Desktop reset calls `reset_library` and clears only SQLite `songs`, `playlists`, `playlist_songs`, and `settings.playback_state`.
+- Desktop reset does not delete real music files from the user's disk.
+- Web/Demo reset clears the app's localStorage fallback data only.
+
+Export JSON includes `songs`, `playlists`, `playlistSongs`, and `settings`.

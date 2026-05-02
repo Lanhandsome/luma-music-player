@@ -289,3 +289,109 @@ Web/Demo fallback 验证：
 - 若继续扩大功能，优先拆小任务，避免改动 `playerStore.ts` 时同时重构 UI。
 - 若要做打包交付，单独建立 Windows build 验证任务。
 - 若要修复编码或文案问题，应作为独立文案清理任务，不要夹在功能开发里。
+## Settings phase checkpoint
+
+Last updated: 2026-05-01
+
+Current stage:
+
+- Settings page enhancement is implemented as a focused phase.
+- No iOS, lyrics, system tray, Windows packaging, or broad UI redesign work is included.
+
+Implemented Settings scope:
+
+- New `SettingsPage.tsx`.
+- Settings entry in `Sidebar` and the header settings button.
+- Library section with default folder display, choose/rescan/clear actions, missing-file recheck, and stats.
+- Playback section with volume, playback mode, restore queue/progress toggles, clear queue, and clear recent plays.
+- Appearance section with dark theme active and future light/system/accent placeholders.
+- Desktop section with Tauri runtime state, app data directory, SQLite database path, and desktop/Web limits.
+- Data section with JSON export and two-step reset confirmation.
+- About section with version, stack, and data boundary notes.
+
+New Tauri commands:
+
+- `get_app_data_info`
+- `get_library_stats`
+- `clear_recently_played`
+- `reset_library`
+- `export_library_json`
+
+New Zustand state/actions:
+
+- `libraryStats`
+- `appDataInfo`
+- `settingsError`
+- `restorePlaybackQueue`
+- `restorePlaybackProgress`
+- `loadLibraryStats()`
+- `loadAppDataInfo()`
+- `resetLibrary()`
+- `clearRecentlyPlayed()`
+- `exportLibraryJson()`
+- `setRestorePlaybackQueue()`
+- `setRestorePlaybackProgress()`
+
+Data safety boundary:
+
+- Desktop reset clears only SQLite records in `songs`, `playlists`, `playlist_songs`, and `settings.playback_state`.
+- Desktop reset does not delete user music files.
+- The default music folder setting is preserved by the Rust reset command.
+- Web/Demo reset clears only localStorage fallback keys used by this app.
+
+Architecture notes:
+
+- React owns the Settings UI.
+- Zustand owns settings state and decides desktop vs Web fallback through `isTauri()`.
+- Rust commands provide desktop-only SQLite/app data operations.
+- SQLite stores local songs, settings, playback state, playlists, and playlist song links.
+- Web/Demo mode computes stats from in-memory mock songs plus localStorage playlists, and does not call Tauri APIs.
+
+Key files added or changed:
+
+- `src/components/SettingsPage.tsx`
+- `src/components/Sidebar.tsx`
+- `src/components/Header.tsx`
+- `src/App.tsx`
+- `src/store/playerStore.ts`
+- `src-tauri/src/database.rs`
+- `src-tauri/src/lib.rs`
+- `README.md`
+- `DESKTOP_TESTING.md`
+
+Known caveat:
+
+- `reset_library` is intentionally destructive to SQLite library records. Verification against the user's real database should be done only with explicit manual confirmation or a disposable database copy.
+
+## Settings verification record
+
+Verified on: 2026-05-01
+
+Build and command checks:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `npm run tauri -- info`: passed, with existing Tauri package outdated notices only.
+- `docker compose config`: passed.
+
+Runtime checks:
+
+- `npm run dev:web -- --port 1421`: Vite ready on port 1421.
+- Web/Demo Settings opened from the header settings button.
+- Web/Demo mode did not expose `window.__TAURI_INTERNALS__`.
+- Web/Demo folder scanning controls were disabled and showed desktop-only limits.
+- Web/Demo export returned JSON with songs, playlists, playlist song links, and settings.
+- Web/Demo reset required two clicks and cleared the app localStorage fallback keys.
+- `npm run dev:desktop`: Vite ready on port 1420, Tauri dev profile compiled, SQLite initialized, and local library loaded.
+- Desktop SQLite read confirmed default folder, local song count, missing count, playlist count, and total duration.
+
+Small fix made during verification:
+
+- Web/Demo reset originally cleared localStorage but playback state was immediately recreated by the audio hook.
+- `resetLibrary()` now clears the queue and playback state after reset, so `luma-music-player.playback-state` remains cleared.
+
+Reset safety verification:
+
+- The live user SQLite library was not reset automatically.
+- A disposable SQLite database plus sentinel audio file verified the reset SQL clears library records without deleting files.
