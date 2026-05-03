@@ -8,13 +8,13 @@ const searchableFields: Array<keyof Pick<Song, 'title' | 'artist' | 'album' | 'e
 ];
 
 export function filterSongs(songs: Song[], query: string): Song[] {
-  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const normalizedQuery = query.trim().toLowerCase();
 
   if (!normalizedQuery) {
     return songs;
   }
 
   return songs.filter((song) =>
-    searchableFields.some((field) => song[field].toLocaleLowerCase().includes(normalizedQuery)),
+    searchableFields.some((field) => song[field].toLowerCase().includes(normalizedQuery)),
   );
 }

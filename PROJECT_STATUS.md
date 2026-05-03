@@ -604,7 +604,7 @@ D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.0_x64-
 Current installer SHA256:
 
 ```text
-DC1F9338FFDF1C3D90707E7794F8430409AE8BE60FCBE6B0D72517A575E4210A
+A0F63DAEB7AE5F4CDDC6BEF65EB3A16B8DA6C437B6DCD3BD3B81FD639FB0774F
 ```
 
 Known remaining issues:
@@ -613,3 +613,79 @@ Known remaining issues:
 - `npm run tauri -- info` reports Tauri packages as outdated; this is not treated as a v0.1.0 blocker.
 - `@tauri-apps/plugin-persisted-scope` JavaScript package is not installed; the project currently relies on the Rust persisted-scope plugin.
 - Full tray visual interaction still needs manual desktop verification in a visible Windows session.
+
+## Large library performance checkpoint
+
+Last updated: 2026-05-03
+
+Current stage:
+
+- The project is in a focused large-library performance and reliability pass.
+- Scope is limited to performance optimization, reliability hardening, and small fixes.
+- No lyrics, iOS, cloud sync, auto-update, code signing, or new feature development is included.
+
+Performance changes completed:
+
+- Added a small internal `useVirtualList` hook.
+- `SongsView` virtualizes rows only when the list is large, preserving the existing row UI for normal libraries.
+- `QueuePanel` virtualizes large queues and keeps the current queue controls unchanged.
+- `LibraryPage` avoids sorting/grouping data for inactive views.
+- Search/filter/sort results remain memoized with `useMemo`.
+- `librarySorting.ts` precomputes sort keys and reuses an `Intl.Collator`.
+- `libraryGrouping.ts` avoids repeated artist array copies and reuses an `Intl.Collator`.
+- Web/Demo playlist detail and playback queue restore use maps instead of repeated linear searches.
+- Folder scan progress events are throttled to reduce UI event pressure during large scans.
+- Import duplicate checks use a single existing-file-path set instead of one SQLite query per file.
+
+SQLite changes:
+
+- New indexes are added with `CREATE INDEX IF NOT EXISTS`, so existing user databases migrate in place.
+- No tables are dropped or recreated.
+- No real music files are touched.
+
+Added indexes:
+
+```text
+idx_songs_source(source)
+idx_songs_missing(missing)
+idx_songs_liked(liked)
+idx_songs_last_played_at(last_played_at)
+idx_songs_source_missing(source, missing)
+idx_playlists_updated_at(updated_at)
+```
+
+Reliability notes:
+
+- Folder scanning already runs through Tauri `spawn_blocking`; the UI receives throttled progress updates.
+- Corrupt supported audio files still import with fallback metadata and a metadata error.
+- Missing or inaccessible local files remain represented by the existing `missing` flag.
+- Reset/delete operations still affect SQLite records only and do not delete real audio files.
+
+Known limits:
+
+- Startup still loads all SQLite songs into memory.
+- Metadata parsing remains sequential and depends on disk speed/file health.
+- Virtualized rows use fixed row height estimates to avoid a larger UI rewrite.
+
+v0.1.1 suggestions:
+
+- Add repeatable benchmark fixtures for 1k/5k/10k mock-song UI checks.
+- Consider paged SQLite commands only if real libraries grow beyond several thousand songs.
+- Add automated UI performance smoke tests around search, sort, grouping, and queue scrolling.
+
+Current installer after this pass:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.0_x64-setup.exe
+Size: 36,534,047 bytes
+SHA256: A0F63DAEB7AE5F4CDDC6BEF65EB3A16B8DA6C437B6DCD3BD3B81FD639FB0774F
+```
+
+Verification record:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `npm run tauri -- info`: passed after retry, with existing outdated package notices only.
+- `npm run tauri build`: passed.
+- `docker compose config`: passed.

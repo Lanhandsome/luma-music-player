@@ -341,11 +341,13 @@ function saveLocalPlaylistStorage(storage: LocalPlaylistStorage) {
 }
 
 function songsForLocalPlaylist(storage: LocalPlaylistStorage, playlistId: string, songs: Song[]): PlaylistSong[] {
+  const songsById = new Map(songs.map((song) => [song.id, song]));
+
   return (storage.playlistSongs[playlistId] ?? [])
     .slice()
     .sort((left, right) => left.sortOrder - right.sortOrder)
     .map((entry) => {
-      const song = songs.find((item) => item.id === entry.songId);
+      const song = songsById.get(entry.songId);
       return song
         ? {
             ...song,
@@ -408,7 +410,8 @@ function findSong(state: PlayerState, songOrId: Song | string): Song | undefined
 }
 
 function refreshQueueSongs(queue: Song[], librarySongs: Song[]): Song[] {
-  return queue.map((song) => librarySongs.find((librarySong) => librarySong.id === song.id) ?? song);
+  const librarySongsById = new Map(librarySongs.map((song) => [song.id, song]));
+  return queue.map((song) => librarySongsById.get(song.id) ?? song);
 }
 
 function playbackStateFromState(state: PlayerState): PlaybackStateRecord {
@@ -1952,9 +1955,10 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     }
 
     set((state) => {
+      const songsById = new Map(state.songs.map((song) => [song.id, song]));
       const queue = state.restorePlaybackQueue
         ? playbackState.queueIds
-            .map((songId) => state.songs.find((song) => song.id === songId))
+            .map((songId) => songsById.get(songId))
             .filter((song): song is Song => Boolean(song))
         : [];
       const fallbackQueue = queue.length > 0 ? queue : state.queue;

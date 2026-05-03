@@ -83,8 +83,8 @@ D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.0_x64-
 Artifact details from the local build:
 
 ```text
-Size: 36,523,811 bytes
-SHA256: DC1F9338FFDF1C3D90707E7794F8430409AE8BE60FCBE6B0D72517A575E4210A
+Size: 36,534,047 bytes
+SHA256: A0F63DAEB7AE5F4CDDC6BEF65EB3A16B8DA6C437B6DCD3BD3B81FD639FB0774F
 Signature: NotSigned
 ```
 
@@ -228,8 +228,8 @@ D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.0_x64-
 Artifact details:
 
 ```text
-Size: 36,523,811 bytes
-SHA256: DC1F9338FFDF1C3D90707E7794F8430409AE8BE60FCBE6B0D72517A575E4210A
+Size: 36,534,047 bytes
+SHA256: A0F63DAEB7AE5F4CDDC6BEF65EB3A16B8DA6C437B6DCD3BD3B81FD639FB0774F
 Signature: NotSigned
 ```
 
@@ -245,3 +245,75 @@ Installer smoke test:
 - No `Luma Music Player` uninstall registry entry remained after uninstall.
 - The temporary `.codex-release-install` directory was removed.
 - `%APPDATA%\com.luma.musicplayer` and `library.sqlite3` remained present.
+
+## Large Library Performance Verification
+
+Scope:
+
+- Performance and reliability improvements only.
+- No lyrics, iOS, cloud sync, auto-update, code signing, or new product features.
+- No real music files are deleted or modified by this pass.
+
+Included changes:
+
+- Virtualized rendering for large Songs lists and large QueuePanel queues.
+- Memoized inactive-view work in the Library page so album/artist aggregation is not rebuilt for every tab.
+- Faster client-side sorting by precomputing sort keys and reusing a shared `Intl.Collator`.
+- Faster album/artist grouping by avoiding repeated array copies.
+- Faster Web/Demo playlist lookup and playback-state queue restore through ID maps.
+- Throttled folder-scan progress events during large recursive scans.
+- SQLite compatibility indexes added through `CREATE INDEX IF NOT EXISTS`.
+
+SQLite indexes added:
+
+```text
+idx_songs_source(source)
+idx_songs_missing(missing)
+idx_songs_liked(liked)
+idx_songs_last_played_at(last_played_at)
+idx_songs_source_missing(source, missing)
+idx_playlists_updated_at(updated_at)
+```
+
+Compatibility:
+
+- Existing databases are migrated in place.
+- Index creation is non-destructive and does not alter song, playlist, settings, or playback data.
+- Real audio files are not touched by the migration.
+
+Current artifact after this pass:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.0_x64-setup.exe
+Size: 36,534,047 bytes
+SHA256: A0F63DAEB7AE5F4CDDC6BEF65EB3A16B8DA6C437B6DCD3BD3B81FD639FB0774F
+```
+
+Command verification on 2026-05-03:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `npm run tauri -- info`: passed after retry; reported existing outdated package notices and the known missing JS persisted-scope package only.
+- `npm run tauri build`: passed and regenerated the NSIS installer.
+- `docker compose config`: passed.
+
+Large-library release checks:
+
+- Scan a disposable folder with 500, 1,000, and 3,000+ audio files.
+- Repeat-scan the same folder and confirm duplicates are skipped without duplicate records.
+- Search by title, artist, album, and extension.
+- Switch between Songs, Albums, Artists, Liked Songs, Recently Played, Playlists, and Settings.
+- Build a large queue and confirm scrolling plus next/previous controls remain responsive.
+
+Known limits:
+
+- Startup still loads the full SQLite library into memory.
+- Metadata parsing speed depends on disk and file health.
+- Virtualized list rows use fixed row-height estimates to keep the current UI intact.
+
+v0.1.1 follow-up suggestions:
+
+- Add a disposable large-library fixture script if repeated benchmark runs become common.
+- Consider paged SQLite reads only if real user libraries exceed the current in-memory model.
+- Add automated browser performance smoke checks around search/sort/grouping once test infrastructure exists.

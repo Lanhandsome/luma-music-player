@@ -1,5 +1,10 @@
 import type { Song } from '../types/music';
 
+const textCollator = new Intl.Collator(undefined, {
+  sensitivity: 'base',
+  numeric: true,
+});
+
 export type AlbumGroup = {
   album: string;
   artist: string;
@@ -33,7 +38,7 @@ function primaryArtist(songs: Song[]): string {
   }, {});
 
   return (
-    Object.entries(counts).sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0]))[0]?.[0] ??
+    Object.entries(counts).sort((left, right) => right[1] - left[1] || textCollator.compare(left[0], right[0]))[0]?.[0] ??
     'Unknown Artist'
   );
 }
@@ -73,13 +78,17 @@ export function groupAlbums(songs: Song[]): AlbumGroup[] {
       ...group,
       artist: primaryArtist(group.songs),
     }))
-    .sort((left, right) => left.album.localeCompare(right.album, undefined, { sensitivity: 'base', numeric: true }));
+    .sort((left, right) => textCollator.compare(left.album, right.album));
 }
 
 export function groupArtists(songs: Song[]): ArtistGroup[] {
   const groups = songs.reduce<Record<string, Song[]>>((collection, song) => {
     const key = song.artist || 'Unknown Artist';
-    collection[key] = collection[key] ? [...collection[key], song] : [song];
+    if (!collection[key]) {
+      collection[key] = [];
+    }
+
+    collection[key].push(song);
     return collection;
   }, {});
 
@@ -99,5 +108,5 @@ export function groupArtists(songs: Song[]): ArtistGroup[] {
         totalDuration: artistSongs.reduce((total, song) => total + song.duration, 0),
       };
     })
-    .sort((left, right) => left.artist.localeCompare(right.artist, undefined, { sensitivity: 'base', numeric: true }));
+    .sort((left, right) => textCollator.compare(left.artist, right.artist));
 }

@@ -1,8 +1,74 @@
+import { memo, useMemo } from 'react';
 import { Trash2, X } from 'lucide-react';
 import clsx from 'clsx';
 import { EmptyState } from './EmptyState';
 import { usePlayerStore } from '../store/playerStore';
 import { formatDuration } from '../utils/time';
+import type { Song } from '../types/music';
+import { useVirtualList } from '../hooks/useVirtualList';
+
+const QUEUE_ROW_HEIGHT = 68;
+const VIRTUALIZE_QUEUE_THRESHOLD = 120;
+
+type QueueRowProps = {
+  song: Song;
+  index: number;
+  active: boolean;
+  onSelect: (index: number) => void;
+  onRemove: (index: number) => void;
+};
+
+const QueueRow = memo(function QueueRow({ song, index, active, onSelect, onRemove }: QueueRowProps) {
+  return (
+    <div
+      className={clsx(
+        'group grid grid-cols-[44px_1fr_auto] items-center gap-3 rounded-2xl p-2 transition',
+        active ? 'bg-zinc-950 text-white' : 'hover:bg-zinc-100',
+        song.missing && !active ? 'opacity-70' : '',
+      )}
+    >
+      <button className="contents" onClick={() => onSelect(index)} type="button">
+        <img
+          alt={`${song.album} cover`}
+          className={clsx('h-11 w-11 rounded-xl object-cover', song.missing ? 'grayscale' : '')}
+          src={song.coverUrl}
+        />
+        <span className="min-w-0 text-left">
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="block truncate text-sm font-semibold">{song.title}</span>
+            {song.missing ? (
+              <span
+                className={clsx(
+                  'shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold',
+                  active ? 'bg-white/12 text-white/75' : 'bg-[#f04f5f]/10 text-[#b42334]',
+                )}
+              >
+                Missing
+              </span>
+            ) : null}
+          </span>
+          <span className={clsx('block truncate text-xs', active ? 'text-white/62' : 'text-zinc-500')}>
+            {formatDuration(song.duration)}
+          </span>
+        </span>
+      </button>
+
+      <button
+        aria-label={`Remove ${song.title} from queue`}
+        className={clsx(
+          'flex h-8 w-8 items-center justify-center rounded-full opacity-0 transition group-hover:opacity-100',
+          active
+            ? 'text-white/62 hover:bg-white/10 hover:text-white'
+            : 'text-zinc-400 hover:bg-zinc-200 hover:text-zinc-950',
+        )}
+        onClick={() => onRemove(index)}
+        type="button"
+      >
+        <X size={15} />
+      </button>
+    </div>
+  );
+});
 
 export function QueuePanel() {
   const queue = usePlayerStore((state) => state.queue);
@@ -11,6 +77,17 @@ export function QueuePanel() {
   const selectQueueIndex = usePlayerStore((state) => state.selectQueueIndex);
   const removeFromQueue = usePlayerStore((state) => state.removeFromQueue);
   const clearQueue = usePlayerStore((state) => state.clearQueue);
+  const shouldVirtualize = queue.length > VIRTUALIZE_QUEUE_THRESHOLD;
+  const virtualList = useVirtualList({
+    itemCount: queue.length,
+    itemHeight: QUEUE_ROW_HEIGHT,
+    overscan: 6,
+    enabled: shouldVirtualize,
+  });
+  const visibleQueue = useMemo(
+    () => (shouldVirtualize ? queue.slice(virtualList.startIndex, virtualList.endIndex) : queue),
+    [queue, shouldVirtualize, virtualList.endIndex, virtualList.startIndex],
+  );
 
   if (!currentSong) {
     return (
@@ -28,7 +105,7 @@ export function QueuePanel() {
   }
 
   return (
-    <aside className="hidden h-full w-80 shrink-0 border-l border-zinc-200/80 bg-white/76 px-4 py-6 backdrop-blur-xl xl:block">
+    <aside className="hidden h-full w-80 shrink-0 flex-col border-l border-zinc-200/80 bg-white/76 px-4 py-6 backdrop-blur-xl xl:flex">
       <div className="mb-6 flex items-start justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-zinc-400">Current</p>
@@ -57,61 +134,47 @@ export function QueuePanel() {
         </p>
       </div>
 
-      <div className="mt-6 space-y-2">
-        {queue.map((song, index) => {
-          const active = index === currentIndex;
-
-          return (
+      <div
+        className="mt-6 min-h-0 flex-1 overflow-y-auto pr-1 scrollbar-soft"
+        onScroll={virtualList.onScroll}
+        ref={virtualList.containerRef}
+      >
+        {shouldVirtualize ? (
+          <div className="relative" style={{ height: virtualList.totalHeight }}>
             <div
-              key={`${song.id}-${index}`}
-              className={clsx(
-                'group grid grid-cols-[44px_1fr_auto] items-center gap-3 rounded-2xl p-2 transition',
-                active ? 'bg-zinc-950 text-white' : 'hover:bg-zinc-100',
-                song.missing && !active ? 'opacity-70' : '',
-              )}
+              className="absolute inset-x-0 top-0 space-y-2"
+              style={{ transform: `translateY(${virtualList.offsetY}px)` }}
             >
-              <button className="contents" onClick={() => selectQueueIndex(index)} type="button">
-                <img
-                  alt={`${song.album} cover`}
-                  className={clsx('h-11 w-11 rounded-xl object-cover', song.missing ? 'grayscale' : '')}
-                  src={song.coverUrl}
-                />
-                <span className="min-w-0 text-left">
-                  <span className="flex min-w-0 items-center gap-2">
-                    <span className="block truncate text-sm font-semibold">{song.title}</span>
-                    {song.missing ? (
-                      <span
-                        className={clsx(
-                          'shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold',
-                          active ? 'bg-white/12 text-white/75' : 'bg-[#f04f5f]/10 text-[#b42334]',
-                        )}
-                      >
-                        Missing
-                      </span>
-                    ) : null}
-                  </span>
-                  <span className={clsx('block truncate text-xs', active ? 'text-white/62' : 'text-zinc-500')}>
-                    {formatDuration(song.duration)}
-                  </span>
-                </span>
-              </button>
+              {visibleQueue.map((song, visibleIndex) => {
+                const index = virtualList.startIndex + visibleIndex;
 
-              <button
-                aria-label={`Remove ${song.title} from queue`}
-                className={clsx(
-                  'flex h-8 w-8 items-center justify-center rounded-full opacity-0 transition group-hover:opacity-100',
-                  active
-                    ? 'text-white/62 hover:bg-white/10 hover:text-white'
-                    : 'text-zinc-400 hover:bg-zinc-200 hover:text-zinc-950',
-                )}
-                onClick={() => removeFromQueue(index)}
-                type="button"
-              >
-                <X size={15} />
-              </button>
+                return (
+                  <QueueRow
+                    active={index === currentIndex}
+                    index={index}
+                    key={`${song.id}-${index}`}
+                    onRemove={removeFromQueue}
+                    onSelect={selectQueueIndex}
+                    song={song}
+                  />
+                );
+              })}
             </div>
-          );
-        })}
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {visibleQueue.map((song, index) => (
+              <QueueRow
+                active={index === currentIndex}
+                index={index}
+                key={`${song.id}-${index}`}
+                onRemove={removeFromQueue}
+                onSelect={selectQueueIndex}
+                song={song}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </aside>
   );

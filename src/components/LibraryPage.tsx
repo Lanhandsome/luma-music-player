@@ -13,6 +13,21 @@ import { filterSongs } from '../utils/libraryFilters';
 import { groupAlbums, groupArtists } from '../utils/libraryGrouping';
 import { sortSongs } from '../utils/librarySorting';
 
+function summarizeLibrary(songs: ReturnType<typeof filterSongs>) {
+  const albums = new Set<string>();
+  const artists = new Set<string>();
+
+  for (const song of songs) {
+    albums.add(song.album || 'Unknown Album');
+    artists.add(song.artist || 'Unknown Artist');
+  }
+
+  return {
+    albumCount: albums.size,
+    artistCount: artists.size,
+  };
+}
+
 export function LibraryPage() {
   const songs = usePlayerStore((state) => state.songs);
   const importedSongs = usePlayerStore((state) => state.importedSongs);
@@ -24,19 +39,34 @@ export function LibraryPage() {
   const sortBy = usePlayerStore((state) => state.sortBy);
   const sortDirection = usePlayerStore((state) => state.sortDirection);
 
-  const filteredSongs = useMemo(() => filterSongs(songs, searchQuery), [songs, searchQuery]);
-  const sortedSongs = useMemo(() => sortSongs(filteredSongs, sortBy, sortDirection), [filteredSongs, sortBy, sortDirection]);
-  const likedSongs = useMemo(() => songs.filter((song) => song.liked), [songs]);
+  const needsMainSongResults = libraryView !== 'playlists';
+  const needsSortedSongResults = libraryView === 'songs' || libraryView === 'albums' || libraryView === 'artists';
+  const filteredSongs = useMemo(
+    () => (needsMainSongResults ? filterSongs(songs, searchQuery) : songs),
+    [needsMainSongResults, songs, searchQuery],
+  );
+  const sortedSongs = useMemo(
+    () => (needsSortedSongResults ? sortSongs(filteredSongs, sortBy, sortDirection) : filteredSongs),
+    [filteredSongs, needsSortedSongResults, sortBy, sortDirection],
+  );
+  const summary = useMemo(
+    () => (libraryView === 'playlists' ? { albumCount: 0, artistCount: 0 } : summarizeLibrary(filteredSongs)),
+    [filteredSongs, libraryView],
+  );
+  const likedSongs = useMemo(() => (libraryView === 'liked' ? songs.filter((song) => song.liked) : []), [libraryView, songs]);
   const filteredLikedSongs = useMemo(() => filterSongs(likedSongs, searchQuery), [likedSongs, searchQuery]);
   const sortedLikedSongs = useMemo(
     () => sortSongs(filteredLikedSongs, sortBy, sortDirection),
     [filteredLikedSongs, sortBy, sortDirection],
   );
-  const playedSongs = useMemo(() => songs.filter((song) => song.lastPlayedAt), [songs]);
+  const playedSongs = useMemo(
+    () => (libraryView === 'recent' ? songs.filter((song) => song.lastPlayedAt) : []),
+    [libraryView, songs],
+  );
   const filteredPlayedSongs = useMemo(() => filterSongs(playedSongs, searchQuery), [playedSongs, searchQuery]);
   const recentSongs = useMemo(() => sortSongs(filteredPlayedSongs, 'lastPlayedAt', 'desc'), [filteredPlayedSongs]);
-  const albums = useMemo(() => groupAlbums(sortedSongs), [sortedSongs]);
-  const artists = useMemo(() => groupArtists(sortedSongs), [sortedSongs]);
+  const albums = useMemo(() => (libraryView === 'albums' ? groupAlbums(sortedSongs) : []), [libraryView, sortedSongs]);
+  const artists = useMemo(() => (libraryView === 'artists' ? groupArtists(sortedSongs) : []), [libraryView, sortedSongs]);
   const activeSongCount =
     libraryView === 'liked'
       ? sortedLikedSongs.length
@@ -48,7 +78,7 @@ export function LibraryPage() {
   const librarySummary =
     libraryView === 'playlists'
       ? `${playlists.length} playlists - ${songs.length} songs`
-      : `${activeSongCount} songs - ${albums.length} albums - ${artists.length} artists`;
+      : `${activeSongCount} songs - ${summary.albumCount} albums - ${summary.artistCount} artists`;
 
   return (
     <section className="rounded-[24px] bg-white p-4 shadow-sm ring-1 ring-zinc-200/80">

@@ -382,5 +382,31 @@ Latest local NSIS build:
 
 ```text
 D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.0_x64-setup.exe
-SHA256: DC1F9338FFDF1C3D90707E7794F8430409AE8BE60FCBE6B0D72517A575E4210A
+SHA256: A0F63DAEB7AE5F4CDDC6BEF65EB3A16B8DA6C437B6DCD3BD3B81FD639FB0774F
 ```
+
+## Large Library Performance
+
+The current desktop build includes a focused large-library pass for hundreds to several thousand local songs:
+
+- Songs and queue rows use a lightweight in-app virtual list only after large-list thresholds are reached.
+- Search, sort, liked/recent filters, and album/artist grouping are memoized and avoid work for inactive views.
+- Album/artist grouping avoids repeated array copies and reuses a shared text collator.
+- Song sorting precomputes sort keys so date parsing is not repeated inside every comparator call.
+- Playlist fallback and playback-state restore use ID maps for large queues/playlists.
+- Folder scan progress is throttled so thousands of scan events do not flood the React UI.
+- SQLite migrations add indexes for source, missing, liked, recently played, playlist ordering, and playlist update time.
+
+Large-library test suggestions:
+
+1. Use a disposable folder with copied audio files; do not test against the only copy of a real library.
+2. Scan 500, 1,000, and 3,000+ files and watch scan progress, duplicate skips, and metadata fallback counts.
+3. Test search by title, artist, album, and extension.
+4. Switch between Songs, Albums, Artists, Liked Songs, Recently Played, Playlists, and Settings.
+5. Build a large queue and confirm next/previous and queue scrolling remain responsive.
+
+Known limits:
+
+- The app still loads the SQLite song library into memory on startup.
+- Metadata parsing remains bounded by disk speed and the audio files themselves.
+- The current list virtualization uses fixed row height estimates to preserve the existing UI with minimal changes.

@@ -1,6 +1,11 @@
 import type { LibrarySortBy, SortDirection } from '../store/playerStore';
 import type { Song } from '../types/music';
 
+const textCollator = new Intl.Collator(undefined, {
+  sensitivity: 'base',
+  numeric: true,
+});
+
 function parseDate(value: string | null | undefined): number {
   if (!value) {
     return 0;
@@ -11,40 +16,51 @@ function parseDate(value: string | null | undefined): number {
 }
 
 function compareText(left: string, right: string): number {
-  return left.localeCompare(right, undefined, {
-    sensitivity: 'base',
-    numeric: true,
-  });
+  return textCollator.compare(left, right);
 }
 
-function compareByField(left: Song, right: Song, sortBy: LibrarySortBy): number {
+function fieldSortKey(song: Song, sortBy: LibrarySortBy): string | number {
   switch (sortBy) {
     case 'title':
-      return compareText(left.title, right.title);
+      return song.title;
     case 'artist':
-      return compareText(left.artist, right.artist) || compareText(left.title, right.title);
+      return song.artist;
     case 'album':
-      return compareText(left.album, right.album) || compareText(left.title, right.title);
+      return song.album;
     case 'duration':
-      return left.duration - right.duration || compareText(left.title, right.title);
+      return song.duration;
     case 'playCount':
-      return left.playCount - right.playCount || compareText(left.title, right.title);
+      return song.playCount;
     case 'lastPlayedAt':
-      return parseDate(left.lastPlayedAt) - parseDate(right.lastPlayedAt) || compareText(left.title, right.title);
+      return parseDate(song.lastPlayedAt);
     case 'addedAt':
     default:
-      return parseDate(left.addedAt) - parseDate(right.addedAt) || compareText(left.title, right.title);
+      return parseDate(song.addedAt);
   }
 }
 
 export function sortSongs(songs: Song[], sortBy: LibrarySortBy, direction: SortDirection): Song[] {
   const multiplier = direction === 'asc' ? 1 : -1;
 
-  return [...songs].sort((left, right) => {
-    if (left.missing !== right.missing) {
-      return left.missing ? 1 : -1;
-    }
+  return songs
+    .map((song, index) => ({
+      index,
+      song,
+      sortKey: fieldSortKey(song, sortBy),
+      titleKey: song.title,
+    }))
+    .sort((left, right) => {
+      if (left.song.missing !== right.song.missing) {
+        return left.song.missing ? 1 : -1;
+      }
 
-    return compareByField(left, right, sortBy) * multiplier;
-  });
+      const keyComparison =
+        typeof left.sortKey === 'number' && typeof right.sortKey === 'number'
+          ? left.sortKey - right.sortKey
+          : compareText(String(left.sortKey), String(right.sortKey));
+      const comparison = keyComparison || compareText(left.titleKey, right.titleKey);
+
+      return comparison * multiplier || left.index - right.index;
+    })
+    .map((entry) => entry.song);
 }

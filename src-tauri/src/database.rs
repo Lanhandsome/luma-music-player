@@ -2,6 +2,7 @@ use std::{
     collections::{HashMap, HashSet},
     fs,
     path::{Path, PathBuf},
+    time::{Duration, Instant},
 };
 
 use chrono::{SecondsFormat, Utc};
@@ -17,6 +18,7 @@ const PLAYBACK_STATE_KEY: &str = "playback_state";
 const DESKTOP_SETTINGS_KEY: &str = "desktop_settings";
 const WINDOW_STATE_KEY: &str = "window_state";
 const SCAN_PROGRESS_EVENT: &str = "library-scan-progress";
+const SCAN_PROGRESS_EMIT_INTERVAL: Duration = Duration::from_millis(120);
 const LOCAL_MUSIC_COVER: &str = "/covers/local-import.svg";
 const UNKNOWN_ARTIST: &str = "Unknown Artist";
 const UNKNOWN_ALBUM: &str = "Unknown Album";
@@ -242,6 +244,11 @@ fn migrate(conn: &Connection) -> Result<(), String> {
 
         CREATE INDEX IF NOT EXISTS idx_songs_file_path ON songs(file_path);
         CREATE INDEX IF NOT EXISTS idx_songs_added_at ON songs(added_at);
+        CREATE INDEX IF NOT EXISTS idx_songs_source ON songs(source);
+        CREATE INDEX IF NOT EXISTS idx_songs_missing ON songs(missing);
+        CREATE INDEX IF NOT EXISTS idx_songs_liked ON songs(liked);
+        CREATE INDEX IF NOT EXISTS idx_songs_last_played_at ON songs(last_played_at);
+        CREATE INDEX IF NOT EXISTS idx_songs_source_missing ON songs(source, missing);
 
         CREATE TABLE IF NOT EXISTS settings (
             key TEXT PRIMARY KEY,
@@ -272,6 +279,8 @@ fn migrate(conn: &Connection) -> Result<(), String> {
             ON playlist_songs(playlist_id, sort_order);
         CREATE INDEX IF NOT EXISTS idx_playlist_songs_song_id
             ON playlist_songs(song_id);
+        CREATE INDEX IF NOT EXISTS idx_playlists_updated_at
+            ON playlists(updated_at);
         "#,
     )
     .map_err(|error| format!("Unable to migrate SQLite database: {error}"))?;
@@ -318,6 +327,7 @@ pub fn save_imported_songs(
     let mut conn = open_connection(&app)?;
     migrate(&conn)?;
 
+    let mut existing_paths = query_existing_file_paths(&conn)?;
     let tx = conn
         .transaction()
         .map_err(|error| format!("Unable to start SQLite transaction: {error}"))?;
@@ -334,21 +344,14 @@ pub fn save_imported_songs(
     let mut skipped = 0;
 
     for mut song in songs {
-        let exists: i64 = tx
-            .query_row(
-                "SELECT COUNT(1) FROM songs WHERE file_path = ?1",
-                params![&song.file_path],
-                |row| row.get(0),
-            )
-            .map_err(|error| format!("Unable to check duplicate song: {error}"))?;
-
-        if exists > 0 {
+        if existing_paths.contains(&song.file_path) {
             skipped += 1;
             continue;
         }
 
         song.source = "local".to_string();
         song.missing = fs::metadata(&song.file_path).is_err();
+        let saved_file_path = song.file_path.clone();
 
         tx.execute(
             r#"
@@ -381,6 +384,7 @@ pub fn save_imported_songs(
         .map_err(|error| format!("Unable to insert song into SQLite database: {error}"))?;
 
         saved.push(song);
+        existing_paths.insert(saved_file_path);
     }
 
     tx.commit()
@@ -975,15 +979,21 @@ fn scan_music_folder_blocking(
         missing_or_no_access: 0,
         message: Some("Scanning music folder".to_string()),
     };
-    emit_scan_progress(&app, &progress);
+    let mut progress_reporter = ScanProgressReporter::new(&app);
+    progress_reporter.emit(&progress, true);
 
     let mut audio_paths = Vec::new();
-    collect_audio_paths(&app, &root, &mut audio_paths, &mut progress);
+    collect_audio_paths(
+        &root,
+        &mut audio_paths,
+        &mut progress,
+        &mut progress_reporter,
+    );
 
     progress.total_files = audio_paths.len();
     progress.current_path = None;
     progress.message = Some("Parsing metadata and syncing library".to_string());
-    emit_scan_progress(&app, &progress);
+    progress_reporter.emit(&progress, true);
 
     let mut existing_paths = query_existing_file_paths(&conn)?;
     let tx = conn
@@ -1002,7 +1012,7 @@ fn scan_music_folder_blocking(
                 params![&file_path],
             )
             .map_err(|error| format!("Unable to refresh duplicate song missing state: {error}"))?;
-            emit_scan_progress(&app, &progress);
+            progress_reporter.emit(&progress, false);
             continue;
         }
 
@@ -1026,7 +1036,7 @@ fn scan_music_folder_blocking(
             }
         }
 
-        emit_scan_progress(&app, &progress);
+        progress_reporter.emit(&progress, false);
     }
 
     tx.commit()
@@ -1039,7 +1049,7 @@ fn scan_music_folder_blocking(
     progress.is_scanning = false;
     progress.current_path = None;
     progress.message = Some("Scan completed".to_string());
-    emit_scan_progress(&app, &progress);
+    progress_reporter.emit(&progress, true);
 
     println!(
         "[LumaPlayer] Folder scan completed: total={}, imported={}, skipped={}, parse_failed={}, missing_or_no_access={}",
@@ -1063,10 +1073,10 @@ fn scan_music_folder_blocking(
 }
 
 fn collect_audio_paths(
-    app: &AppHandle,
     folder: &Path,
     audio_paths: &mut Vec<PathBuf>,
     progress: &mut FolderScanProgress,
+    progress_reporter: &mut ScanProgressReporter<'_>,
 ) {
     let entries = match fs::read_dir(folder) {
         Ok(entries) => entries,
@@ -1074,7 +1084,7 @@ fn collect_audio_paths(
             progress.missing_or_no_access += 1;
             progress.current_path = Some(folder.to_string_lossy().into_owned());
             progress.message = Some(format!("Unable to read folder: {error}"));
-            emit_scan_progress(app, progress);
+            progress_reporter.emit(progress, true);
             return;
         }
     };
@@ -1085,7 +1095,7 @@ fn collect_audio_paths(
             Err(error) => {
                 progress.missing_or_no_access += 1;
                 progress.message = Some(format!("Unable to read folder entry: {error}"));
-                emit_scan_progress(app, progress);
+                progress_reporter.emit(progress, true);
                 continue;
             }
         };
@@ -1097,13 +1107,13 @@ fn collect_audio_paths(
                 progress.missing_or_no_access += 1;
                 progress.current_path = Some(path.to_string_lossy().into_owned());
                 progress.message = Some(format!("Unable to inspect path: {error}"));
-                emit_scan_progress(app, progress);
+                progress_reporter.emit(progress, true);
                 continue;
             }
         };
 
         if file_type.is_dir() {
-            collect_audio_paths(app, &path, audio_paths, progress);
+            collect_audio_paths(&path, audio_paths, progress, progress_reporter);
             continue;
         }
 
@@ -1112,7 +1122,7 @@ fn collect_audio_paths(
             progress.total_files = audio_paths.len();
             progress.current_path = Some(path.to_string_lossy().into_owned());
             progress.message = Some("Scanning music folder".to_string());
-            emit_scan_progress(app, progress);
+            progress_reporter.emit(progress, false);
         }
     }
 }
@@ -1200,7 +1210,7 @@ fn query_playlists(conn: &Connection) -> Result<Vec<Playlist>, String> {
             FROM playlists p
             LEFT JOIN playlist_songs ps ON ps.playlist_id = p.id
             GROUP BY p.id
-            ORDER BY datetime(p.updated_at) DESC, p.name COLLATE NOCASE ASC
+            ORDER BY p.updated_at DESC, p.name COLLATE NOCASE ASC
             "#,
         )
         .map_err(|error| format!("Unable to prepare playlist query: {error}"))?;
@@ -1251,7 +1261,7 @@ fn query_playlist_detail(conn: &Connection, id: &str) -> Result<Option<PlaylistD
             FROM playlist_songs ps
             INNER JOIN songs s ON s.id = ps.song_id
             WHERE ps.playlist_id = ?1
-            ORDER BY ps.sort_order ASC, datetime(ps.added_at) ASC
+            ORDER BY ps.sort_order ASC, ps.added_at ASC
             "#,
         )
         .map_err(|error| format!("Unable to prepare playlist detail query: {error}"))?;
@@ -1279,7 +1289,7 @@ fn query_playlist_song_links(conn: &Connection) -> Result<Vec<PlaylistSongLink>,
             r#"
             SELECT playlist_id, song_id, added_at, sort_order
             FROM playlist_songs
-            ORDER BY playlist_id ASC, sort_order ASC, datetime(added_at) ASC
+            ORDER BY playlist_id ASC, sort_order ASC, added_at ASC
             "#,
         )
         .map_err(|error| format!("Unable to prepare playlist song export query: {error}"))?;
@@ -1469,6 +1479,35 @@ fn set_setting_value(conn: &Connection, key: &str, value: &str) -> Result<(), St
     Ok(())
 }
 
+struct ScanProgressReporter<'a> {
+    app: &'a AppHandle,
+    last_emit: Option<Instant>,
+}
+
+impl<'a> ScanProgressReporter<'a> {
+    fn new(app: &'a AppHandle) -> Self {
+        Self {
+            app,
+            last_emit: None,
+        }
+    }
+
+    fn emit(&mut self, progress: &FolderScanProgress, force: bool) {
+        let should_emit = force
+            || self
+                .last_emit
+                .map(|last_emit| last_emit.elapsed() >= SCAN_PROGRESS_EMIT_INTERVAL)
+                .unwrap_or(true);
+
+        if !should_emit {
+            return;
+        }
+
+        emit_scan_progress(self.app, progress);
+        self.last_emit = Some(Instant::now());
+    }
+}
+
 fn emit_scan_progress(app: &AppHandle, progress: &FolderScanProgress) {
     if let Err(error) = app.emit(SCAN_PROGRESS_EVENT, progress.clone()) {
         println!("[LumaPlayer] Unable to emit scan progress: {error}");
@@ -1523,7 +1562,7 @@ fn query_all_songs(conn: &Connection) -> Result<Vec<LibrarySong>, String> {
                 extension, file_size, liked, play_count, added_at, last_played_at,
                 metadata_error, missing
             FROM songs
-            ORDER BY datetime(added_at) ASC, title COLLATE NOCASE ASC
+            ORDER BY added_at ASC, title COLLATE NOCASE ASC
             "#,
         )
         .map_err(|error| format!("Unable to prepare library query: {error}"))?;

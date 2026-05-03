@@ -835,7 +835,7 @@ D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.0_x64-
 - SHA256:
 
 ```text
-DC1F9338FFDF1C3D90707E7794F8430409AE8BE60FCBE6B0D72517A575E4210A
+A0F63DAEB7AE5F4CDDC6BEF65EB3A16B8DA6C437B6DCD3BD3B81FD639FB0774F
 ```
 
 - Silent install to `D:\musicplayer\.codex-release-install`: passed.
@@ -854,3 +854,100 @@ Manual checks still recommended:
 - Confirm the icon visually from Start Menu/shortcut after a normal interactive install.
 - Confirm tray icon, close-to-tray, tray Show/Hide, Settings, playback controls, and Quit in a visible Windows session.
 - Confirm import/scan/playback flows against a disposable set of audio files before publishing.
+
+## 18. Large library performance validation
+
+Scope:
+
+- Performance and reliability only.
+- Do not reset the real user library.
+- Do not delete real music files.
+- Use disposable copies of audio files for stress testing.
+
+Command checks:
+
+```powershell
+npm run typecheck
+npm run build
+cd src-tauri
+cargo check
+cd ..
+npm run tauri -- info
+npm run tauri build
+docker compose config
+```
+
+Songs list:
+
+1. Prepare a disposable folder with 500+ audio files.
+2. Scan the folder from the desktop app.
+3. Confirm Songs can scroll without rendering every row at once.
+4. Search by title, artist, album, and extension.
+5. Change sort between title, artist, album, duration, added date, play count, and recent play.
+6. Confirm missing songs stay visually marked and do not crash playback.
+
+Albums and Artists:
+
+1. Switch to Albums after scanning a large folder.
+2. Confirm album cards appear and search results remain correct.
+3. Open an album detail and confirm songs render correctly.
+4. Switch to Artists and open an artist detail.
+5. Confirm album/artist aggregation does not visibly freeze the UI for normal large-library sizes.
+
+Queue:
+
+1. Add many songs to the queue.
+2. Confirm QueuePanel scrolls smoothly.
+3. Use next/previous repeatedly.
+4. Remove songs from the queue.
+5. Clear the queue and confirm the current song is preserved when active.
+
+Folder scanning:
+
+1. Scan 500, 1,000, and 3,000+ files from disposable folders when available.
+2. Confirm progress shows total, processed, imported, duplicate skipped, metadata fallback, and missing/no-access counts.
+3. Repeat-scan the same folder and confirm duplicates are skipped.
+4. Include a damaged `.mp3` and confirm it imports with fallback metadata instead of aborting the scan.
+5. Include a path that cannot be read if safely reproducible and confirm the scan reports missing/no-access.
+
+SQLite:
+
+The large-library pass adds only compatible indexes:
+
+```text
+idx_songs_source(source)
+idx_songs_missing(missing)
+idx_songs_liked(liked)
+idx_songs_last_played_at(last_played_at)
+idx_songs_source_missing(source, missing)
+idx_playlists_updated_at(updated_at)
+```
+
+Expected data safety:
+
+- Existing `songs`, `playlists`, `playlist_songs`, `settings`, and playback data remain intact.
+- Index migration does not delete SQLite rows.
+- Real music files are not deleted or modified.
+
+Current installer after this pass:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.0_x64-setup.exe
+Size: 36,534,047 bytes
+SHA256: A0F63DAEB7AE5F4CDDC6BEF65EB3A16B8DA6C437B6DCD3BD3B81FD639FB0774F
+```
+
+Validation result - 2026-05-03:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `npm run tauri -- info`: passed after retry.
+- `npm run tauri build`: passed.
+- `docker compose config`: passed.
+
+Known limits to watch:
+
+- Startup still reads the whole SQLite song list into memory.
+- Very large embedded cover art can still increase memory use.
+- Metadata parsing speed is limited by file health and disk throughput.
