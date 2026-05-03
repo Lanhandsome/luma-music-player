@@ -738,3 +738,53 @@ v0.1.1 verification record:
 - `npm run tauri -- info`: passed with existing outdated package notices only.
 - `npm run tauri build`: passed and produced `Luma Music Player_0.1.1_x64-setup.exe`.
 - `docker compose config`: passed.
+
+## v0.1.2 hotfix release checkpoint
+
+Last updated: 2026-05-03
+
+Current stage:
+
+- The current release target is `0.1.2`.
+- `0.1.2` is a focused playback-queue hotfix for the v0.1.1 desktop release.
+- No new product features, dependency upgrades, UI redesign, SQLite schema changes, lyrics, iOS, cloud sync, auto-update, or code signing are included.
+
+Version metadata:
+
+- `package.json`: `0.1.2`
+- `package-lock.json`: `0.1.2`
+- `src-tauri/Cargo.toml`: `0.1.2`
+- `src-tauri/Cargo.lock`: `0.1.2` for the app package
+- `src-tauri/tauri.conf.json`: `0.1.2`
+- Expected NSIS installer: `Luma Music Player_0.1.2_x64-setup.exe`
+
+Fix included:
+
+- PlayerBar `Next` and `Previous` now navigate through the correct queue instead of appearing stuck when a song was started from a one-song queue.
+- Songs started from Songs, Playlist detail, Album detail, and Artist detail initialize playback from the current view context.
+- Queue navigation skips missing songs.
+- Tray `Next` and `Previous` share the same fixed store actions.
+
+Data safety:
+
+- No SQLite schema changes were made for v0.1.2.
+- Existing SQLite data is preserved.
+- Real music files are not deleted, moved, or rewritten.
+
+Current v0.1.2 installer:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.2_x64-setup.exe
+Size: 36,531,716 bytes
+SHA256: E10751F0542E89C99BBEE07225655B388973CCAFEE4CD7557E189BCE2861D862
+Signature: NotSigned
+```
+
+v0.1.2 verification record:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `npm run tauri -- info`: passed with existing outdated package notices only.
+- `npm run tauri build`: passed and produced `Luma Music Player_0.1.2_x64-setup.exe`.
+- `docker compose config`: passed.

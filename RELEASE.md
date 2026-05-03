@@ -12,7 +12,7 @@ Target platform:
 Current release metadata:
 
 - Product name: `Luma Music Player`
-- Version: `0.1.1`
+- Version: `0.1.2`
 - Bundle identifier: `com.luma.musicplayer`
 - Publisher: `Luma Music Player`
 - Windows installer target: NSIS, current-user install mode
@@ -68,23 +68,23 @@ NSIS output location:
 src-tauri/target/release/bundle/nsis/
 ```
 
-Generated installer for version `0.1.1`:
+Generated installer for version `0.1.2`:
 
 ```text
-Luma Music Player_0.1.1_x64-setup.exe
+Luma Music Player_0.1.2_x64-setup.exe
 ```
 
 Current verified artifact:
 
 ```text
-D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.1_x64-setup.exe
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.2_x64-setup.exe
 ```
 
 Artifact details from the local build:
 
 ```text
-Size: 36,532,762 bytes
-SHA256: F9CD0A151C848EFAADAA8BC30608C6D17CCFAE1EACA4ADE4CD0FACF1C9E5909F
+Size: 36,531,716 bytes
+SHA256: E10751F0542E89C99BBEE07225655B388973CCAFEE4CD7557E189BCE2861D862
 Signature: NotSigned
 ```
 
@@ -141,7 +141,7 @@ This keeps the installer smaller, but first install on machines without WebView2
 - Code signing is not configured. Windows SmartScreen may warn on first installs.
 - The current build target is NSIS only. MSI can be added later if required.
 - Startup auto-launch is still a disabled Settings placeholder.
-- Lyrics, iOS, cloud sync, and installer auto-update are out of scope for version `0.1.1`.
+- Lyrics, iOS, cloud sync, and installer auto-update are out of scope for version `0.1.2`.
 - If monitor layout changes heavily, a saved window position may need manual reset from SQLite `settings.window_state`.
 - On networks with unstable GitHub access, the first NSIS bundle run may time out while downloading Tauri's NSIS tools. Retrying usually works after the tools are cached under `%LOCALAPPDATA%\tauri\NSIS`.
 
@@ -334,3 +334,51 @@ v0.1.1 follow-up suggestions:
 - Add a disposable large-library fixture script if repeated benchmark runs become common.
 - Consider paged SQLite reads only if real user libraries exceed the current in-memory model.
 - Add automated browser performance smoke checks around search/sort/grouping once test infrastructure exists.
+
+## v0.1.2 Playback Queue Hotfix
+
+Scope:
+
+- Hotfix release only.
+- No new product features, dependency upgrades, UI redesign, SQLite schema changes, lyrics, iOS, cloud sync, auto-update, or code signing.
+- Do not reset SQLite.
+- Do not delete real music files.
+
+Fix included:
+
+- PlayerBar `Next` and `Previous` now switch through the correct playback queue.
+- Songs started from Songs, Playlists, Album details, or Artist details initialize the queue from the current visible context.
+- If a generic Songs queue has only one playable song but the library has more playable songs, next/previous can fall back to the playable library queue.
+- Missing songs are skipped by queue navigation and cannot be selected from the queue.
+- Tray `Next` and `Previous` use the same fixed player-store actions.
+
+Version expectations:
+
+- `package.json` version is `0.1.2`.
+- `src-tauri/Cargo.toml` version is `0.1.2`.
+- `src-tauri/tauri.conf.json` version is `0.1.2`.
+- NSIS output file is `Luma Music Player_0.1.2_x64-setup.exe`.
+
+Compatibility:
+
+- No SQLite schema changes were made for this hotfix.
+- Existing songs, playlists, settings, and playback data are preserved.
+- Real music files on disk are not deleted, moved, or rewritten.
+
+Current v0.1.2 installer:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.2_x64-setup.exe
+Size: 36,531,716 bytes
+SHA256: E10751F0542E89C99BBEE07225655B388973CCAFEE4CD7557E189BCE2861D862
+Signature: NotSigned
+```
+
+Validation result - 2026-05-03:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `npm run tauri -- info`: passed with existing outdated package notices only.
+- `npm run tauri build`: passed and produced `Luma Music Player_0.1.2_x64-setup.exe`.
+- `docker compose config`: passed.

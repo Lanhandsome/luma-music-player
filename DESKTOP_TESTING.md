@@ -1002,3 +1002,57 @@ Known limits to watch:
 - Startup still reads the whole SQLite song list into memory.
 - Very large embedded cover art can still increase memory use.
 - Metadata parsing speed is limited by file health and disk throughput.
+
+## 20. v0.1.2 hotfix validation
+
+Scope:
+
+- Hotfix release only.
+- No new features, UI redesign, dependency upgrades, SQLite schema changes, lyrics, iOS, cloud sync, auto-update, or code signing.
+- Do not reset SQLite.
+- Do not delete real music files.
+
+Version expectations:
+
+- `package.json` version is `0.1.2`.
+- `package-lock.json` version is `0.1.2`.
+- `src-tauri/Cargo.toml` version is `0.1.2`.
+- `src-tauri/tauri.conf.json` version is `0.1.2`.
+- NSIS output file is `Luma Music Player_0.1.2_x64-setup.exe`.
+
+Playback queue regression checks:
+
+1. Run `npm run dev:desktop`.
+2. Clear the search box.
+3. From Songs, click the first non-missing local song.
+4. Click PlayerBar `Next`; current song, artwork, progress, and queue highlight should move to the next playable song.
+5. Click PlayerBar `Previous`; playback should return to the previous playable song or restart the current song when progress is past the restart threshold.
+6. Search down to a single visible song and confirm `Next` either falls back to the playable library queue or clearly reaches the end if no other playable songs exist.
+7. Open a playlist, play a song from the playlist rows, and confirm `Next` stays inside that playlist queue.
+8. Open Album detail and Artist detail, play a row, and confirm `Next` stays inside that detail context.
+9. Confirm missing songs are skipped by next/previous and cannot crash playback.
+10. Confirm tray `Next` and `Previous` follow the same behavior.
+
+Compatibility:
+
+- v0.1.2 does not add or remove SQLite tables or indexes.
+- Existing songs, playlists, settings, playback state, and real music files are preserved.
+
+Current v0.1.2 installer:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.2_x64-setup.exe
+Size: 36,531,716 bytes
+SHA256: E10751F0542E89C99BBEE07225655B388973CCAFEE4CD7557E189BCE2861D862
+Signature: NotSigned
+```
+
+Validation result - 2026-05-03:
+
+- Manual `npm run dev:desktop` playback queue verification: passed.
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `npm run tauri -- info`: passed.
+- `npm run tauri build`: passed.
+- `docker compose config`: passed.

@@ -334,7 +334,7 @@ Web/Demo mode:
 Current Windows release metadata:
 
 - Product name: `Luma Music Player`
-- Version: `0.1.1`
+- Version: `0.1.2`
 - Bundle identifier: `com.luma.musicplayer`
 - Installer target: NSIS 64-bit Windows installer
 - Code signing: not configured yet
@@ -360,7 +360,7 @@ src-tauri/target/release/bundle/nsis/
 The expected filename pattern is:
 
 ```text
-Luma Music Player_0.1.1_x64-setup.exe
+Luma Music Player_0.1.2_x64-setup.exe
 ```
 
 The installer uses a current-user NSIS install and WebView2 download bootstrapper. Installing, uninstalling, deleting playlists, resetting the SQLite library, or removing songs from the app does not delete real music files from the user's disk.
@@ -402,6 +402,26 @@ Expected v0.1.1 NSIS build:
 D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.1_x64-setup.exe
 Size: 36,532,762 bytes
 SHA256: F9CD0A151C848EFAADAA8BC30608C6D17CCFAE1EACA4ADE4CD0FACF1C9E5909F
+Signature: NotSigned
+```
+
+## v0.1.2 Hotfix Release
+
+Version `0.1.2` is a focused playback-queue hotfix. It does not add new features, does not change the SQLite schema, does not reset existing library data, and does not delete real music files.
+
+Fix included:
+
+- Clicking `Next` or `Previous` from the PlayerBar now advances through the correct playback queue.
+- Songs started from Songs, Playlists, Album details, or Artist details initialize the queue from that visible context.
+- Missing songs are skipped during next/previous queue navigation.
+- Tray `Next` and `Previous` reuse the same fixed player-store actions.
+
+Expected v0.1.2 NSIS build:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.2_x64-setup.exe
+Size: 36,531,716 bytes
+SHA256: E10751F0542E89C99BBEE07225655B388973CCAFEE4CD7557E189BCE2861D862
 Signature: NotSigned
 ```
 
