@@ -929,7 +929,7 @@ Expected data safety:
 - Index migration does not delete SQLite rows.
 - Real music files are not deleted or modified.
 
-Current installer after this pass:
+Previous large-library installer before the v0.1.1 version bump:
 
 ```text
 D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.0_x64-setup.exe
@@ -943,6 +943,57 @@ Validation result - 2026-05-03:
 - `npm run build`: passed.
 - `cargo check`: passed.
 - `npm run tauri -- info`: passed after retry.
+- `npm run tauri build`: passed.
+- `docker compose config`: passed.
+
+## 19. v0.1.1 release validation
+
+Scope:
+
+- Version closure only.
+- No new features, dependency upgrades, UI redesign, lyrics, iOS, cloud sync, auto-update, or code signing.
+- Do not reset SQLite.
+- Do not delete real music files.
+
+Version expectations:
+
+- `package.json` version is `0.1.1`.
+- `src-tauri/Cargo.toml` version is `0.1.1`.
+- `src-tauri/tauri.conf.json` version is `0.1.1`.
+- NSIS output file is `Luma Music Player_0.1.1_x64-setup.exe`.
+
+v0.1.1 release checks:
+
+1. Run the full validation command set.
+2. Confirm the installer filename includes `0.1.1`.
+3. Confirm the installer remains unsigned.
+4. Install over a v0.1.0 profile if available.
+5. Confirm `%APPDATA%\com.luma.musicplayer\library.sqlite3` remains present.
+6. Confirm existing songs, playlists, settings, and playback data remain intact.
+7. Confirm no real music files are deleted.
+8. Confirm large-library optimizations remain active: virtualized Songs list, virtualized QueuePanel, compatible SQLite indexes.
+
+SQLite compatibility:
+
+- v0.1.1 uses `CREATE INDEX IF NOT EXISTS` for new indexes.
+- Existing SQLite rows are not dropped or rewritten.
+- Index migration is safe for existing v0.1.0 libraries.
+
+Current v0.1.1 installer:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.1_x64-setup.exe
+Size: 36,532,762 bytes
+SHA256: F9CD0A151C848EFAADAA8BC30608C6D17CCFAE1EACA4ADE4CD0FACF1C9E5909F
+Signature: NotSigned
+```
+
+Validation result - 2026-05-03:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `npm run tauri -- info`: passed.
 - `npm run tauri build`: passed.
 - `docker compose config`: passed.
 

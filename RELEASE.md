@@ -12,7 +12,7 @@ Target platform:
 Current release metadata:
 
 - Product name: `Luma Music Player`
-- Version: `0.1.0`
+- Version: `0.1.1`
 - Bundle identifier: `com.luma.musicplayer`
 - Publisher: `Luma Music Player`
 - Windows installer target: NSIS, current-user install mode
@@ -68,23 +68,23 @@ NSIS output location:
 src-tauri/target/release/bundle/nsis/
 ```
 
-Generated installer for version `0.1.0`:
+Generated installer for version `0.1.1`:
 
 ```text
-Luma Music Player_0.1.0_x64-setup.exe
+Luma Music Player_0.1.1_x64-setup.exe
 ```
 
 Current verified artifact:
 
 ```text
-D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.0_x64-setup.exe
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.1_x64-setup.exe
 ```
 
 Artifact details from the local build:
 
 ```text
-Size: 36,534,047 bytes
-SHA256: A0F63DAEB7AE5F4CDDC6BEF65EB3A16B8DA6C437B6DCD3BD3B81FD639FB0774F
+Size: 36,532,762 bytes
+SHA256: F9CD0A151C848EFAADAA8BC30608C6D17CCFAE1EACA4ADE4CD0FACF1C9E5909F
 Signature: NotSigned
 ```
 
@@ -141,7 +141,7 @@ This keeps the installer smaller, but first install on machines without WebView2
 - Code signing is not configured. Windows SmartScreen may warn on first installs.
 - The current build target is NSIS only. MSI can be added later if required.
 - Startup auto-launch is still a disabled Settings placeholder.
-- Lyrics, iOS, cloud sync, and installer auto-update are out of scope for version `0.1.0`.
+- Lyrics, iOS, cloud sync, and installer auto-update are out of scope for version `0.1.1`.
 - If monitor layout changes heavily, a saved window position may need manual reset from SQLite `settings.window_state`.
 - On networks with unstable GitHub access, the first NSIS bundle run may time out while downloading Tauri's NSIS tools. Retrying usually works after the tools are cached under `%LOCALAPPDATA%\tauri\NSIS`.
 
@@ -254,6 +254,14 @@ Scope:
 - No lyrics, iOS, cloud sync, auto-update, code signing, or new product features.
 - No real music files are deleted or modified by this pass.
 
+Release status:
+
+- This pass is being closed as version `0.1.1`.
+- `0.1.1` is a performance and stability optimization release.
+- It does not include new product features.
+- The installer remains unsigned.
+- Upgrading from `0.1.0` to `0.1.1` keeps existing SQLite data and does not delete real music files.
+
 Included changes:
 
 - Virtualized rendering for large Songs lists and large QueuePanel queues.
@@ -281,7 +289,7 @@ Compatibility:
 - Index creation is non-destructive and does not alter song, playlist, settings, or playback data.
 - Real audio files are not touched by the migration.
 
-Current artifact after this pass:
+Previous large-library artifact before the version bump:
 
 ```text
 D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.0_x64-setup.exe
@@ -289,12 +297,21 @@ Size: 36,534,047 bytes
 SHA256: A0F63DAEB7AE5F4CDDC6BEF65EB3A16B8DA6C437B6DCD3BD3B81FD639FB0774F
 ```
 
+Expected v0.1.1 artifact:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.1_x64-setup.exe
+Size: 36,532,762 bytes
+SHA256: F9CD0A151C848EFAADAA8BC30608C6D17CCFAE1EACA4ADE4CD0FACF1C9E5909F
+Signature: NotSigned
+```
+
 Command verification on 2026-05-03:
 
 - `npm run typecheck`: passed.
 - `npm run build`: passed.
 - `cargo check`: passed.
-- `npm run tauri -- info`: passed after retry; reported existing outdated package notices and the known missing JS persisted-scope package only.
+- `npm run tauri -- info`: passed; reported existing outdated package notices and the known missing JS persisted-scope package only.
 - `npm run tauri build`: passed and regenerated the NSIS installer.
 - `docker compose config`: passed.
 

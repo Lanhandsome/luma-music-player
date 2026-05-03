@@ -334,7 +334,7 @@ Web/Demo mode:
 Current Windows release metadata:
 
 - Product name: `Luma Music Player`
-- Version: `0.1.0`
+- Version: `0.1.1`
 - Bundle identifier: `com.luma.musicplayer`
 - Installer target: NSIS 64-bit Windows installer
 - Code signing: not configured yet
@@ -360,7 +360,7 @@ src-tauri/target/release/bundle/nsis/
 The expected filename pattern is:
 
 ```text
-Luma Music Player_0.1.0_x64-setup.exe
+Luma Music Player_0.1.1_x64-setup.exe
 ```
 
 The installer uses a current-user NSIS install and WebView2 download bootstrapper. Installing, uninstalling, deleting playlists, resetting the SQLite library, or removing songs from the app does not delete real music files from the user's disk.
@@ -378,11 +378,31 @@ The v0.1.0 stability pass focuses on existing behavior only:
 - Confirmation before deleting playlists, clearing playlists, removing local library records, or resetting library data.
 - Disabled coming-soon controls in Settings are visually non-interactive.
 
-Latest local NSIS build:
+Previous v0.1.0 local NSIS build:
 
 ```text
 D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.0_x64-setup.exe
 SHA256: A0F63DAEB7AE5F4CDDC6BEF65EB3A16B8DA6C437B6DCD3BD3B81FD639FB0774F
+```
+
+## v0.1.1 Performance Release
+
+Version `0.1.1` is a performance and stability release for larger local libraries. It does not add new product features, does not reset SQLite data, and does not delete real music files.
+
+Upgrade notes from `0.1.0`:
+
+- Existing SQLite data is kept.
+- New SQLite indexes are created with `CREATE INDEX IF NOT EXISTS`.
+- Real music files on disk are not deleted, moved, or rewritten.
+- The Windows installer is still not code signed, so SmartScreen may warn.
+
+Expected v0.1.1 NSIS build:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.1_x64-setup.exe
+Size: 36,532,762 bytes
+SHA256: F9CD0A151C848EFAADAA8BC30608C6D17CCFAE1EACA4ADE4CD0FACF1C9E5909F
+Signature: NotSigned
 ```
 
 ## Large Library Performance

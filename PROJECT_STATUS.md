@@ -595,7 +595,7 @@ Verification record:
 - No temporary install process or uninstall registry entry remained after cleanup.
 - Existing `%APPDATA%\com.luma.musicplayer\library.sqlite3` remained present.
 
-Current installer:
+Previous v0.1.0 installer:
 
 ```text
 D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.0_x64-setup.exe
@@ -610,7 +610,7 @@ A0F63DAEB7AE5F4CDDC6BEF65EB3A16B8DA6C437B6DCD3BD3B81FD639FB0774F
 Known remaining issues:
 
 - Installer is still unsigned, so Windows SmartScreen may warn.
-- `npm run tauri -- info` reports Tauri packages as outdated; this is not treated as a v0.1.0 blocker.
+- `npm run tauri -- info` reports Tauri packages as outdated; this is not treated as a v0.1.1 blocker.
 - `@tauri-apps/plugin-persisted-scope` JavaScript package is not installed; the project currently relies on the Rust persisted-scope plugin.
 - Full tray visual interaction still needs manual desktop verification in a visible Windows session.
 
@@ -688,4 +688,53 @@ Verification record:
 - `cargo check`: passed.
 - `npm run tauri -- info`: passed after retry, with existing outdated package notices only.
 - `npm run tauri build`: passed.
+- `docker compose config`: passed.
+
+## v0.1.1 release closure checkpoint
+
+Last updated: 2026-05-03
+
+Current stage:
+
+- The current release target is `0.1.1`.
+- `0.1.1` is a performance and stability optimization release.
+- No new product features, dependency upgrades, UI redesign, lyrics, iOS, cloud sync, auto-update, or code signing are included.
+
+Version metadata:
+
+- `package.json`: `0.1.1`
+- `src-tauri/Cargo.toml`: `0.1.1`
+- `src-tauri/tauri.conf.json`: `0.1.1`
+- Expected NSIS installer: `Luma Music Player_0.1.1_x64-setup.exe`
+
+Release contents:
+
+- Large Songs lists use the lightweight internal virtual list.
+- Large QueuePanel queues use the same virtual list approach.
+- Search, sorting, grouping, playlist fallback lookup, and playback queue restore have lower repeated-computation cost.
+- SQLite adds compatible indexes with `CREATE INDEX IF NOT EXISTS`.
+
+Upgrade safety from `0.1.0`:
+
+- Existing SQLite rows are preserved.
+- New indexes are created in place.
+- Real music files are not deleted, moved, or rewritten.
+- The installer remains unsigned.
+
+Current v0.1.1 installer:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.1_x64-setup.exe
+Size: 36,532,762 bytes
+SHA256: F9CD0A151C848EFAADAA8BC30608C6D17CCFAE1EACA4ADE4CD0FACF1C9E5909F
+Signature: NotSigned
+```
+
+v0.1.1 verification record:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `npm run tauri -- info`: passed with existing outdated package notices only.
+- `npm run tauri build`: passed and produced `Luma Music Player_0.1.1_x64-setup.exe`.
 - `docker compose config`: passed.
