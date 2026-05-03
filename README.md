@@ -335,7 +335,7 @@ Web/Demo mode:
 Current Windows release metadata:
 
 - Product name: `Luma Music Player`
-- Version: `0.2.0`
+- Version: `0.3.0`
 - Bundle identifier: `com.luma.musicplayer`
 - Installer target: NSIS 64-bit Windows installer
 - Code signing: not configured yet
@@ -361,7 +361,7 @@ src-tauri/target/release/bundle/nsis/
 The expected filename pattern is:
 
 ```text
-Luma Music Player_0.2.0_x64-setup.exe
+Luma Music Player_0.3.0_x64-setup.exe
 ```
 
 The installer uses a current-user NSIS install and WebView2 download bootstrapper. Installing, uninstalling, deleting playlists, resetting the SQLite library, or removing songs from the app does not delete real music files from the user's disk.
@@ -466,6 +466,36 @@ Expected v0.2.0 NSIS build:
 D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.2.0_x64-setup.exe
 Size: 36,528,371 bytes
 SHA256: 80A2D7A1C7D04CA31E7CE3974B91DDB58931298439C563755B579BCFDBEE51A4
+Signature: NotSigned
+```
+
+## v0.3.0 Release
+
+Version `0.3.0` adds manual `.lrc` lyrics import and synced lyrics in Now Playing. It keeps the v0.2.0 overlay and existing playback queue behavior, and does not reset existing library data or delete real music or `.lrc` files.
+
+Release contents:
+
+- Import `.lrc` lyrics manually from the Now Playing Lyrics panel.
+- Store imported lyrics in the SQLite `lyrics` table with `raw_text` and `parsed_json`.
+- Highlight the current lyric line based on playback progress and update the highlight after seeking.
+- Automatically load lyrics when switching songs with Next/Previous.
+- `Clear lyrics` removes only the SQLite lyrics record for that song and does not delete the real `.lrc` file.
+- Imported lyrics still display after restart and after the original `.lrc` file is moved or deleted.
+- Web/Demo mode uses browser `localStorage` for demo lyrics and does not call Tauri or SQLite APIs.
+- Online lyric APIs, automatic lyric download, and lyric scraping are not supported.
+
+SQLite upgrade notes:
+
+- Adds only the compatible `lyrics` table and `idx_lyrics_song_id(song_id)` unique index.
+- Existing `songs`, `playlists`, `playlist_songs`, `settings`, liked state, recently played data, and playback state are preserved.
+- `lyrics.song_id` references `songs.id` with `ON DELETE CASCADE`.
+
+Expected v0.3.0 NSIS build:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.0_x64-setup.exe
+Size: 36,551,812 bytes
+SHA256: ECF12B8995217781C33B33E090B303203A928CE6704CA30CC27C0103CB8FA0C5
 Signature: NotSigned
 ```
 

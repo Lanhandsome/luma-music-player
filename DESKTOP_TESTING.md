@@ -1238,3 +1238,50 @@ Command validation - 2026-05-03:
 - Web/Demo headless smoke: passed. Verified no Tauri runtime, no-lyrics empty state, timed lyric rendering, seek-driven highlight jump, localStorage clear, plain-text/no-timed fallback, and lyrics switching on Next.
 - `docker compose config`: passed.
 - SQLite in-memory upsert check for one lyrics row per song: passed.
+
+## 24. v0.3.0 release validation
+
+Scope:
+
+- Release build and validation for manual `.lrc` import and Now Playing synced lyrics.
+- No new features beyond the verified lyrics implementation.
+- No dependency upgrades, broad UI redesign, database reset, real music file deletion, real `.lrc` file deletion, iOS, cloud sync, code signing, or auto-update.
+
+Version expectations:
+
+- `package.json` version is `0.3.0`.
+- `package-lock.json` version is `0.3.0`.
+- `src-tauri/Cargo.toml` version is `0.3.0`.
+- `src-tauri/Cargo.lock` app package version is `0.3.0`.
+- `src-tauri/tauri.conf.json` version is `0.3.0`.
+- NSIS output file is `Luma Music Player_0.3.0_x64-setup.exe`.
+
+Feature checks:
+
+1. Start a local song.
+2. Open Now Playing from the PlayerBar.
+3. Import a valid `.lrc` file from the Lyrics panel.
+4. Confirm current lyric line highlighting follows playback progress.
+5. Drag the progress slider and confirm highlighting jumps to the matching lyric line.
+6. Use Next/Previous and confirm lyrics switch with the song.
+7. Restart the app and confirm imported lyrics still display.
+8. Move or delete the original `.lrc` file and confirm imported lyrics still display from SQLite.
+9. Click `Clear lyrics` and confirm the no-lyrics state returns.
+10. Confirm the real `.lrc` file was not deleted by `Clear lyrics`.
+
+Compatibility:
+
+- v0.3.0 preserves existing `songs`, `playlists`, `playlist_songs`, and `settings` table structures.
+- v0.3.0 preserves the compatible `lyrics` table migration.
+- Existing songs, playlists, settings, playback state, liked state, recently played data, and real files are preserved.
+- Online lyric APIs, automatic lyric downloads, and lyric scraping are not supported.
+
+Validation result - 2026-05-03:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `npm run tauri -- info`: passed with existing outdated package notices only.
+- `npm run tauri build`: passed and produced `Luma Music Player_0.3.0_x64-setup.exe`.
+- `docker compose config`: passed.
+- Release executable version metadata reports product/file version `0.3.0`.

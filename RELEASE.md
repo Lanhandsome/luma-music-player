@@ -12,7 +12,7 @@ Target platform:
 Current release metadata:
 
 - Product name: `Luma Music Player`
-- Version: `0.2.0`
+- Version: `0.3.0`
 - Bundle identifier: `com.luma.musicplayer`
 - Publisher: `Luma Music Player`
 - Windows installer target: NSIS, current-user install mode
@@ -68,23 +68,23 @@ NSIS output location:
 src-tauri/target/release/bundle/nsis/
 ```
 
-Generated installer for version `0.2.0`:
+Generated installer for version `0.3.0`:
 
 ```text
-Luma Music Player_0.2.0_x64-setup.exe
+Luma Music Player_0.3.0_x64-setup.exe
 ```
 
 Current verified artifact:
 
 ```text
-D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.2.0_x64-setup.exe
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.0_x64-setup.exe
 ```
 
 Artifact details from the local build:
 
 ```text
-Size: 36,528,371 bytes
-SHA256: 80A2D7A1C7D04CA31E7CE3974B91DDB58931298439C563755B579BCFDBEE51A4
+Size: 36,551,812 bytes
+SHA256: ECF12B8995217781C33B33E090B303203A928CE6704CA30CC27C0103CB8FA0C5
 Signature: NotSigned
 ```
 
@@ -141,7 +141,7 @@ This keeps the installer smaller, but first install on machines without WebView2
 - Code signing is not configured. Windows SmartScreen may warn on first installs.
 - The current build target is NSIS only. MSI can be added later if required.
 - Startup auto-launch is still a disabled Settings placeholder.
-- Automatic lyric download, synced LRC timing, iOS, cloud sync, and installer auto-update are out of scope for version `0.2.0`.
+- Online lyric APIs, automatic lyric download, lyric scraping, iOS, cloud sync, and installer auto-update are out of scope for version `0.3.0`.
 - If monitor layout changes heavily, a saved window position may need manual reset from SQLite `settings.window_state`.
 - On networks with unstable GitHub access, the first NSIS bundle run may time out while downloading Tauri's NSIS tools. Retrying usually works after the tools are cached under `%LOCALAPPDATA%\tauri\NSIS`.
 
@@ -437,4 +437,62 @@ Validation result - 2026-05-03:
 - `cargo check`: passed.
 - `npm run tauri -- info`: passed with existing outdated package notices only.
 - `npm run tauri build`: passed and produced `Luma Music Player_0.2.0_x64-setup.exe`.
+- `docker compose config`: passed.
+
+## v0.3.0 Manual .lrc Lyrics Release
+
+Scope:
+
+- Release build for the already verified manual `.lrc` import and Now Playing synced lyrics feature.
+- No new feature work beyond the implemented lyrics flow.
+- No dependency upgrades, broad UI redesign, database reset, real music file deletion, real `.lrc` file deletion, iOS, cloud sync, code signing, or auto-update.
+
+Release contents:
+
+- Now Playing Lyrics panel supports `Import .lrc lyrics`.
+- Current lyric line highlights from playback progress and updates after seeking.
+- Next/Previous song changes load the matching lyrics record automatically.
+- `Clear lyrics` deletes only the SQLite lyrics row for the current song.
+- Imported lyrics remain available after app restart and after the original `.lrc` file is moved or deleted because `raw_text` and `parsed_json` are stored.
+- Desktop demo songs do not write lyrics to SQLite, avoiding `songs.id` foreign-key errors.
+- Web/Demo mode uses browser `localStorage` and does not call Tauri dialog, fs, SQLite, or persisted-scope APIs.
+
+Lyrics limits:
+
+- Online lyric APIs are not supported.
+- Automatic lyric downloads are not supported.
+- Lyric scraping is not supported.
+
+Version expectations:
+
+- `package.json` version is `0.3.0`.
+- `package-lock.json` version is `0.3.0`.
+- `src-tauri/Cargo.toml` version is `0.3.0`.
+- `src-tauri/Cargo.lock` app package version is `0.3.0`.
+- `src-tauri/tauri.conf.json` version is `0.3.0`.
+- NSIS output file is `Luma Music Player_0.3.0_x64-setup.exe`.
+
+SQLite compatibility:
+
+- Adds the compatible `lyrics` table and `idx_lyrics_song_id(song_id)` unique index through `CREATE TABLE IF NOT EXISTS` and `CREATE UNIQUE INDEX IF NOT EXISTS`.
+- `lyrics.song_id` references `songs.id` with `ON DELETE CASCADE`.
+- Existing `songs`, `playlists`, `playlist_songs`, `settings`, playback state, liked state, and recently played data are preserved.
+- Clearing lyrics does not delete the real `.lrc` file.
+
+Current v0.3.0 installer:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.0_x64-setup.exe
+Size: 36,551,812 bytes
+SHA256: ECF12B8995217781C33B33E090B303203A928CE6704CA30CC27C0103CB8FA0C5
+Signature: NotSigned
+```
+
+Validation result - 2026-05-03:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `npm run tauri -- info`: passed with existing outdated package notices only.
+- `npm run tauri build`: passed and produced `Luma Music Player_0.3.0_x64-setup.exe`.
 - `docker compose config`: passed.

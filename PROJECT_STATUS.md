@@ -949,3 +949,65 @@ Verification record:
 - Web/Demo headless smoke: passed. Verified no Tauri runtime, no-lyrics empty state, timed lyric rendering, seek-driven highlight jump, localStorage clear, plain-text/no-timed fallback, and lyrics switching on Next.
 - `docker compose config`: passed.
 - SQLite in-memory upsert check for `lyrics.song_id`: passed.
+
+## v0.3.0 release build checkpoint
+
+Last updated: 2026-05-03
+
+Current stage:
+
+- The current release target is `0.3.0`.
+- `0.3.0` packages manual `.lrc` import and Now Playing synced lyrics after desktop verification.
+- Scope is limited to version metadata, release documentation, validation, and NSIS installer build.
+- No new feature development, dependency upgrades, broad UI redesign, database reset, real music file deletion, real `.lrc` file deletion, iOS, cloud sync, code signing, or auto-update is included.
+
+Version metadata:
+
+- `package.json`: `0.3.0`
+- `package-lock.json`: `0.3.0`
+- `src-tauri/Cargo.toml`: `0.3.0`
+- `src-tauri/Cargo.lock`: `0.3.0` for the app package
+- `src-tauri/tauri.conf.json`: `0.3.0`
+- Expected NSIS installer: `Luma Music Player_0.3.0_x64-setup.exe`
+
+Release contents:
+
+- Manual `.lrc` import from the Now Playing Lyrics panel.
+- Synced lyric highlighting based on playback progress.
+- Lyrics highlight jumps after seeking.
+- Next/Previous loads lyrics for the new current song.
+- `Clear lyrics` deletes only the SQLite lyrics record, not the real `.lrc` file.
+- Imported lyrics persist after restart and after the original `.lrc` file is moved or deleted.
+- Web/Demo mode uses `localStorage` and does not call Tauri or SQLite APIs.
+
+Lyrics limits:
+
+- Online lyric APIs are not supported.
+- Automatic lyric downloads are not supported.
+- Lyric scraping is not supported.
+
+Data safety:
+
+- The existing `songs`, `playlists`, `playlist_songs`, and `settings` table structures are unchanged.
+- The `lyrics` table migration is preserved.
+- Existing SQLite data is preserved.
+- Real music files and real `.lrc` files are not deleted, moved, or rewritten.
+
+Current v0.3.0 installer:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.0_x64-setup.exe
+Size: 36,551,812 bytes
+SHA256: ECF12B8995217781C33B33E090B303203A928CE6704CA30CC27C0103CB8FA0C5
+Signature: NotSigned
+```
+
+v0.3.0 verification record:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `npm run tauri -- info`: passed with existing outdated package notices only.
+- `npm run tauri build`: passed and produced `Luma Music Player_0.3.0_x64-setup.exe`.
+- `docker compose config`: passed.
+- Release executable version metadata reports product/file version `0.3.0`.
