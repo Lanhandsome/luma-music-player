@@ -153,6 +153,7 @@ export function PlaylistDetailView() {
       <SongsView
         emptyDescription="Add songs from the Songs tab using the playlist button."
         emptyTitle="No songs in this playlist"
+        fallbackToLibraryOnQueueEnd={false}
         onRemoveFromPlaylist={(songId) => void removeSongFromPlaylist(playlist.id, songId)}
         showAddToPlaylist={false}
         songs={songs}

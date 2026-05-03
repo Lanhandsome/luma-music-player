@@ -52,7 +52,7 @@ export function ArtistDetailView({ artist, onBack }: ArtistDetailViewProps) {
         </div>
       </div>
 
-      <SongsView songs={artist.songs} />
+      <SongsView fallbackToLibraryOnQueueEnd={false} songs={artist.songs} />
     </div>
   );
 }

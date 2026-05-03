@@ -155,6 +155,7 @@ type PlayerState = {
   playbackMode: PlaybackMode;
   restorePlaybackQueue: boolean;
   restorePlaybackProgress: boolean;
+  queueFallbackToLibrary: boolean;
   shuffleHistory: string[];
   playbackStateLoaded: boolean;
   currentSong: () => Song | undefined;
@@ -185,7 +186,7 @@ type PlayerState = {
   markSongMissing: (songId: string, missing?: boolean) => Promise<void>;
   toggleSongLiked: (songId: string) => Promise<void>;
   recordSongPlayed: (songId: string) => Promise<void>;
-  playSong: (songId: string) => void;
+  playSong: (songId: string, contextSongs?: Song[], fallbackToLibrary?: boolean) => void;
   playAlbum: (album: string) => void;
   togglePlay: () => void;
   setIsPlaying: (isPlaying: boolean) => void;
@@ -588,6 +589,149 @@ function randomPlayableIndex(queue: Song[], currentIndex: number): number {
   return candidates[Math.floor(Math.random() * candidates.length)].index;
 }
 
+function playableSongsFrom(songs: Song[]): Song[] {
+  return songs.filter((song) => isPlayable(song));
+}
+
+function resolvePlaybackQueue(
+  state: PlayerState,
+  songId: string,
+  contextSongs?: Song[],
+): { targetSong: Song; queue: Song[]; currentIndex: number } | null {
+  const targetSong =
+    contextSongs?.find((song) => song.id === songId) ??
+    state.songs.find((song) => song.id === songId) ??
+    state.queue.find((song) => song.id === songId);
+
+  if (!targetSong) {
+    return null;
+  }
+
+  if (!isPlayable(targetSong)) {
+    return {
+      targetSong,
+      queue: [],
+      currentIndex: -1,
+    };
+  }
+
+  const contextQueue = contextSongs ? playableSongsFrom(contextSongs) : [];
+  const contextIndex = contextQueue.findIndex((song) => song.id === songId);
+
+  if (contextIndex >= 0) {
+    return {
+      targetSong: contextQueue[contextIndex],
+      queue: contextQueue,
+      currentIndex: contextIndex,
+    };
+  }
+
+  const libraryQueue = playableSongsFrom(state.songs);
+  const libraryIndex = libraryQueue.findIndex((song) => song.id === songId);
+
+  if (libraryIndex >= 0) {
+    return {
+      targetSong: libraryQueue[libraryIndex],
+      queue: libraryQueue,
+      currentIndex: libraryIndex,
+    };
+  }
+
+  return {
+    targetSong,
+    queue: [targetSong],
+    currentIndex: 0,
+  };
+}
+
+function libraryFallbackQueue(state: PlayerState): { queue: Song[]; currentIndex: number } | null {
+  if (!state.queueFallbackToLibrary) {
+    return null;
+  }
+
+  const playableQueueCount = state.queue.filter((song) => isPlayable(song)).length;
+
+  if (playableQueueCount > 1) {
+    return null;
+  }
+
+  const currentSong = state.queue[state.currentIndex];
+  const libraryQueue = playableSongsFrom(state.songs);
+
+  if (!currentSong || libraryQueue.length <= 1) {
+    return null;
+  }
+
+  const currentIndex = libraryQueue.findIndex((song) => song.id === currentSong.id);
+
+  if (currentIndex < 0) {
+    return null;
+  }
+
+  return { queue: libraryQueue, currentIndex };
+}
+
+function nextPlayableIndex(queue: Song[], currentIndex: number, playbackMode: PlaybackMode): number | null {
+  if (queue.length === 0) {
+    return null;
+  }
+
+  if (playbackMode === 'repeat_one') {
+    return isPlayable(queue[currentIndex]) ? currentIndex : null;
+  }
+
+  if (playbackMode === 'shuffle') {
+    const nextIndex = randomPlayableIndex(queue, currentIndex);
+    return isPlayable(queue[nextIndex]) ? nextIndex : null;
+  }
+
+  for (let index = currentIndex + 1; index < queue.length; index += 1) {
+    if (isPlayable(queue[index])) {
+      return index;
+    }
+  }
+
+  if (playbackMode !== 'repeat_all') {
+    return null;
+  }
+
+  for (let index = 0; index <= currentIndex; index += 1) {
+    if (isPlayable(queue[index])) {
+      return index;
+    }
+  }
+
+  return null;
+}
+
+function previousPlayableIndex(queue: Song[], currentIndex: number, playbackMode: PlaybackMode): number | null {
+  if (queue.length === 0) {
+    return null;
+  }
+
+  if (playbackMode === 'repeat_one') {
+    return isPlayable(queue[currentIndex]) ? currentIndex : null;
+  }
+
+  for (let index = currentIndex - 1; index >= 0; index -= 1) {
+    if (isPlayable(queue[index])) {
+      return index;
+    }
+  }
+
+  if (playbackMode !== 'repeat_all') {
+    return null;
+  }
+
+  for (let index = queue.length - 1; index >= currentIndex; index -= 1) {
+    if (isPlayable(queue[index])) {
+      return index;
+    }
+  }
+
+  return null;
+}
+
 function applyCurrentSongPatch(state: PlayerState, patch: Partial<PlayerState>): Partial<PlayerState> {
   const nextQueue = patch.queue ?? state.queue;
   const nextIndex = patch.currentIndex ?? state.currentIndex;
@@ -638,6 +782,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   playbackMode: 'sequence',
   restorePlaybackQueue: initialPlaybackPreferences.restoreQueue,
   restorePlaybackProgress: initialPlaybackPreferences.restoreProgress,
+  queueFallbackToLibrary: true,
   shuffleHistory: [],
   playbackStateLoaded: false,
   currentSong: () => get().queue[get().currentIndex],
@@ -1434,6 +1579,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         duration: playableSongs[0].duration,
         isPlaying: true,
         playbackError: null,
+        queueFallbackToLibrary: false,
         shuffleHistory: [],
       }),
     );
@@ -1569,29 +1715,36 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       queue: incrementPlayCount(state.queue),
     }));
   },
-  playSong: (songId) => {
+  playSong: (songId, contextSongs, fallbackToLibrary = true) => {
     const state = get();
-    const existingQueueIndex = state.queue.findIndex((song) => song.id === songId);
-    const librarySong = state.songs.find((song) => song.id === songId);
-    const targetSong = existingQueueIndex >= 0 ? state.queue[existingQueueIndex] : librarySong;
+    const resolved = resolvePlaybackQueue(state, songId, contextSongs);
 
-    if (!targetSong) {
+    if (!resolved) {
+      logger.warn('Play request ignored because song was not found', { songId });
       return;
     }
 
-    const nextQueue = existingQueueIndex >= 0 ? state.queue : [...state.queue, targetSong];
-    const currentIndex = existingQueueIndex >= 0 ? existingQueueIndex : nextQueue.length - 1;
+    if (!isPlayable(resolved.targetSong)) {
+      logger.info('Play request ignored because song is not playable', {
+        songId,
+        title: resolved.targetSong.title,
+        missing: resolved.targetSong.missing,
+      });
+      set({ isPlaying: false, playbackError: missingFileMessage });
+      return;
+    }
 
     set((currentState) =>
       applyCurrentSongPatch(currentState, {
-        queue: nextQueue,
-        currentIndex,
+        queue: resolved.queue,
+        currentIndex: resolved.currentIndex,
         currentTime: 0,
         seekTo: 0,
         seekNonce: currentState.seekNonce + 1,
-        duration: targetSong.duration,
-        isPlaying: isPlayable(targetSong),
-        playbackError: isPlayable(targetSong) ? null : missingFileMessage,
+        duration: resolved.targetSong.duration,
+        isPlaying: true,
+        playbackError: null,
+        queueFallbackToLibrary: fallbackToLibrary,
         shuffleHistory: [],
       }),
     );
@@ -1614,6 +1767,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         duration: albumSongs[0].duration,
         isPlaying: true,
         playbackError: null,
+        queueFallbackToLibrary: false,
         shuffleHistory: [],
       }),
     );
@@ -1641,6 +1795,17 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       const song = findSong(state, songOrId);
 
       if (!song) {
+        logger.warn('Play next ignored because song was not found', { songOrId });
+        return;
+      }
+
+      if (!isPlayable(song)) {
+        logger.info('Play next ignored because song is not playable', {
+          songId: song.id,
+          title: song.title,
+          missing: song.missing,
+        });
+        set({ playbackError: missingFileMessage });
         return;
       }
 
@@ -1658,14 +1823,20 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     }
 
     const state = get();
-    const { queue, currentIndex, playbackMode } = state;
+    const { playbackMode } = state;
+    const fallback = playbackMode === 'repeat_one' ? null : libraryFallbackQueue(state);
+    const queue = fallback?.queue ?? state.queue;
+    const currentIndex = fallback?.currentIndex ?? state.currentIndex;
 
     if (queue.length === 0) {
+      logger.info('Next track ignored because the queue is empty');
       return;
     }
 
     if (playbackMode === 'repeat_one') {
       set((currentState) => ({
+        queue,
+        currentIndex,
         currentTime: 0,
         seekTo: 0,
         seekNonce: currentState.seekNonce + 1,
@@ -1676,25 +1847,29 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       return;
     }
 
-    let nextIndex = currentIndex + 1;
+    const nextIndex = nextPlayableIndex(queue, currentIndex, playbackMode);
     let shuffleHistory = state.shuffleHistory;
 
     if (playbackMode === 'shuffle') {
-      nextIndex = randomPlayableIndex(queue, currentIndex);
       shuffleHistory = [...state.shuffleHistory, queue[currentIndex]?.id].filter(Boolean).slice(-50);
-    } else if (nextIndex >= queue.length) {
-      if (playbackMode === 'repeat_all') {
-        nextIndex = 0;
-      } else {
-        set({
-          currentIndex,
-          currentTime: state.duration,
-          isPlaying: false,
-          playbackError: null,
-        });
-        schedulePlaybackStateSave(get);
-        return;
-      }
+    }
+
+    if (nextIndex === null) {
+      logger.info('No next playable track available', {
+        queueLength: queue.length,
+        currentIndex,
+        playbackMode,
+        fallbackToLibrary: state.queueFallbackToLibrary,
+      });
+      set({
+        queue,
+        currentIndex,
+        currentTime: state.duration,
+        isPlaying: false,
+        playbackError: null,
+      });
+      schedulePlaybackStateSave(get);
+      return;
     }
 
     const nextSong = queue[nextIndex];
@@ -1706,17 +1881,22 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         seekTo: 0,
         seekNonce: currentState.seekNonce + 1,
         duration: nextSong.duration,
-        isPlaying: !nextSong.missing,
-        playbackError: nextSong.missing ? missingFileMessage : null,
+        isPlaying: true,
+        playbackError: null,
         shuffleHistory,
       }),
     );
     schedulePlaybackStateSave(get);
   },
   playPrevious: () => {
-    const { queue, currentIndex, currentTime, playbackMode, shuffleHistory } = get();
+    const state = get();
+    const { currentTime, playbackMode, shuffleHistory } = state;
+    const fallback = playbackMode === 'repeat_one' ? null : libraryFallbackQueue(state);
+    const queue = fallback?.queue ?? state.queue;
+    const currentIndex = fallback?.currentIndex ?? state.currentIndex;
 
     if (queue.length === 0) {
+      logger.info('Previous track ignored because the queue is empty');
       return;
     }
 
@@ -1730,7 +1910,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       return;
     }
 
-    let previousIndex = currentIndex - 1;
+    let previousIndex: number | null = previousPlayableIndex(queue, currentIndex, playbackMode);
     let nextShuffleHistory = shuffleHistory;
 
     if (playbackMode === 'repeat_one') {
@@ -1738,10 +1918,27 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     } else if (playbackMode === 'shuffle' && shuffleHistory.length > 0) {
       const previousSongId = shuffleHistory[shuffleHistory.length - 1];
       const historyIndex = queue.findIndex((song) => song.id === previousSongId);
-      previousIndex = historyIndex >= 0 ? historyIndex : randomPlayableIndex(queue, currentIndex);
+      previousIndex = historyIndex >= 0 && isPlayable(queue[historyIndex]) ? historyIndex : randomPlayableIndex(queue, currentIndex);
       nextShuffleHistory = shuffleHistory.slice(0, -1);
-    } else if (previousIndex < 0) {
-      previousIndex = playbackMode === 'repeat_all' ? queue.length - 1 : 0;
+    }
+
+    if (previousIndex === null) {
+      logger.info('No previous playable track available', {
+        queueLength: queue.length,
+        currentIndex,
+        playbackMode,
+        fallbackToLibrary: state.queueFallbackToLibrary,
+      });
+      set({
+        queue,
+        currentIndex,
+        currentTime: 0,
+        seekTo: 0,
+        seekNonce: state.seekNonce + 1,
+        playbackError: null,
+      });
+      schedulePlaybackStateSave(get);
+      return;
     }
 
     const previousSong = queue[previousIndex];
@@ -1753,8 +1950,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         seekTo: 0,
         seekNonce: state.seekNonce + 1,
         duration: previousSong.duration,
-        isPlaying: !previousSong.missing,
-        playbackError: previousSong.missing ? missingFileMessage : null,
+        isPlaying: true,
+        playbackError: null,
         shuffleHistory: nextShuffleHistory,
       }),
     );
@@ -1813,9 +2010,19 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       return;
     }
 
+    if (!isPlayable(song)) {
+      logger.info('Add to queue ignored because song is not playable', {
+        songId: song.id,
+        title: song.title,
+        missing: song.missing,
+      });
+      set({ playbackError: missingFileMessage });
+      return;
+    }
+
     set((currentState) => ({
       queue: [...currentState.queue, song],
-      playbackError: song.missing ? missingFileMessage : currentState.playbackError,
+      playbackError: currentState.playbackError,
     }));
     schedulePlaybackStateSave(get);
   },
@@ -1895,6 +2102,16 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     const song = get().queue[index];
 
     if (!song) {
+      return;
+    }
+
+    if (!isPlayable(song)) {
+      logger.info('Queue selection ignored because song is not playable', {
+        songId: song.id,
+        title: song.title,
+        missing: song.missing,
+      });
+      set({ playbackError: missingFileMessage });
       return;
     }
 

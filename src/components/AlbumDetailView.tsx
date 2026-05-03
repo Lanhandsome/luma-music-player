@@ -47,7 +47,7 @@ export function AlbumDetailView({ album, onBack }: AlbumDetailViewProps) {
         </button>
       </div>
 
-      <SongsView songs={album.songs} />
+      <SongsView fallbackToLibraryOnQueueEnd={false} songs={album.songs} />
     </div>
   );
 }

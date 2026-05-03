@@ -14,6 +14,7 @@ type SongsViewProps = {
   emptyTitle?: string;
   emptyDescription?: string;
   showAddToPlaylist?: boolean;
+  fallbackToLibraryOnQueueEnd?: boolean;
   onRemoveFromPlaylist?: (songId: string) => void;
 };
 
@@ -243,6 +244,7 @@ export function SongsView({
   emptyTitle = 'No matching songs',
   emptyDescription = 'Try a different search term or clear the current search.',
   showAddToPlaylist = true,
+  fallbackToLibraryOnQueueEnd = true,
   onRemoveFromPlaylist,
 }: SongsViewProps) {
   const currentSong = usePlayerStore((state) => state.currentSong());
@@ -276,6 +278,10 @@ export function SongsView({
   const handleToggleLiked = useCallback((songId: string) => {
     void toggleSongLiked(songId);
   }, [toggleSongLiked]);
+  const handlePlaySong = useCallback(
+    (songId: string) => playSong(songId, songs, fallbackToLibraryOnQueueEnd),
+    [fallbackToLibraryOnQueueEnd, playSong, songs],
+  );
 
   if (songs.length === 0) {
     return <EmptyState title={emptyTitle} description={emptyDescription} />;
@@ -291,7 +297,7 @@ export function SongsView({
         isPlaying={isPlaying}
         key={song.id}
         onAddToQueue={addToQueue}
-        onPlay={playSong}
+        onPlay={handlePlaySong}
         onPlayNext={playNext}
         onRemoveFromLibrary={confirmRemoveFromLibrary}
         onRemoveFromPlaylist={onRemoveFromPlaylist}

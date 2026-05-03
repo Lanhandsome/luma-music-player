@@ -63,7 +63,7 @@ export function SongList() {
                   'flex h-10 w-10 items-center justify-center rounded-full transition',
                   active ? 'bg-white text-zinc-950' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200',
                 )}
-                onClick={() => playSong(song.id)}
+                onClick={() => playSong(song.id, songs)}
                 type="button"
               >
                 <RowPlayIcon size={16} fill="currentColor" />
