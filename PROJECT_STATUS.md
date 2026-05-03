@@ -879,3 +879,73 @@ v0.2.0 verification record:
 - `npm run tauri -- info`: passed with existing outdated package notices only.
 - `npm run tauri build`: passed and produced `Luma Music Player_0.2.0_x64-setup.exe`.
 - `docker compose config`: passed.
+
+## Manual .lrc lyrics checkpoint
+
+Last updated: 2026-05-03
+
+Current stage:
+
+- The project is implementing local manual `.lrc` import and Now Playing synced lyrics after the stable `0.2.0` release.
+- No version bump, installer rebuild, online lyric API, automatic lyric download, lyric scraping, iOS, cloud sync, code signing, auto-update, or broad UI refactor is included.
+
+Implemented:
+
+- `LyricsPanel.tsx` now has `Import .lrc lyrics`, `Clear lyrics`, lyrics source display, timed lyric rendering, current-line highlighting, and current-line auto-scroll.
+- `playerStore.ts` now owns `currentLyrics`, `lyricsLoading`, `lyricsError`, `loadLyricsForSong(songId)`, `importLyricsForCurrentSong()`, and `clearLyricsForCurrentSong()`.
+- Desktop import uses Tauri dialog filtering for `.lrc` files, then calls Rust to read, parse, and persist lyrics.
+- Web/Demo import uses a browser file picker and stores lyrics in `localStorage` under `luma-music-player.lyrics`.
+- Desktop demo songs show `Lyrics for demo songs are not persisted in desktop mode` and do not call SQLite lyrics commands.
+- `src/utils/lrc.ts` parses `[mm:ss]`, `[mm:ss.xx]`, `[mm:ss.xxx]`, and repeated timestamps on one line.
+- Metadata tags `[ti:...]`, `[ar:...]`, `[al:...]`, `[by:...]`, and `[offset:...]` are ignored.
+- LRC files with no timed lines show `No timed lyrics found` and can still display plain text.
+
+SQLite changes:
+
+- New table `lyrics`:
+
+```text
+id TEXT PRIMARY KEY
+song_id TEXT NOT NULL
+source TEXT NOT NULL
+file_path TEXT
+raw_text TEXT NOT NULL
+parsed_json TEXT NOT NULL
+created_at TEXT NOT NULL
+updated_at TEXT NOT NULL
+FOREIGN KEY (song_id) REFERENCES songs(id) ON DELETE CASCADE
+```
+
+- New unique index:
+
+```text
+idx_lyrics_song_id(song_id)
+```
+
+Compatibility:
+
+- Migration uses `CREATE TABLE IF NOT EXISTS` and `CREATE UNIQUE INDEX IF NOT EXISTS`.
+- Existing `songs`, `playlists`, `playlist_songs`, `settings`, and playback state are not dropped or rewritten.
+- Re-importing lyrics updates the one existing lyrics row for that song.
+- Clearing lyrics deletes only the SQLite lyrics row and does not delete the real `.lrc` file.
+- Imported desktop lyrics keep working after restart and after the original `.lrc` file is moved or deleted because `raw_text` and `parsed_json` are saved.
+
+New Tauri commands:
+
+- `import_lrc_lyrics(songId, filePath)`
+- `get_song_lyrics(songId)`
+- `clear_song_lyrics(songId)`
+
+Verification record:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `cargo test parses -- --nocapture`: passed for the timed LRC parser test plus existing metadata parser test.
+- `cargo test ignores_metadata_and_no_timed_text -- --nocapture`: passed.
+- `npm run tauri -- info`: passed with existing outdated package notices only.
+- `npm run dev:desktop`: short start passed; Vite returned HTTP 200 on port 1420, Rust compiled, SQLite initialized, and the process stayed running until stopped.
+- `npm run dev:web -- --port 1421`: short start passed and returned HTTP 200.
+- Web/Demo headless smoke: passed. Verified no Tauri runtime, no-lyrics empty state, timed lyric rendering, seek-driven highlight jump, localStorage clear, plain-text/no-timed fallback, and lyrics switching on Next.
+- `docker compose config`: passed.
+- SQLite in-memory upsert check for `lyrics.song_id`: passed.

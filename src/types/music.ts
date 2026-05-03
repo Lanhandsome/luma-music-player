@@ -21,6 +21,25 @@ export type Song = {
   lyricsSource?: 'none' | 'embedded' | 'manual';
 };
 
+export type LyricLine = {
+  time: number;
+  text: string;
+};
+
+export type SongLyricsSource = 'manual_lrc' | 'demo_local';
+
+export type SongLyrics = {
+  id?: string;
+  songId: string;
+  source: SongLyricsSource;
+  filePath: string | null;
+  rawText: string;
+  parsedJson?: string;
+  lines: LyricLine[];
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type AlbumSummary = {
   album: string;
   artist: string;

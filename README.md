@@ -102,6 +102,7 @@ C:\Users\Lan\AppData\Roaming\com.luma.musicplayer\library.sqlite3
 ```
 
 `settings` 表保存默认音乐文件夹。`songs` 表保存本地歌曲及 `missing`、`playCount`、`lastPlayedAt` 等状态。
+`lyrics` 表保存手动 `.lrc` 绑定，包含 `song_id`、`source`、`file_path`、`raw_text` 和 `parsed_json`。导入后播放不依赖原 `.lrc` 文件继续存在。
 
 为什么需要 persisted-scope：
 
@@ -292,11 +293,11 @@ Settings sections:
 
 Data reset safety:
 
-- Desktop reset calls `reset_library` and clears only SQLite `songs`, `playlists`, `playlist_songs`, and `settings.playback_state`.
+- Desktop reset calls `reset_library` and clears only SQLite `songs`, `lyrics`, `playlists`, `playlist_songs`, and `settings.playback_state`.
 - Desktop reset does not delete real music files from the user's disk.
 - Web/Demo reset clears the app's localStorage fallback data only.
 
-Export JSON includes `songs`, `playlists`, `playlistSongs`, and `settings`.
+Export JSON includes `songs`, `lyrics`, `playlists`, `playlistSongs`, and `settings`.
 
 ## Windows native desktop experience
 
@@ -434,12 +435,19 @@ The app includes a full-screen Now Playing overlay opened from the current-song 
 - `Esc` or the close button returns to the library without interrupting playback.
 - Web/Demo mode uses the same frontend store path and does not call Tauri APIs.
 
-Lyrics support is currently UI-only:
+Lyrics support is local and manual:
 
-- The Lyrics panel shows `No lyrics available` when a song has no lyrics.
-- The `Song` type reserves optional `lyricsText` and `lyricsSource` fields for future local lyric support.
-- Automatic lyric downloads, online lyric APIs, scraping, and synced LRC playback are not implemented.
-- A later phase can add manual `.lrc` import and synced lyric timing.
+- Open Now Playing, use `Import .lrc lyrics`, and choose a `.lrc` file for the current track.
+- The desktop app reads the `.lrc` file, parses timed lines, and saves both `rawText` and `parsedJson` in SQLite.
+- Re-importing lyrics for the same song replaces the previous lyrics record.
+- `Clear lyrics` removes only the SQLite lyrics binding. It does not delete the real `.lrc` file from disk.
+- Imported lyrics keep working after restart and after the original `.lrc` file is moved or deleted, because the raw text is stored in SQLite.
+- Supported LRC timings include `[mm:ss]`, `[mm:ss.xx]`, `[mm:ss.xxx]`, and repeated timestamps such as `[00:12.00][00:34.00] repeated lyric`.
+- Metadata tags such as `[ti:...]`, `[ar:...]`, `[al:...]`, `[by:...]`, and `[offset:...]` are ignored.
+- If a file has no valid timed lines, the panel shows `No timed lyrics found` and can still display plain text.
+- Web/Demo mode stores demo lyrics in browser `localStorage` and does not call Tauri, SQLite, dialog, fs, or persisted-scope APIs.
+- Desktop demo songs are not written to SQLite lyrics to avoid foreign-key errors.
+- Automatic lyric downloads, online lyric APIs, and lyric scraping are intentionally not supported.
 
 ## v0.2.0 Release
 

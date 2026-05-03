@@ -1,13 +1,18 @@
 import { convertFileSrc, invoke, isTauri } from '@tauri-apps/api/core';
 import { create } from 'zustand';
 import { mockSongs } from '../data/mockSongs';
-import type { Song } from '../types/music';
+import type { Song, SongLyrics } from '../types/music';
+import { parseLrc } from '../utils/lrc';
 import { LOCAL_MUSIC_ACCENT, LOCAL_MUSIC_COVER } from '../utils/localMusic';
 import { logger } from '../utils/logger';
 
 type LibrarySongRecord = Omit<Song, 'audioUrl' | 'accent'> & {
   filePath: string;
   metadataError?: string | null;
+};
+
+type SongLyricsRecord = Omit<SongLyrics, 'filePath'> & {
+  filePath?: string | null;
 };
 
 export type SaveImportedSongsResult = {
@@ -143,6 +148,9 @@ type PlayerState = {
   appDataInfo: AppDataInfo | null;
   desktopSettings: DesktopSettings;
   settingsError: string | null;
+  currentLyrics: SongLyrics | null;
+  lyricsLoading: boolean;
+  lyricsError: string | null;
   scanProgress: ScanProgress | null;
   isScanning: boolean;
   scanError: string | null;
@@ -173,6 +181,9 @@ type PlayerState = {
   exportLibraryJson: () => Promise<string>;
   loadDesktopSettings: () => Promise<void>;
   updateDesktopSettings: (patch: Partial<DesktopSettings>) => Promise<void>;
+  loadLyricsForSong: (songId: string | null | undefined) => Promise<void>;
+  importLyricsForCurrentSong: () => Promise<void>;
+  clearLyricsForCurrentSong: () => Promise<void>;
   loadPlaylists: () => Promise<void>;
   createPlaylist: (name: string, description?: string) => Promise<Playlist | null>;
   updatePlaylist: (playlistId: string, patch: Partial<Pick<Playlist, 'name' | 'description' | 'coverUrl'>>) => Promise<Playlist | null>;
@@ -220,8 +231,10 @@ type PlayerState = {
 const initialSong = mockSongs[0];
 const missingFileMessage = 'File missing or permission expired. Rescan the library or remove this record.';
 const desktopOnlyScanMessage = 'Folder scanning is only available in the desktop app.';
+const desktopDemoLyricsMessage = 'Lyrics for demo songs are not persisted in desktop mode.';
 const playbackStateStorageKey = 'luma-music-player.playback-state';
 const playlistStorageKey = 'luma-music-player.playlists';
+const lyricsStorageKey = 'luma-music-player.lyrics';
 const playbackPreferencesStorageKey = 'luma-music-player.playback-preferences';
 const playbackModes: PlaybackMode[] = ['sequence', 'repeat_all', 'repeat_one', 'shuffle'];
 let playbackStateSaveTimer: ReturnType<typeof setTimeout> | undefined;
@@ -339,6 +352,114 @@ function saveLocalPlaylistStorage(storage: LocalPlaylistStorage) {
   } catch (error) {
     logger.error('Failed to save playlists to localStorage', error);
   }
+}
+
+function normalizeSongLyrics(record: SongLyricsRecord | SongLyrics): SongLyrics {
+  const lines = Array.isArray(record.lines)
+    ? record.lines
+        .map((line) => ({
+          time: Number(line.time),
+          text: typeof line.text === 'string' ? line.text : '',
+        }))
+        .filter((line) => Number.isFinite(line.time) && line.time >= 0 && line.text.trim())
+        .sort((left, right) => left.time - right.time)
+    : [];
+  const now = new Date().toISOString();
+
+  return {
+    id: record.id,
+    songId: record.songId,
+    source: record.source,
+    filePath: record.filePath ?? null,
+    rawText: typeof record.rawText === 'string' ? record.rawText : '',
+    parsedJson: record.parsedJson,
+    lines,
+    createdAt: record.createdAt || now,
+    updatedAt: record.updatedAt || now,
+  };
+}
+
+function loadLocalLyricsStorage(): Record<string, SongLyrics> {
+  try {
+    const rawValue = localStorage.getItem(lyricsStorageKey);
+    if (!rawValue) {
+      return {};
+    }
+
+    const parsed = JSON.parse(rawValue) as Record<string, SongLyricsRecord>;
+    const storage: Record<string, SongLyrics> = {};
+
+    for (const [songId, lyrics] of Object.entries(parsed)) {
+      const normalized = normalizeSongLyrics(lyrics);
+      if (normalized.songId) {
+        storage[songId] = normalized;
+      }
+    }
+
+    return storage;
+  } catch (error) {
+    logger.error('Failed to load lyrics from localStorage', error);
+    return {};
+  }
+}
+
+function saveLocalLyricsStorage(storage: Record<string, SongLyrics>) {
+  try {
+    localStorage.setItem(lyricsStorageKey, JSON.stringify(storage));
+  } catch (error) {
+    logger.error('Failed to save lyrics to localStorage', error);
+  }
+}
+
+function readBrowserLrcFile(): Promise<{ fileName: string; rawText: string } | null> {
+  return new Promise((resolve, reject) => {
+    const input = document.createElement('input');
+    let settled = false;
+
+    const settle = (value: { fileName: string; rawText: string } | null) => {
+      if (settled) {
+        return;
+      }
+
+      settled = true;
+      window.removeEventListener('focus', handleFocus);
+      input.remove();
+      resolve(value);
+    };
+
+    const handleFocus = () => {
+      window.setTimeout(() => {
+        if (!settled && !input.files?.length) {
+          settle(null);
+        }
+      }, 500);
+    };
+
+    input.type = 'file';
+    input.accept = '.lrc,text/plain';
+    input.style.display = 'none';
+    input.addEventListener('cancel', () => settle(null));
+    input.addEventListener('change', () => {
+      const file = input.files?.[0];
+      if (!file) {
+        settle(null);
+        return;
+      }
+
+      file
+        .text()
+        .then((rawText) => settle({ fileName: file.name, rawText }))
+        .catch((error: unknown) => {
+          window.removeEventListener('focus', handleFocus);
+          input.remove();
+          reject(error);
+        });
+    });
+
+    window.addEventListener('focus', handleFocus);
+    document.body.appendChild(input);
+    input.click();
+  });
 }
 
 function songsForLocalPlaylist(storage: LocalPlaylistStorage, playlistId: string, songs: Song[]): PlaylistSong[] {
@@ -532,6 +653,7 @@ function savePlaybackPreferences(preferences: PlaybackPreferences) {
 
 function exportLocalLibraryJson(state: PlayerState): string {
   const storage = loadLocalPlaylistStorage();
+  const lyrics = Object.values(loadLocalLyricsStorage());
   const playlistSongs = Object.entries(storage.playlistSongs).flatMap(([playlistId, songs]) =>
     songs.map((song) => ({
       playlistId,
@@ -553,6 +675,7 @@ function exportLocalLibraryJson(state: PlayerState): string {
     {
       exportedAt: new Date().toISOString(),
       songs: state.songs,
+      lyrics,
       playlists: state.playlists,
       playlistSongs,
       settings,
@@ -770,6 +893,9 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   appDataInfo: null,
   desktopSettings: defaultDesktopSettings,
   settingsError: null,
+  currentLyrics: null,
+  lyricsLoading: false,
+  lyricsError: null,
   scanProgress: null,
   isScanning: false,
   scanError: null,
@@ -1068,6 +1194,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       }
     } else {
       localStorage.removeItem(playlistStorageKey);
+      localStorage.removeItem(lyricsStorageKey);
       localStorage.removeItem(playbackStateStorageKey);
       localStorage.removeItem(playbackPreferencesStorageKey);
     }
@@ -1094,6 +1221,9 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       restorePlaybackQueue,
       restorePlaybackProgress,
       settingsError: null,
+      currentLyrics: null,
+      lyricsLoading: false,
+      lyricsError: null,
     });
     await get().loadLibraryStats();
     await get().loadPlaylists();
@@ -1169,6 +1299,175 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     } catch (error) {
       logger.error('Failed to update desktop settings', error);
       set({ settingsError: error instanceof Error ? error.message : 'Failed to update desktop settings' });
+    }
+  },
+  loadLyricsForSong: async (songId) => {
+    if (!songId) {
+      set({ currentLyrics: null, lyricsLoading: false, lyricsError: null });
+      return;
+    }
+
+    const song = get().songs.find((item) => item.id === songId) ?? get().queue.find((item) => item.id === songId);
+
+    set({ currentLyrics: null, lyricsLoading: true, lyricsError: null });
+
+    if (isTauri() && song?.source !== 'local') {
+      set({ currentLyrics: null, lyricsLoading: false, lyricsError: desktopDemoLyricsMessage });
+      return;
+    }
+
+    if (!isTauri()) {
+      const lyrics = loadLocalLyricsStorage()[songId] ?? null;
+      if (get().currentSong()?.id === songId) {
+        set({ currentLyrics: lyrics, lyricsLoading: false, lyricsError: null });
+      }
+      return;
+    }
+
+    try {
+      const lyrics = await invoke<SongLyricsRecord | null>('get_song_lyrics', { songId });
+      if (get().currentSong()?.id !== songId) {
+        return;
+      }
+
+      set({
+        currentLyrics: lyrics ? normalizeSongLyrics(lyrics) : null,
+        lyricsLoading: false,
+        lyricsError: null,
+      });
+    } catch (error) {
+      logger.error('Failed to load song lyrics', error);
+      if (get().currentSong()?.id === songId) {
+        set({
+          currentLyrics: null,
+          lyricsLoading: false,
+          lyricsError: error instanceof Error ? error.message : 'Failed to load lyrics.',
+        });
+      }
+    }
+  },
+  importLyricsForCurrentSong: async () => {
+    const song = get().currentSong();
+
+    if (!song) {
+      set({ currentLyrics: null, lyricsLoading: false, lyricsError: 'No song selected.' });
+      return;
+    }
+
+    if (isTauri() && song.source !== 'local') {
+      set({ currentLyrics: null, lyricsLoading: false, lyricsError: desktopDemoLyricsMessage });
+      return;
+    }
+
+    set({ lyricsLoading: true, lyricsError: null });
+
+    if (!isTauri()) {
+      try {
+        const selected = await readBrowserLrcFile();
+        if (!selected) {
+          set({ lyricsLoading: false });
+          return;
+        }
+
+        if (!selected.fileName.toLowerCase().endsWith('.lrc')) {
+          set({ lyricsLoading: false, lyricsError: 'Only .lrc lyric files are supported.' });
+          return;
+        }
+
+        const parsed = parseLrc(selected.rawText);
+        const storage = loadLocalLyricsStorage();
+        const now = new Date().toISOString();
+        const lyrics = normalizeSongLyrics({
+          id: `lyrics-${song.id}`,
+          songId: song.id,
+          source: 'demo_local',
+          filePath: selected.fileName,
+          rawText: selected.rawText,
+          parsedJson: JSON.stringify(parsed.lines),
+          lines: parsed.lines,
+          createdAt: storage[song.id]?.createdAt ?? now,
+          updatedAt: now,
+        });
+
+        storage[song.id] = lyrics;
+        saveLocalLyricsStorage(storage);
+        set({ currentLyrics: lyrics, lyricsLoading: false, lyricsError: null });
+      } catch (error) {
+        logger.error('Failed to import browser lyrics', error);
+        set({
+          currentLyrics: null,
+          lyricsLoading: false,
+          lyricsError: error instanceof Error ? error.message : 'Failed to import lyrics.',
+        });
+      }
+      return;
+    }
+
+    try {
+      const { open } = await import('@tauri-apps/plugin-dialog');
+      const selected = await open({
+        directory: false,
+        multiple: false,
+        filters: [{ name: 'LRC lyrics', extensions: ['lrc'] }],
+      });
+
+      if (!selected || Array.isArray(selected)) {
+        set({ lyricsLoading: false });
+        return;
+      }
+
+      const lyrics = normalizeSongLyrics(
+        await invoke<SongLyricsRecord>('import_lrc_lyrics', {
+          songId: song.id,
+          filePath: selected,
+        }),
+      );
+
+      if (get().currentSong()?.id === song.id) {
+        set({ currentLyrics: lyrics, lyricsLoading: false, lyricsError: null });
+      }
+    } catch (error) {
+      logger.error('Failed to import .lrc lyrics', error);
+      set({
+        lyricsLoading: false,
+        lyricsError: error instanceof Error ? error.message : 'Failed to import .lrc lyrics.',
+      });
+    }
+  },
+  clearLyricsForCurrentSong: async () => {
+    const song = get().currentSong();
+
+    if (!song) {
+      set({ currentLyrics: null, lyricsLoading: false, lyricsError: 'No song selected.' });
+      return;
+    }
+
+    if (isTauri() && song.source !== 'local') {
+      set({ currentLyrics: null, lyricsLoading: false, lyricsError: desktopDemoLyricsMessage });
+      return;
+    }
+
+    set({ lyricsLoading: true, lyricsError: null });
+
+    if (!isTauri()) {
+      const storage = loadLocalLyricsStorage();
+      delete storage[song.id];
+      saveLocalLyricsStorage(storage);
+      set({ currentLyrics: null, lyricsLoading: false, lyricsError: null });
+      return;
+    }
+
+    try {
+      await invoke<boolean>('clear_song_lyrics', { songId: song.id });
+      if (get().currentSong()?.id === song.id) {
+        set({ currentLyrics: null, lyricsLoading: false, lyricsError: null });
+      }
+    } catch (error) {
+      logger.error('Failed to clear song lyrics', error);
+      set({
+        lyricsLoading: false,
+        lyricsError: error instanceof Error ? error.message : 'Failed to clear lyrics.',
+      });
     }
   },
   loadPlaylists: async () => {
@@ -2260,3 +2559,16 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       selectedAlbum: null,
     }),
 }));
+
+let autoLoadedLyricsSongId: string | null = null;
+
+usePlayerStore.subscribe((state) => {
+  const songId = state.currentSong()?.id ?? null;
+
+  if (songId === autoLoadedLyricsSongId) {
+    return;
+  }
+
+  autoLoadedLyricsSongId = songId;
+  void state.loadLyricsForSong(songId);
+});

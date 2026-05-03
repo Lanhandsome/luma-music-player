@@ -638,9 +638,9 @@ Desktop flow:
 9. Toggle restore queue and restore progress; preferences are stored in `localStorage` because they are UI restore preferences.
 10. Click `Clear queue`; the queue should reduce to the current song when one is active.
 11. Click `Clear recent plays`; SQLite local songs should have `play_count = 0` and `last_played_at = NULL`.
-12. Click `Export library JSON`; output should include songs, playlists, playlist song links, and settings.
+12. Click `Export library JSON`; output should include songs, lyrics, playlists, playlist song links, and settings.
 13. For `Reset local library`, first click arms the confirmation, second click calls `reset_library`.
-14. Confirm reset clears SQLite `songs`, `playlists`, `playlist_songs`, and `settings.playback_state`.
+14. Confirm reset clears SQLite `songs`, `lyrics`, `playlists`, `playlist_songs`, and `settings.playback_state`.
 15. Confirm reset does not delete real music files on disk.
 
 Web/Demo fallback:
@@ -811,7 +811,7 @@ Experience checklist:
 16. Confirm deleting a playlist shows a confirmation and does not delete songs or real files.
 17. Confirm clearing a playlist shows a confirmation and does not delete songs or real files.
 18. Confirm Settings reset requires two steps and explicitly says real music files are not deleted.
-19. Confirm Settings export explains that songs, playlists, playlist links, and settings are included.
+19. Confirm Settings export explains that songs, lyrics, playlists, playlist links, and settings are included.
 20. Confirm Web/Demo mode disables desktop-only Settings controls and does not call Tauri APIs.
 21. Confirm coming-soon controls are disabled and use non-interactive styling.
 
@@ -1164,3 +1164,77 @@ Validation result - 2026-05-03:
 - `npm run tauri -- info`: passed with existing outdated package notices only.
 - `npm run tauri build`: passed and produced `Luma Music Player_0.2.0_x64-setup.exe`.
 - `docker compose config`: passed.
+
+## 23. Manual .lrc lyrics validation
+
+Scope:
+
+- Manual local `.lrc` import and Now Playing synced lyrics only.
+- No online lyric API, automatic lyric download, lyric scraping, iOS, cloud sync, auto-update, code signing, installer rebuild, or version bump.
+- Do not reset SQLite.
+- Do not delete real music files or real `.lrc` files.
+
+Manual desktop checks:
+
+1. Run `npm run dev:desktop`.
+2. Start a non-missing local song from Songs.
+3. Open Now Playing from the PlayerBar current-song area.
+4. Confirm Lyrics shows `No lyrics available` and `Import an .lrc file to sync lyrics with this track`.
+5. Click `Import .lrc lyrics` and choose a valid `.lrc` file.
+6. Confirm the lyrics source shows `Manual .lrc`.
+7. Confirm timed lyrics render in ascending time order.
+8. Play the song and confirm the current lyric line highlights as playback progresses.
+9. Drag the progress slider and confirm the highlighted lyric jumps to the matching time.
+10. Use Next/Previous and confirm lyrics load for the new current song.
+11. Quit and restart the app, then confirm imported lyrics still display.
+12. Move or delete the original `.lrc` file and confirm the imported lyrics still display from SQLite.
+13. Click `Clear lyrics` and confirm the panel returns to the no-lyrics empty state.
+14. Confirm `Clear lyrics` did not delete the real `.lrc` file.
+15. Import a damaged, empty, or no-timestamp `.lrc` and confirm the app shows an error or `No timed lyrics found` without crashing.
+16. Play a desktop Demo song and confirm the panel shows `Lyrics for demo songs are not persisted in desktop mode` instead of a SQLite foreign-key error.
+
+Web/Demo checks:
+
+1. Run `npm run dev:web -- --port 1421`.
+2. Open `http://127.0.0.1:1421`.
+3. Play a demo song and open Now Playing.
+4. Import a `.lrc` file from the Lyrics panel.
+5. Confirm lyrics are stored under browser `localStorage` key `luma-music-player.lyrics`.
+6. Confirm `window.__TAURI_INTERNALS__` is absent and no Tauri dialog, fs, SQLite, or persisted-scope API is called.
+7. Refresh the page and confirm the demo lyrics reload from `localStorage`.
+8. Clear lyrics and confirm only the `localStorage` lyrics entry is removed.
+
+SQLite expectations:
+
+```text
+lyrics.id
+lyrics.song_id
+lyrics.source
+lyrics.file_path
+lyrics.raw_text
+lyrics.parsed_json
+lyrics.created_at
+lyrics.updated_at
+idx_lyrics_song_id(song_id)
+```
+
+Compatibility expectations:
+
+- `lyrics.song_id` references `songs.id` with `ON DELETE CASCADE`.
+- Migration uses `CREATE TABLE IF NOT EXISTS` and `CREATE UNIQUE INDEX IF NOT EXISTS`.
+- Existing songs, playlists, settings, playback queue, liked state, recently played state, and real files are preserved.
+- Re-importing lyrics updates the existing row for the song instead of inserting duplicates.
+
+Command validation - 2026-05-03:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `cargo test parses -- --nocapture`: passed for the timed LRC parser test plus existing metadata parser test.
+- `cargo test ignores_metadata_and_no_timed_text -- --nocapture`: passed.
+- `npm run tauri -- info`: passed with existing outdated package notices only.
+- `npm run dev:desktop`: short start passed; Vite returned HTTP 200 on port 1420, Rust compiled, SQLite initialized, and the process stayed running until stopped.
+- `npm run dev:web -- --port 1421`: short start passed and returned HTTP 200.
+- Web/Demo headless smoke: passed. Verified no Tauri runtime, no-lyrics empty state, timed lyric rendering, seek-driven highlight jump, localStorage clear, plain-text/no-timed fallback, and lyrics switching on Next.
+- `docker compose config`: passed.
+- SQLite in-memory upsert check for one lyrics row per song: passed.

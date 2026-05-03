@@ -155,6 +155,7 @@ pub struct SettingRecord {
 pub struct LibraryExport {
     pub exported_at: String,
     pub songs: Vec<LibrarySong>,
+    pub lyrics: Vec<SongLyrics>,
     pub playlists: Vec<Playlist>,
     pub playlist_songs: Vec<PlaylistSongLink>,
     pub settings: Vec<SettingRecord>,
@@ -186,6 +187,27 @@ pub struct FolderScanResult {
     pub parse_failed: usize,
     pub missing_or_no_access: usize,
     pub songs: Vec<LibrarySong>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LyricLine {
+    pub time: f64,
+    pub text: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SongLyrics {
+    pub id: String,
+    pub song_id: String,
+    pub source: String,
+    pub file_path: Option<String>,
+    pub raw_text: String,
+    pub parsed_json: String,
+    pub lines: Vec<LyricLine>,
+    pub created_at: String,
+    pub updated_at: String,
 }
 
 pub fn init_database(app: &AppHandle) -> Result<(), String> {
@@ -255,6 +277,21 @@ fn migrate(conn: &Connection) -> Result<(), String> {
             value TEXT NOT NULL,
             updated_at TEXT NOT NULL
         );
+
+        CREATE TABLE IF NOT EXISTS lyrics (
+            id TEXT PRIMARY KEY,
+            song_id TEXT NOT NULL,
+            source TEXT NOT NULL,
+            file_path TEXT,
+            raw_text TEXT NOT NULL,
+            parsed_json TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            FOREIGN KEY (song_id) REFERENCES songs(id) ON DELETE CASCADE
+        );
+
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_lyrics_song_id
+            ON lyrics(song_id);
 
         CREATE TABLE IF NOT EXISTS playlists (
             id TEXT PRIMARY KEY,
@@ -457,6 +494,71 @@ pub fn record_song_played(app: AppHandle, id: String, played_at: String) -> Resu
         .map_err(|error| format!("Unable to record song playback: {error}"))?;
 
     Ok(updated > 0)
+}
+
+#[tauri::command]
+pub fn import_lrc_lyrics(
+    app: AppHandle,
+    song_id: String,
+    file_path: String,
+) -> Result<SongLyrics, String> {
+    let conn = open_connection(&app)?;
+    migrate(&conn)?;
+
+    ensure_song_exists(&conn, &song_id)?;
+    ensure_lrc_file_path(&file_path)?;
+
+    let raw_bytes =
+        fs::read(&file_path).map_err(|error| format!("Unable to read .lrc lyrics file: {error}"))?;
+    let raw_text = String::from_utf8_lossy(&raw_bytes)
+        .trim_start_matches('\u{feff}')
+        .to_string();
+
+    if raw_text.trim().is_empty() {
+        return Err("Selected .lrc lyrics file is empty".to_string());
+    }
+
+    let lines = parse_lrc_lines(&raw_text);
+    let parsed_json = serde_json::to_string(&lines)
+        .map_err(|error| format!("Unable to serialize parsed lyrics: {error}"))?;
+    let now = timestamp_now();
+    let id = format!("lyrics-{}", stable_hash(&song_id));
+
+    conn.execute(
+        r#"
+        INSERT INTO lyrics (id, song_id, source, file_path, raw_text, parsed_json, created_at, updated_at)
+        VALUES (?1, ?2, 'manual_lrc', ?3, ?4, ?5, ?6, ?7)
+        ON CONFLICT(song_id) DO UPDATE SET
+            source = excluded.source,
+            file_path = excluded.file_path,
+            raw_text = excluded.raw_text,
+            parsed_json = excluded.parsed_json,
+            updated_at = excluded.updated_at
+        "#,
+        params![&id, &song_id, &file_path, &raw_text, &parsed_json, &now, &now],
+    )
+    .map_err(|error| format!("Unable to save .lrc lyrics to SQLite: {error}"))?;
+
+    query_lyrics_by_song_id(&conn, &song_id)?
+        .ok_or_else(|| "Imported lyrics were not found after saving".to_string())
+}
+
+#[tauri::command]
+pub fn get_song_lyrics(app: AppHandle, song_id: String) -> Result<Option<SongLyrics>, String> {
+    let conn = open_connection(&app)?;
+    migrate(&conn)?;
+    query_lyrics_by_song_id(&conn, &song_id)
+}
+
+#[tauri::command]
+pub fn clear_song_lyrics(app: AppHandle, song_id: String) -> Result<bool, String> {
+    let conn = open_connection(&app)?;
+    migrate(&conn)?;
+    let deleted = conn
+        .execute("DELETE FROM lyrics WHERE song_id = ?1", params![song_id])
+        .map_err(|error| format!("Unable to clear lyrics from SQLite: {error}"))?;
+
+    Ok(deleted > 0)
 }
 
 #[tauri::command]
@@ -863,6 +965,8 @@ pub fn reset_library(app: AppHandle) -> Result<(), String> {
         .map_err(|error| format!("Unable to clear playlist songs: {error}"))?;
     tx.execute("DELETE FROM playlists", [])
         .map_err(|error| format!("Unable to clear playlists: {error}"))?;
+    tx.execute("DELETE FROM lyrics", [])
+        .map_err(|error| format!("Unable to clear lyrics: {error}"))?;
     tx.execute("DELETE FROM songs", [])
         .map_err(|error| format!("Unable to clear songs: {error}"))?;
     tx.execute(
@@ -884,6 +988,7 @@ pub fn export_library_json(app: AppHandle) -> Result<String, String> {
     let export = LibraryExport {
         exported_at: timestamp_now(),
         songs: query_all_songs(&conn)?,
+        lyrics: query_all_lyrics(&conn)?,
         playlists: query_playlists(&conn)?,
         playlist_songs: query_playlist_song_links(&conn)?,
         settings: query_settings(&conn)?,
@@ -1390,6 +1495,209 @@ fn normalize_playlist_cover(value: Option<String>) -> String {
         .unwrap_or_else(|| LOCAL_MUSIC_COVER.to_string())
 }
 
+fn ensure_song_exists(conn: &Connection, song_id: &str) -> Result<(), String> {
+    let song_exists = conn
+        .query_row(
+            "SELECT COUNT(1) FROM songs WHERE id = ?1",
+            params![song_id],
+            |row| row.get::<_, i64>(0),
+        )
+        .map_err(|error| format!("Unable to check local song before importing lyrics: {error}"))?;
+
+    if song_exists == 0 {
+        return Err("Lyrics can only be imported for local songs in the SQLite library".to_string());
+    }
+
+    Ok(())
+}
+
+fn ensure_lrc_file_path(file_path: &str) -> Result<(), String> {
+    let path = Path::new(file_path);
+    let extension = path
+        .extension()
+        .and_then(|value| value.to_str())
+        .map(|value| value.to_ascii_lowercase());
+
+    if extension.as_deref() != Some("lrc") {
+        return Err("Only .lrc lyric files are supported".to_string());
+    }
+
+    if !path.is_file() {
+        return Err("Selected .lrc lyrics file was not found".to_string());
+    }
+
+    Ok(())
+}
+
+fn query_lyrics_by_song_id(conn: &Connection, song_id: &str) -> Result<Option<SongLyrics>, String> {
+    conn.query_row(
+        r#"
+        SELECT id, song_id, source, file_path, raw_text, parsed_json, created_at, updated_at
+        FROM lyrics
+        WHERE song_id = ?1
+        "#,
+        params![song_id],
+        row_to_lyrics,
+    )
+    .optional()
+    .map_err(|error| format!("Unable to query lyrics: {error}"))
+}
+
+fn query_all_lyrics(conn: &Connection) -> Result<Vec<SongLyrics>, String> {
+    let mut statement = conn
+        .prepare(
+            r#"
+            SELECT id, song_id, source, file_path, raw_text, parsed_json, created_at, updated_at
+            FROM lyrics
+            ORDER BY updated_at DESC, song_id ASC
+            "#,
+        )
+        .map_err(|error| format!("Unable to prepare lyrics export query: {error}"))?;
+    let rows = statement
+        .query_map([], row_to_lyrics)
+        .map_err(|error| format!("Unable to query lyrics export: {error}"))?;
+
+    let mut lyrics = Vec::new();
+    for row in rows {
+        lyrics.push(row.map_err(|error| format!("Unable to read lyrics export row: {error}"))?);
+    }
+
+    Ok(lyrics)
+}
+
+fn row_to_lyrics(row: &Row<'_>) -> rusqlite::Result<SongLyrics> {
+    let parsed_json: String = row.get("parsed_json")?;
+    let lines = serde_json::from_str::<Vec<LyricLine>>(&parsed_json).unwrap_or_default();
+
+    Ok(SongLyrics {
+        id: row.get("id")?,
+        song_id: row.get("song_id")?,
+        source: row.get("source")?,
+        file_path: row.get("file_path")?,
+        raw_text: row.get("raw_text")?,
+        parsed_json,
+        lines,
+        created_at: row.get("created_at")?,
+        updated_at: row.get("updated_at")?,
+    })
+}
+
+fn parse_lrc_lines(raw_text: &str) -> Vec<LyricLine> {
+    let mut lines = Vec::new();
+
+    for raw_line in raw_text.trim_start_matches('\u{feff}').lines() {
+        let line = raw_line.trim();
+
+        if line.is_empty() || is_lrc_metadata_tag(line) {
+            continue;
+        }
+
+        let (times, text) = strip_lrc_time_tags(line);
+        let text = text.trim();
+
+        if times.is_empty() || text.is_empty() {
+            continue;
+        }
+
+        for time in times {
+            lines.push(LyricLine {
+                time,
+                text: text.to_string(),
+            });
+        }
+    }
+
+    lines.sort_by(|left, right| {
+        left.time
+            .partial_cmp(&right.time)
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
+
+    lines
+}
+
+fn strip_lrc_time_tags(line: &str) -> (Vec<f64>, String) {
+    let mut times = Vec::new();
+    let mut text = String::new();
+    let mut index = 0;
+
+    while index < line.len() {
+        let Some(open_offset) = line[index..].find('[') else {
+            text.push_str(&line[index..]);
+            break;
+        };
+        let open_index = index + open_offset;
+        let Some(close_offset) = line[open_index + 1..].find(']') else {
+            text.push_str(&line[index..]);
+            break;
+        };
+        let close_index = open_index + 1 + close_offset;
+        let tag = &line[open_index + 1..close_index];
+
+        if let Some(time) = parse_lrc_time_tag(tag) {
+            text.push_str(&line[index..open_index]);
+            times.push(time);
+        } else {
+            text.push_str(&line[index..=close_index]);
+        }
+
+        index = close_index + 1;
+    }
+
+    (times, text)
+}
+
+fn parse_lrc_time_tag(tag: &str) -> Option<f64> {
+    let (minutes_text, seconds_text) = tag.split_once(':')?;
+
+    if minutes_text.is_empty() || !minutes_text.chars().all(|value| value.is_ascii_digit()) {
+        return None;
+    }
+
+    let (seconds_whole_text, fraction_text) = seconds_text
+        .split_once('.')
+        .map_or((seconds_text, None), |(whole, fraction)| (whole, Some(fraction)));
+
+    if seconds_whole_text.is_empty()
+        || seconds_whole_text.len() > 2
+        || !seconds_whole_text
+            .chars()
+            .all(|value| value.is_ascii_digit())
+    {
+        return None;
+    }
+
+    let minutes = minutes_text.parse::<f64>().ok()?;
+    let seconds = seconds_whole_text.parse::<f64>().ok()?;
+    if seconds >= 60.0 {
+        return None;
+    }
+
+    let fraction = match fraction_text {
+        Some(value) if !value.is_empty() && value.len() <= 3 && value.chars().all(|item| item.is_ascii_digit()) => {
+            format!("0.{}", value).parse::<f64>().ok()?
+        }
+        Some(_) => return None,
+        None => 0.0,
+    };
+
+    Some(minutes * 60.0 + seconds + fraction)
+}
+
+fn is_lrc_metadata_tag(line: &str) -> bool {
+    let Some(tag) = line.strip_prefix('[').and_then(|value| value.strip_suffix(']')) else {
+        return false;
+    };
+    let Some((name, _value)) = tag.split_once(':') else {
+        return false;
+    };
+
+    matches!(
+        name.to_ascii_lowercase().as_str(),
+        "ti" | "ar" | "al" | "by" | "offset"
+    )
+}
+
 fn normalize_desktop_settings(mut settings: DesktopSettings) -> DesktopSettings {
     if !settings.show_tray_icon {
         settings.close_to_tray = false;
@@ -1605,5 +1913,45 @@ fn bool_to_i64(value: bool) -> i64 {
         1
     } else {
         0
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_lrc_lines;
+
+    #[test]
+    fn parses_common_lrc_timestamps_and_repeated_lines() {
+        let lines = parse_lrc_lines(
+            r#"
+            [ti:Sample]
+            [00:12] first
+            [00:12.34] second
+            [00:12.345] third
+            [00:34.00][01:02.50] repeated
+            "#,
+        );
+
+        assert_eq!(lines.len(), 5);
+        assert_eq!(lines[0].time, 12.0);
+        assert_eq!(lines[0].text, "first");
+        assert_eq!(lines[1].time, 12.34);
+        assert_eq!(lines[2].time, 12.345);
+        assert_eq!(lines[3].time, 34.0);
+        assert_eq!(lines[3].text, "repeated");
+        assert_eq!(lines[4].time, 62.5);
+    }
+
+    #[test]
+    fn ignores_metadata_and_no_timed_text() {
+        let lines = parse_lrc_lines(
+            r#"
+            [ar:Artist]
+            plain lyric line
+            [bad]
+            "#,
+        );
+
+        assert!(lines.is_empty());
     }
 }
