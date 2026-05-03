@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { isTauri } from '@tauri-apps/api/core';
 import { Header } from './components/Header';
 import { HeroPanel } from './components/HeroPanel';
 import { LibraryPage } from './components/LibraryPage';
 import { LibrarySettings } from './components/LibrarySettings';
+import { NowPlayingOverlay } from './components/NowPlayingOverlay';
 import { PlayerBar } from './components/PlayerBar';
 import { QueuePanel } from './components/QueuePanel';
 import { ScanProgressPanel } from './components/ScanProgressPanel';
@@ -15,6 +16,7 @@ import { usePlayerStore } from './store/playerStore';
 export default function App() {
   const loadLibrary = usePlayerStore((state) => state.loadLibrary);
   const libraryView = usePlayerStore((state) => state.libraryView);
+  const [nowPlayingOpen, setNowPlayingOpen] = useState(false);
 
   useAudioPlayer();
 
@@ -82,7 +84,8 @@ export default function App() {
         <QueuePanel />
       </div>
 
-      <PlayerBar />
+      <PlayerBar onOpenNowPlaying={() => setNowPlayingOpen(true)} />
+      <NowPlayingOverlay isOpen={nowPlayingOpen} onClose={() => setNowPlayingOpen(false)} />
     </div>
   );
 }

@@ -788,3 +788,36 @@ v0.1.2 verification record:
 - `npm run tauri -- info`: passed with existing outdated package notices only.
 - `npm run tauri build`: passed and produced `Luma Music Player_0.1.2_x64-setup.exe`.
 - `docker compose config`: passed.
+
+## Now Playing and lyrics UI checkpoint
+
+Last updated: 2026-05-03
+
+Current stage:
+
+- The project is implementing a Now Playing full-screen overlay and lyrics display area.
+- Scope is limited to frontend UI and existing playback-store integration.
+- No version bump, installer rebuild, SQLite schema change, lyric API, lyric scraping, iOS, cloud sync, code signing, auto-update, or large playback-logic rewrite is included.
+
+Implemented:
+
+- `NowPlayingOverlay.tsx`: full-screen dark immersive overlay with cover-based blurred background, large cover art, current song info, close button, and `Esc` close.
+- `NowPlayingControls.tsx`: full controls that reuse existing `playerStore` actions for play/pause, previous, next, playback mode, seek, volume, mute, and like/unlike.
+- `LyricsPanel.tsx`: Lyrics area with no-lyrics empty state and plain-text lyric display if `lyricsText` is provided in the future.
+- `PlayerBar.tsx`: bottom current-song area opens Now Playing when a song is selected.
+- `App.tsx`: manages `nowPlayingOpen` UI state and renders the overlay.
+- `types/music.ts`: reserves optional `lyricsText` and `lyricsSource` fields.
+
+Data and compatibility:
+
+- No SQLite schema changes were made.
+- Existing songs, playlists, settings, queue state, and real music files are preserved.
+- Lyrics are not persisted yet.
+- Web/Demo mode uses the same frontend overlay and does not call SQLite or Tauri APIs.
+
+Known limits:
+
+- Automatic lyrics download is not supported.
+- Online lyric APIs and scraping are intentionally out of scope.
+- Synced LRC timing is not implemented yet.
+- Future work should support manual `.lrc` import and synced lyric display without disrupting the existing playback queue.

@@ -425,6 +425,22 @@ SHA256: E10751F0542E89C99BBEE07225655B388973CCAFEE4CD7557E189BCE2861D862
 Signature: NotSigned
 ```
 
+## Now Playing and Lyrics
+
+The app includes a full-screen Now Playing overlay opened from the current-song area in the bottom player bar.
+
+- Large album artwork with the current song title, artist, album, source, and liked state.
+- Full playback controls that reuse the existing player store: play/pause, previous, next, playback mode, progress, volume, mute, and like/unlike.
+- `Esc` or the close button returns to the library without interrupting playback.
+- Web/Demo mode uses the same frontend store path and does not call Tauri APIs.
+
+Lyrics support is currently UI-only:
+
+- The Lyrics panel shows `No lyrics available` when a song has no lyrics.
+- The `Song` type reserves optional `lyricsText` and `lyricsSource` fields for future local lyric support.
+- Automatic lyric downloads, online lyric APIs, scraping, and synced LRC playback are not implemented.
+- A later phase can add manual `.lrc` import and synced lyric timing.
+
 ## Large Library Performance
 
 The current desktop build includes a focused large-library pass for hundreds to several thousand local songs:

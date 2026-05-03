@@ -1056,3 +1056,53 @@ Validation result - 2026-05-03:
 - `npm run tauri -- info`: passed.
 - `npm run tauri build`: passed.
 - `docker compose config`: passed.
+
+## 21. Now Playing and lyrics UI validation
+
+Scope:
+
+- Frontend Now Playing overlay and lyrics UI only.
+- No automatic lyric downloads, online lyric API, scraping, iOS, cloud sync, code signing, auto-update, installer rebuild, or SQLite schema change.
+- Do not reset SQLite.
+- Do not delete real music files.
+
+Manual desktop checks:
+
+1. Run `npm run dev:desktop`.
+2. Start a non-missing song from Songs.
+3. Click the current-song area in the bottom PlayerBar.
+4. Confirm the Now Playing overlay opens without interrupting playback.
+5. Press `Esc` and confirm the overlay closes.
+6. Open again and click the close button.
+7. Confirm play/pause updates both Now Playing and PlayerBar.
+8. Confirm Next and Previous update Now Playing, PlayerBar, Hero, and QueuePanel together.
+9. Confirm seek/progress and volume controls stay synced.
+10. Toggle Like and confirm the state updates in Now Playing and the song row.
+11. Confirm missing songs show an error state and do not crash.
+12. Confirm no-song state does not crash if the overlay is opened while no current song exists.
+
+Web/Demo checks:
+
+1. Run `npm run dev:web -- --port 1421`.
+2. Open `http://127.0.0.1:1421`.
+3. Play a demo song.
+4. Click the PlayerBar current-song area and confirm Now Playing opens.
+5. Confirm `Esc`, close button, play/pause, next/previous, progress, volume, and like/unlike work without Tauri APIs.
+6. Confirm Lyrics shows `No lyrics available` and `Add synced lyrics support in a future version`.
+
+Current lyric limits:
+
+- `lyricsText` and `lyricsSource` are frontend type/UI reservations only.
+- Lyrics are not saved to SQLite.
+- Automatic downloads and online lyric providers are not supported.
+- Manual `.lrc` import and synced lyrics are future work.
+
+Validation result - 2026-05-03:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `npm run tauri -- info`: passed with existing outdated package notices only.
+- `npm run dev:desktop`: short start passed; Vite, Tauri debug app, SQLite initialization, and 134-song library load were observed.
+- `docker compose config`: passed.
+- Web/Demo automated smoke: passed with Playwright against `npm run dev:web -- --port 1421`; Now Playing opened from PlayerBar, Lyrics empty state rendered, Next updated PlayerBar, progress/volume/like state synced, close button and `Esc` closed the overlay, and `window.__TAURI_INTERNALS__` was false.

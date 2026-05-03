@@ -3,7 +3,11 @@ import { PlaybackModeButton } from './PlaybackModeButton';
 import { usePlayerStore } from '../store/playerStore';
 import { formatDuration } from '../utils/time';
 
-export function PlayerBar() {
+type PlayerBarProps = {
+  onOpenNowPlaying?: () => void;
+};
+
+export function PlayerBar({ onOpenNowPlaying }: PlayerBarProps) {
   const currentSong = usePlayerStore((state) => state.currentSong());
   const isPlaying = usePlayerStore((state) => state.isPlaying);
   const currentTime = usePlayerStore((state) => state.currentTime);
@@ -107,7 +111,13 @@ export function PlayerBar() {
   return (
     <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-zinc-200/80 bg-white/92 px-3 py-3 shadow-player backdrop-blur-xl sm:px-6">
       <div className="mx-auto grid max-w-[1500px] items-center gap-4 lg:grid-cols-[minmax(220px,1fr)_minmax(320px,1.4fr)_minmax(220px,1fr)]">
-        <div className="flex min-w-0 items-center gap-3">
+        <button
+          aria-label={`Open Now Playing for ${currentSong.title}`}
+          className="flex min-w-0 items-center gap-3 rounded-2xl p-1 text-left transition hover:bg-zinc-100 focus:outline-none focus:ring-2 focus:ring-[#f04f5f]/40"
+          onClick={onOpenNowPlaying}
+          title="Open Now Playing"
+          type="button"
+        >
           <img
             alt={`${currentSong.album} cover`}
             className="h-14 w-14 shrink-0 rounded-2xl object-cover shadow-sm"
@@ -119,7 +129,7 @@ export function PlayerBar() {
               {playbackError ? <span className="text-[#f04f5f]">{playbackError}</span> : currentSong.artist}
             </p>
           </div>
-        </div>
+        </button>
 
         <div className="min-w-0">
           <div className="mb-2 flex items-center justify-center gap-3">

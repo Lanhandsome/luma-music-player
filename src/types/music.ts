@@ -17,6 +17,8 @@ export type Song = {
   missing: boolean;
   filePath?: string;
   metadataError?: string;
+  lyricsText?: string;
+  lyricsSource?: 'none' | 'embedded' | 'manual';
 };
 
 export type AlbumSummary = {
