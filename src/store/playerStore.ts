@@ -140,6 +140,7 @@ type PlayerState = {
   muted: boolean;
   seekTo: number;
   seekNonce: number;
+  pendingAutoPlay: boolean;
   playbackError: string | null;
   libraryLoaded: boolean;
   libraryError: string | null;
@@ -201,6 +202,7 @@ type PlayerState = {
   playAlbum: (album: string) => void;
   togglePlay: () => void;
   setIsPlaying: (isPlaying: boolean) => void;
+  setPendingAutoPlay: (pendingAutoPlay: boolean) => void;
   playNext: (song?: Song | string) => void;
   playPrevious: () => void;
   seek: (seconds: number) => void;
@@ -885,6 +887,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   muted: false,
   seekTo: 0,
   seekNonce: 0,
+  pendingAutoPlay: false,
   playbackError: null,
   libraryLoaded: false,
   libraryError: null,
@@ -1211,6 +1214,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       currentTime: 0,
       duration: 0,
       isPlaying: false,
+      pendingAutoPlay: false,
       playbackError: null,
       playlistError: null,
       libraryError: null,
@@ -1877,6 +1881,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         seekNonce: state.seekNonce + 1,
         duration: playableSongs[0].duration,
         isPlaying: true,
+        pendingAutoPlay: true,
         playbackError: null,
         queueFallbackToLibrary: false,
         shuffleHistory: [],
@@ -1915,6 +1920,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
           seekNonce: removedCurrent ? state.seekNonce + 1 : state.seekNonce,
           duration: removedCurrent ? currentSong?.duration ?? 0 : state.duration,
           isPlaying: removedCurrent ? false : state.isPlaying,
+          pendingAutoPlay: removedCurrent ? false : state.pendingAutoPlay,
           playbackError: removedCurrent ? null : state.playbackError,
           selectedPlaylistSongs: state.selectedPlaylistSongs.filter((song) => song.id !== songId),
         };
@@ -2029,7 +2035,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         title: resolved.targetSong.title,
         missing: resolved.targetSong.missing,
       });
-      set({ isPlaying: false, playbackError: missingFileMessage });
+      set({ isPlaying: false, pendingAutoPlay: false, playbackError: missingFileMessage });
       return;
     }
 
@@ -2042,6 +2048,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         seekNonce: currentState.seekNonce + 1,
         duration: resolved.targetSong.duration,
         isPlaying: true,
+        pendingAutoPlay: true,
         playbackError: null,
         queueFallbackToLibrary: fallbackToLibrary,
         shuffleHistory: [],
@@ -2065,6 +2072,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         seekNonce: state.seekNonce + 1,
         duration: albumSongs[0].duration,
         isPlaying: true,
+        pendingAutoPlay: true,
         playbackError: null,
         queueFallbackToLibrary: false,
         shuffleHistory: [],
@@ -2080,14 +2088,22 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     }
 
     if (song.missing) {
-      set({ isPlaying: false, playbackError: missingFileMessage });
+      set({ isPlaying: false, pendingAutoPlay: false, playbackError: missingFileMessage });
       return;
     }
 
-    set((state) => ({ isPlaying: !state.isPlaying }));
+    set((state) => ({
+      isPlaying: !state.isPlaying,
+      pendingAutoPlay: state.isPlaying ? false : state.pendingAutoPlay,
+    }));
     schedulePlaybackStateSave(get);
   },
-  setIsPlaying: (isPlaying) => set({ isPlaying }),
+  setIsPlaying: (isPlaying) =>
+    set((state) => ({
+      isPlaying,
+      pendingAutoPlay: isPlaying ? state.pendingAutoPlay : false,
+    })),
+  setPendingAutoPlay: (pendingAutoPlay) => set({ pendingAutoPlay }),
   playNext: (songOrId) => {
     if (songOrId) {
       const state = get();
@@ -2123,6 +2139,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
 
     const state = get();
     const { playbackMode } = state;
+    const shouldAutoPlay = state.isPlaying;
     const fallback = playbackMode === 'repeat_one' ? null : libraryFallbackQueue(state);
     const queue = fallback?.queue ?? state.queue;
     const currentIndex = fallback?.currentIndex ?? state.currentIndex;
@@ -2139,7 +2156,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         currentTime: 0,
         seekTo: 0,
         seekNonce: currentState.seekNonce + 1,
-        isPlaying: !queue[currentIndex]?.missing,
+        isPlaying: shouldAutoPlay && !queue[currentIndex]?.missing,
+        pendingAutoPlay: shouldAutoPlay && !queue[currentIndex]?.missing,
         playbackError: queue[currentIndex]?.missing ? missingFileMessage : null,
       }));
       schedulePlaybackStateSave(get);
@@ -2165,6 +2183,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         currentIndex,
         currentTime: state.duration,
         isPlaying: false,
+        pendingAutoPlay: false,
         playbackError: null,
       });
       schedulePlaybackStateSave(get);
@@ -2180,7 +2199,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         seekTo: 0,
         seekNonce: currentState.seekNonce + 1,
         duration: nextSong.duration,
-        isPlaying: true,
+        isPlaying: shouldAutoPlay && !nextSong.missing,
+        pendingAutoPlay: shouldAutoPlay && !nextSong.missing,
         playbackError: null,
         shuffleHistory,
       }),
@@ -2190,6 +2210,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   playPrevious: () => {
     const state = get();
     const { currentTime, playbackMode, shuffleHistory } = state;
+    const shouldAutoPlay = state.isPlaying;
     const fallback = playbackMode === 'repeat_one' ? null : libraryFallbackQueue(state);
     const queue = fallback?.queue ?? state.queue;
     const currentIndex = fallback?.currentIndex ?? state.currentIndex;
@@ -2234,6 +2255,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         currentTime: 0,
         seekTo: 0,
         seekNonce: state.seekNonce + 1,
+        pendingAutoPlay: false,
         playbackError: null,
       });
       schedulePlaybackStateSave(get);
@@ -2249,7 +2271,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         seekTo: 0,
         seekNonce: state.seekNonce + 1,
         duration: previousSong.duration,
-        isPlaying: true,
+        isPlaying: shouldAutoPlay && !previousSong.missing,
+        pendingAutoPlay: shouldAutoPlay && !previousSong.missing,
         playbackError: null,
         shuffleHistory: nextShuffleHistory,
       }),
@@ -2346,6 +2369,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         seekNonce: state.seekNonce + 1,
         duration: 0,
         isPlaying: false,
+        pendingAutoPlay: false,
         playbackError: null,
         shuffleHistory: [],
       });
@@ -2368,6 +2392,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         seekNonce: removedCurrent ? currentState.seekNonce + 1 : currentState.seekNonce,
         duration: nextSong.duration,
         isPlaying: removedCurrent ? !nextSong.missing : currentState.isPlaying,
+        pendingAutoPlay: removedCurrent ? currentState.isPlaying && !nextSong.missing : currentState.pendingAutoPlay,
         playbackError: nextSong.missing ? missingFileMessage : removedCurrent ? null : currentState.playbackError,
       }),
     );
@@ -2383,6 +2408,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         currentTime: 0,
         duration: 0,
         isPlaying: false,
+        pendingAutoPlay: false,
         shuffleHistory: [],
       });
       schedulePlaybackStateSave(get);
@@ -2422,6 +2448,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         seekNonce: state.seekNonce + 1,
         duration: song.duration,
         isPlaying: !song.missing,
+        pendingAutoPlay: !song.missing,
         playbackError: song.missing ? missingFileMessage : null,
         shuffleHistory: [],
       }),
@@ -2500,6 +2527,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         playbackMode: playbackState.playbackMode,
         shuffleHistory: [],
         isPlaying: false,
+        pendingAutoPlay: false,
         playbackError: currentSong?.missing ? missingFileMessage : null,
         playbackStateLoaded: true,
       };
