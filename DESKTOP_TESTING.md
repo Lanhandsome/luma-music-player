@@ -1106,3 +1106,61 @@ Validation result - 2026-05-03:
 - `npm run dev:desktop`: short start passed; Vite, Tauri debug app, SQLite initialization, and 134-song library load were observed.
 - `docker compose config`: passed.
 - Web/Demo automated smoke: passed with Playwright against `npm run dev:web -- --port 1421`; Now Playing opened from PlayerBar, Lyrics empty state rendered, Next updated PlayerBar, progress/volume/like state synced, close button and `Esc` closed the overlay, and `window.__TAURI_INTERNALS__` was false.
+
+## 22. v0.2.0 release validation
+
+Scope:
+
+- Release build and validation only.
+- No new features beyond the completed Now Playing overlay and Lyrics UI reservation.
+- No dependency upgrades, SQLite schema changes, database reset, real music file deletion, iOS, cloud sync, code signing, or auto-update.
+
+Version expectations:
+
+- `package.json` version is `0.2.0`.
+- `package-lock.json` version is `0.2.0`.
+- `src-tauri/Cargo.toml` version is `0.2.0`.
+- `src-tauri/Cargo.lock` app package version is `0.2.0`.
+- `src-tauri/tauri.conf.json` version is `0.2.0`.
+- NSIS output file is `Luma Music Player_0.2.0_x64-setup.exe`.
+
+Feature checks:
+
+1. Start a song.
+2. Click the PlayerBar current-song area and confirm Now Playing opens.
+3. Confirm large cover art, title, artist, album, liked state, and controls render.
+4. Confirm play/pause, next/previous, progress, volume, and like/unlike stay synced with PlayerBar and Hero.
+5. Confirm the Lyrics panel shows the no-lyrics empty state.
+6. Confirm `Esc` and the close button close the overlay.
+7. Confirm missing songs do not crash the overlay.
+8. Confirm Web/Demo mode opens the same overlay without Tauri API calls.
+
+Lyrics limits:
+
+- Automatic lyric downloads are not supported.
+- Online lyric APIs and lyric scraping are not supported.
+- Synced LRC timing is not implemented.
+- Manual `.lrc` import is future work.
+
+Compatibility:
+
+- v0.2.0 does not add or remove SQLite tables or indexes.
+- Existing songs, playlists, settings, playback state, and real music files are preserved.
+
+Current v0.2.0 installer:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.2.0_x64-setup.exe
+Size: 36,528,371 bytes
+SHA256: 80A2D7A1C7D04CA31E7CE3974B91DDB58931298439C563755B579BCFDBEE51A4
+Signature: NotSigned
+```
+
+Validation result - 2026-05-03:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `npm run tauri -- info`: passed with existing outdated package notices only.
+- `npm run tauri build`: passed and produced `Luma Music Player_0.2.0_x64-setup.exe`.
+- `docker compose config`: passed.

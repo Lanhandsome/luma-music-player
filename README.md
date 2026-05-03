@@ -334,7 +334,7 @@ Web/Demo mode:
 Current Windows release metadata:
 
 - Product name: `Luma Music Player`
-- Version: `0.1.2`
+- Version: `0.2.0`
 - Bundle identifier: `com.luma.musicplayer`
 - Installer target: NSIS 64-bit Windows installer
 - Code signing: not configured yet
@@ -360,7 +360,7 @@ src-tauri/target/release/bundle/nsis/
 The expected filename pattern is:
 
 ```text
-Luma Music Player_0.1.2_x64-setup.exe
+Luma Music Player_0.2.0_x64-setup.exe
 ```
 
 The installer uses a current-user NSIS install and WebView2 download bootstrapper. Installing, uninstalling, deleting playlists, resetting the SQLite library, or removing songs from the app does not delete real music files from the user's disk.
@@ -440,6 +440,26 @@ Lyrics support is currently UI-only:
 - The `Song` type reserves optional `lyricsText` and `lyricsSource` fields for future local lyric support.
 - Automatic lyric downloads, online lyric APIs, scraping, and synced LRC playback are not implemented.
 - A later phase can add manual `.lrc` import and synced lyric timing.
+
+## v0.2.0 Release
+
+Version `0.2.0` adds the Now Playing overlay and Lyrics UI reservation on top of the v0.1.2 playback-queue hotfix. It does not change the SQLite schema, does not reset existing library data, and does not delete real music files.
+
+Release contents:
+
+- Full-screen Now Playing overlay opened from the current-song area in the PlayerBar.
+- Large cover art, current song metadata, liked state, and full playback controls.
+- Lyrics panel with no-lyrics empty state and future `lyricsText` / `lyricsSource` data shape.
+- No automatic lyric downloads, online lyric APIs, scraping, or synced LRC timing.
+
+Expected v0.2.0 NSIS build:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.2.0_x64-setup.exe
+Size: 36,528,371 bytes
+SHA256: 80A2D7A1C7D04CA31E7CE3974B91DDB58931298439C563755B579BCFDBEE51A4
+Signature: NotSigned
+```
 
 ## Large Library Performance
 

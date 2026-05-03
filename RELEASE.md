@@ -12,7 +12,7 @@ Target platform:
 Current release metadata:
 
 - Product name: `Luma Music Player`
-- Version: `0.1.2`
+- Version: `0.2.0`
 - Bundle identifier: `com.luma.musicplayer`
 - Publisher: `Luma Music Player`
 - Windows installer target: NSIS, current-user install mode
@@ -68,23 +68,23 @@ NSIS output location:
 src-tauri/target/release/bundle/nsis/
 ```
 
-Generated installer for version `0.1.2`:
+Generated installer for version `0.2.0`:
 
 ```text
-Luma Music Player_0.1.2_x64-setup.exe
+Luma Music Player_0.2.0_x64-setup.exe
 ```
 
 Current verified artifact:
 
 ```text
-D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.2_x64-setup.exe
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.2.0_x64-setup.exe
 ```
 
 Artifact details from the local build:
 
 ```text
-Size: 36,531,716 bytes
-SHA256: E10751F0542E89C99BBEE07225655B388973CCAFEE4CD7557E189BCE2861D862
+Size: 36,528,371 bytes
+SHA256: 80A2D7A1C7D04CA31E7CE3974B91DDB58931298439C563755B579BCFDBEE51A4
 Signature: NotSigned
 ```
 
@@ -141,7 +141,7 @@ This keeps the installer smaller, but first install on machines without WebView2
 - Code signing is not configured. Windows SmartScreen may warn on first installs.
 - The current build target is NSIS only. MSI can be added later if required.
 - Startup auto-launch is still a disabled Settings placeholder.
-- Lyrics, iOS, cloud sync, and installer auto-update are out of scope for version `0.1.2`.
+- Automatic lyric download, synced LRC timing, iOS, cloud sync, and installer auto-update are out of scope for version `0.2.0`.
 - If monitor layout changes heavily, a saved window position may need manual reset from SQLite `settings.window_state`.
 - On networks with unstable GitHub access, the first NSIS bundle run may time out while downloading Tauri's NSIS tools. Retrying usually works after the tools are cached under `%LOCALAPPDATA%\tauri\NSIS`.
 
@@ -381,4 +381,60 @@ Validation result - 2026-05-03:
 - `cargo check`: passed.
 - `npm run tauri -- info`: passed with existing outdated package notices only.
 - `npm run tauri build`: passed and produced `Luma Music Player_0.1.2_x64-setup.exe`.
+- `docker compose config`: passed.
+
+## v0.2.0 Now Playing Release
+
+Scope:
+
+- Release build only.
+- No new changes beyond the already implemented Now Playing overlay and Lyrics UI reservation.
+- No dependency upgrades, SQLite schema changes, database reset, real music file deletion, iOS, cloud sync, code signing, or auto-update.
+
+Release contents:
+
+- Full-screen Now Playing overlay opened from the current-song area in the PlayerBar.
+- Large cover artwork, current song title, artist, album, source, liked state, and missing-file messaging.
+- Full playback controls reuse the existing player store: play/pause, previous, next, playback mode, seek, volume, mute, and like/unlike.
+- Lyrics panel shows `No lyrics available` when no lyrics are present.
+- Optional frontend `lyricsText` and `lyricsSource` fields are reserved for future local lyric support.
+
+Lyrics limits:
+
+- Automatic lyric downloads are not supported.
+- Online lyric APIs and scraping are not supported.
+- Synced LRC timing is not implemented.
+- Future work can add manual `.lrc` import and synced lyric display.
+
+Version expectations:
+
+- `package.json` version is `0.2.0`.
+- `package-lock.json` version is `0.2.0`.
+- `src-tauri/Cargo.toml` version is `0.2.0`.
+- `src-tauri/Cargo.lock` app package version is `0.2.0`.
+- `src-tauri/tauri.conf.json` version is `0.2.0`.
+- NSIS output file is `Luma Music Player_0.2.0_x64-setup.exe`.
+
+Compatibility:
+
+- No SQLite schema changes were made for this release.
+- Existing songs, playlists, settings, and playback data are preserved.
+- Real music files on disk are not deleted, moved, or rewritten.
+
+Current v0.2.0 installer:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.2.0_x64-setup.exe
+Size: 36,528,371 bytes
+SHA256: 80A2D7A1C7D04CA31E7CE3974B91DDB58931298439C563755B579BCFDBEE51A4
+Signature: NotSigned
+```
+
+Validation result - 2026-05-03:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `npm run tauri -- info`: passed with existing outdated package notices only.
+- `npm run tauri build`: passed and produced `Luma Music Player_0.2.0_x64-setup.exe`.
 - `docker compose config`: passed.

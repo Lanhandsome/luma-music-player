@@ -821,3 +821,61 @@ Known limits:
 - Online lyric APIs and scraping are intentionally out of scope.
 - Synced LRC timing is not implemented yet.
 - Future work should support manual `.lrc` import and synced lyric display without disrupting the existing playback queue.
+
+## v0.2.0 release build checkpoint
+
+Last updated: 2026-05-03
+
+Current stage:
+
+- The current release target is `0.2.0`.
+- `0.2.0` packages the completed Now Playing overlay and Lyrics UI reservation.
+- Scope is limited to version metadata, release documentation, validation, and NSIS installer build.
+- No new feature development, dependency upgrades, SQLite schema changes, database reset, real music file deletion, iOS, cloud sync, code signing, or auto-update are included.
+
+Version metadata:
+
+- `package.json`: `0.2.0`
+- `package-lock.json`: `0.2.0`
+- `src-tauri/Cargo.toml`: `0.2.0`
+- `src-tauri/Cargo.lock`: `0.2.0` for the app package
+- `src-tauri/tauri.conf.json`: `0.2.0`
+- Expected NSIS installer: `Luma Music Player_0.2.0_x64-setup.exe`
+
+Release contents:
+
+- Now Playing full-screen overlay opens from the PlayerBar current-song area.
+- Large cover art, current-song metadata, liked state, and missing-file state are shown in the overlay.
+- Now Playing controls reuse existing `playerStore` playback actions.
+- Lyrics panel provides a no-lyrics empty state and frontend-only `lyricsText` / `lyricsSource` reservation.
+
+Lyrics limits:
+
+- Automatic lyric downloads are not supported.
+- Online lyric APIs and lyric scraping are not supported.
+- Synced LRC timing is not implemented.
+- Manual `.lrc` import and synced lyric display remain future work.
+
+Data safety:
+
+- No SQLite schema changes were made for v0.2.0.
+- Existing SQLite data is preserved.
+- Real music files are not deleted, moved, or rewritten.
+
+Current v0.2.0 installer:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.2.0_x64-setup.exe
+Size: 36,528,371 bytes
+SHA256: 80A2D7A1C7D04CA31E7CE3974B91DDB58931298439C563755B579BCFDBEE51A4
+Signature: NotSigned
+```
+
+v0.2.0 verification record:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `npm run tauri -- info`: passed with existing outdated package notices only.
+- `npm run tauri build`: passed and produced `Luma Music Player_0.2.0_x64-setup.exe`.
+- `docker compose config`: passed.
