@@ -1,6 +1,24 @@
 # Project Status
 
-Last updated: 2026-05-03
+Last updated: 2026-05-04
+
+## Current Stable Release
+
+- Current stable version: `v0.3.1`.
+- `v0.3.1` is the latest verified hotfix release.
+- Release focus: fix the Next/Previous track-switch issue where UI could move to the new song while audio sometimes did not automatically start.
+- `v0.3.1` does not change the v0.3.0 manual `.lrc` import and synced lyrics behavior.
+- `v0.3.1` does not change the SQLite `lyrics` table structure or existing `songs`, `playlists`, `playlist_songs`, and `settings` schema.
+- Current installer: `D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.1_x64-setup.exe`
+- Current installer SHA256: `522514002A51ED44F1CE4472B9371DFA0E5FBC26F42D525E74A27A3BFA086E4D`
+- Signature status: `NotSigned`
+
+Release management docs:
+
+- `CHANGELOG.md`
+- `RELEASE.md`
+- `RELEASE_CHECKLIST.md`
+- `GITHUB_RELEASE_TEMPLATE.md`
 
 ## 当前项目目标
 

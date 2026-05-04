@@ -1,0 +1,48 @@
+# Changelog
+
+All notable Luma Music Player releases are recorded here for maintenance, publishing, and rollback reference.
+
+Current stable release: `v0.3.1`
+
+## v0.3.1 - Next/Previous Playback Hotfix
+
+- Fixed a high-priority playback issue where clicking Next/Previous could switch the UI to the next song while audio sometimes did not automatically start.
+- Preserved the v0.3.0 manual `.lrc` import and synced lyrics behavior.
+- Did not change the SQLite `lyrics` table structure.
+- Did not add new features, dependency upgrades, code signing, auto-update, or UI changes.
+
+## v0.3.0 - Manual .lrc Lyrics
+
+- Added manual `.lrc` import from the Now Playing Lyrics panel.
+- Added synced lyric highlighting based on playback progress.
+- Stored imported lyrics in the SQLite `lyrics` table with raw text and parsed JSON.
+- Kept imported lyrics available after restart and after the original `.lrc` file is moved or deleted.
+- Added `Clear lyrics`, which removes only the SQLite lyrics record and does not delete the real `.lrc` file.
+- Did not add online lyric APIs, automatic lyric downloads, or lyric scraping.
+
+## v0.2.0 - Now Playing Overlay
+
+- Added the full-screen Now Playing overlay opened from the PlayerBar.
+- Added large cover art, current song metadata, liked state, and full playback controls.
+- Added the Lyrics UI empty state and reserved the local lyrics panel area.
+- Did not implement online lyrics, automatic downloads, scraping, or synced LRC timing in this release.
+
+## v0.1.2 - Next/Previous Queue Hotfix
+
+- Fixed Next/Previous queue switching behavior.
+- Ensured queue navigation follows the active playback context from Songs, playlists, album details, and artist details.
+- Skipped missing songs during queue navigation.
+- Kept tray Next/Previous actions on the same fixed player-store path.
+
+## v0.1.1 - Performance And Stability
+
+- Improved local-library performance and responsiveness.
+- Hardened playback-state persistence and library loading paths.
+- Improved stability around larger queues, local metadata, and desktop startup behavior.
+
+## v0.1.0 - Windows Local Music Baseline
+
+- Established the Windows desktop local music player baseline.
+- Added local audio import, folder scan, metadata parsing, SQLite-backed library persistence, and basic playback.
+- Added PlayerBar controls for play/pause, Next/Previous, seeking, volume, and queue use.
+- Kept Web/Demo mode as a non-Tauri fallback.
