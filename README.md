@@ -335,7 +335,7 @@ Web/Demo mode:
 Current Windows release metadata:
 
 - Product name: `Luma Music Player`
-- Version: `0.3.1`
+- Version: `0.3.2`
 - Bundle identifier: `com.luma.musicplayer`
 - Installer target: NSIS 64-bit Windows installer
 - Code signing: not configured yet
@@ -361,7 +361,7 @@ src-tauri/target/release/bundle/nsis/
 The expected filename pattern is:
 
 ```text
-Luma Music Player_0.3.1_x64-setup.exe
+Luma Music Player_0.3.2_x64-setup.exe
 ```
 
 The installer uses a current-user NSIS install and WebView2 download bootstrapper. Installing, uninstalling, deleting playlists, resetting the SQLite library, or removing songs from the app does not delete real music files from the user's disk.
@@ -520,13 +520,36 @@ SHA256: 522514002A51ED44F1CE4472B9371DFA0E5FBC26F42D525E74A27A3BFA086E4D
 Signature: NotSigned
 ```
 
+## v0.3.2 Patch Release
+
+Version `0.3.2` is a large-library performance patch for the v0.3.1 hotfix release.
+
+Release contents:
+
+- Optimizes Albums and Artists aggregation by grouping filtered songs directly instead of sorting the full library first.
+- Optimizes album/artist grouping internals to track counts, durations, latest dates, and primary artists during grouped passes.
+- Optimizes virtual list scroll state updates with animation-frame throttling and safer index clamping after large search/filter result changes.
+- Adds compatible SQLite indexes for startup song ordering and playlist ordering: `idx_songs_added_at_title` and `idx_playlist_songs_playlist_order_added`.
+- Preserves the v0.3.1 Next/Previous playback resume fix and the v0.3.0 manual `.lrc` import and synced lyrics behavior.
+- Does not change existing SQLite table structures; only compatible indexes are added with `CREATE INDEX IF NOT EXISTS`.
+- Does not add new features, dependency upgrades, code signing, auto-update, online lyric APIs, automatic lyric downloads, or lyric scraping.
+
+Expected v0.3.2 NSIS build:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.2_x64-setup.exe
+Size: 36,553,375 bytes
+SHA256: BB95111AEA43B678814780B18617F6A025EFCD6171396542069256826AD6D46B
+Signature: NotSigned
+```
+
 ## Release And Installer Notes
 
-Current stable release: `v0.3.1`.
+Current stable release: `v0.3.2`.
 
 Release records and publishing helpers:
 
-- [CHANGELOG.md](./CHANGELOG.md) records the version history from v0.1.0 through v0.3.1.
+- [CHANGELOG.md](./CHANGELOG.md) records the version history from v0.1.0 through v0.3.2.
 - [RELEASE.md](./RELEASE.md) keeps detailed release build notes and artifact records.
 - [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) lists the required validation, manual install test, SHA256, Git tag, and installer backup steps.
 - [GITHUB_RELEASE_TEMPLATE.md](./GITHUB_RELEASE_TEMPLATE.md) provides the GitHub release note structure.
@@ -534,9 +557,9 @@ Release records and publishing helpers:
 Current Windows installer:
 
 ```text
-D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.1_x64-setup.exe
-Size: 36,552,457 bytes
-SHA256: 522514002A51ED44F1CE4472B9371DFA0E5FBC26F42D525E74A27A3BFA086E4D
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.2_x64-setup.exe
+Size: 36,553,375 bytes
+SHA256: BB95111AEA43B678814780B18617F6A025EFCD6171396542069256826AD6D46B
 Signature: NotSigned
 ```
 
@@ -550,7 +573,7 @@ Installer notes:
 
 ## Large Library Performance
 
-This is a post-`v0.3.1` performance cleanup, not a formal release. It does not bump the app version, reset SQLite, change existing table structures, or delete real music/`.lrc` files.
+The v0.3.2 patch release packages this large-library performance cleanup. It does not reset SQLite, change existing table structures, or delete real music/`.lrc` files.
 
 The current desktop build includes focused large-library work for hundreds to several thousand local songs:
 

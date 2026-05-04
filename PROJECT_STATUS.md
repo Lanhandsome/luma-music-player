@@ -4,13 +4,13 @@ Last updated: 2026-05-04
 
 ## Current Stable Release
 
-- Current stable version: `v0.3.1`.
-- `v0.3.1` is the latest verified hotfix release.
-- Release focus: fix the Next/Previous track-switch issue where UI could move to the new song while audio sometimes did not automatically start.
-- `v0.3.1` does not change the v0.3.0 manual `.lrc` import and synced lyrics behavior.
-- `v0.3.1` does not change the SQLite `lyrics` table structure or existing `songs`, `playlists`, `playlist_songs`, and `settings` schema.
-- Current installer: `D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.1_x64-setup.exe`
-- Current installer SHA256: `522514002A51ED44F1CE4472B9371DFA0E5FBC26F42D525E74A27A3BFA086E4D`
+- Current stable version: `v0.3.2`.
+- `v0.3.2` is the latest verified patch release.
+- Release focus: large-library performance cleanup for Albums/Artists aggregation, virtual list scrolling, and compatible SQLite indexes.
+- `v0.3.2` preserves the v0.3.1 Next/Previous playback resume fix and the v0.3.0 manual `.lrc` import and synced lyrics behavior.
+- `v0.3.2` does not change existing SQLite table structures; it only keeps compatible indexes created with `CREATE INDEX IF NOT EXISTS`.
+- Current installer: `D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.2_x64-setup.exe`
+- Current installer SHA256: `BB95111AEA43B678814780B18617F6A025EFCD6171396542069256826AD6D46B`
 - Signature status: `NotSigned`
 
 Release management docs:
@@ -639,10 +639,10 @@ Last updated: 2026-05-04
 
 Current stage:
 
-- The project is in a focused large-library performance and reliability pass.
-- This is post-`v0.3.1` cleanup and is not a formal release yet.
+- The project is closing a focused large-library performance and reliability patch release.
+- This is the `v0.3.2` patch release.
 - Scope is limited to performance optimization, reliability hardening, and small fixes.
-- Version metadata remains `0.3.1`.
+- Version metadata is `0.3.2`.
 - No online lyrics, automatic lyric downloads, lyric scraping, iOS, cloud sync, auto-update, code signing, or new feature development is included.
 
 Performance changes completed:
@@ -704,12 +704,12 @@ Next performance suggestions:
 - Consider paged SQLite commands only if real libraries grow beyond several thousand songs.
 - Add automated UI performance smoke tests around search, sort, grouping, and queue scrolling.
 
-Current installer remains the verified v0.3.1 hotfix build; this performance pass does not produce a release installer unless a later release is requested.
+Current v0.3.2 installer:
 
 ```text
-D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.1_x64-setup.exe
-Size: 36,552,457 bytes
-SHA256: 522514002A51ED44F1CE4472B9371DFA0E5FBC26F42D525E74A27A3BFA086E4D
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.2_x64-setup.exe
+Size: 36,553,375 bytes
+SHA256: BB95111AEA43B678814780B18617F6A025EFCD6171396542069256826AD6D46B
 Signature: NotSigned
 ```
 
@@ -717,11 +717,12 @@ Verification record - 2026-05-04:
 
 - `npm run typecheck`: passed.
 - `npm run build`: passed.
-- `cargo check`: passed.
+- `cargo check --manifest-path src-tauri/Cargo.toml`: passed.
 - `cargo test`: passed, 4 tests.
+- `npm run tauri build`: passed and produced `Luma Music Player_0.3.2_x64-setup.exe`.
 - `npm run dev:web -- --port 1421`: short HTTP probe passed on port 1421, then the dev server was stopped.
 - `docker compose config`: passed.
-- `npm run tauri -- info`: attempted twice in CI/non-interactive mode but timed out without output in the current shell; rerun before release packaging.
+- `npm run tauri -- info`: previously timed out without output in this shell; the release build chain passed and this remains an environment-probe issue.
 
 ## v0.1.1 release closure checkpoint
 

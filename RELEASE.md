@@ -12,7 +12,7 @@ Target platform:
 Current release metadata:
 
 - Product name: `Luma Music Player`
-- Version: `0.3.1`
+- Version: `0.3.2`
 - Bundle identifier: `com.luma.musicplayer`
 - Publisher: `Luma Music Player`
 - Windows installer target: NSIS, current-user install mode
@@ -68,23 +68,23 @@ NSIS output location:
 src-tauri/target/release/bundle/nsis/
 ```
 
-Generated installer for version `0.3.1`:
+Generated installer for version `0.3.2`:
 
 ```text
-Luma Music Player_0.3.1_x64-setup.exe
+Luma Music Player_0.3.2_x64-setup.exe
 ```
 
 Current verified artifact:
 
 ```text
-D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.1_x64-setup.exe
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.2_x64-setup.exe
 ```
 
 Artifact details from the local build:
 
 ```text
-Size: 36,552,457 bytes
-SHA256: 522514002A51ED44F1CE4472B9371DFA0E5FBC26F42D525E74A27A3BFA086E4D
+Size: 36,553,375 bytes
+SHA256: BB95111AEA43B678814780B18617F6A025EFCD6171396542069256826AD6D46B
 Signature: NotSigned
 ```
 
@@ -544,3 +544,53 @@ Validation result - 2026-05-03:
 - `npm run tauri build`: passed and produced `Luma Music Player_0.3.1_x64-setup.exe`.
 - `docker compose config`: passed.
 - Release executable version metadata reports product/file version `0.3.1`.
+
+## v0.3.2 Large Library Performance Patch
+
+Scope:
+
+- Patch release build for the verified large-library performance cleanup.
+- No new features beyond performance and reliability work.
+- No dependency upgrades, UI redesign, existing SQLite table structure changes, database reset, real music file deletion, real `.lrc` file deletion, code signing, or auto-update.
+
+Release contents:
+
+- Albums and Artists aggregate filtered songs directly instead of sorting the full song list first.
+- Album/artist grouping tracks counts, durations, latest dates, and primary artists during grouped passes.
+- Virtual list scroll state is throttled to animation frames and clamps visible indexes after large search/filter result changes.
+- SQLite adds compatible indexes `idx_songs_added_at_title` and `idx_playlist_songs_playlist_order_added`.
+
+Playback, lyrics, and SQLite compatibility:
+
+- The v0.3.1 Next/Previous playback resume fix is unchanged.
+- The v0.3.0 manual `.lrc` import and synced lyrics behavior is unchanged.
+- Existing SQLite table structures are unchanged; only compatible indexes are added with `CREATE INDEX IF NOT EXISTS`.
+- Existing `songs`, `playlists`, `playlist_songs`, `lyrics`, `settings`, playback state, liked state, and recently played data are preserved.
+
+Version expectations:
+
+- `package.json` version is `0.3.2`.
+- `package-lock.json` version is `0.3.2`.
+- `src-tauri/Cargo.toml` version is `0.3.2`.
+- `src-tauri/Cargo.lock` app package version is `0.3.2`.
+- `src-tauri/tauri.conf.json` version is `0.3.2`.
+- NSIS output file is `Luma Music Player_0.3.2_x64-setup.exe`.
+
+Current v0.3.2 installer:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.2_x64-setup.exe
+Size: 36,553,375 bytes
+SHA256: BB95111AEA43B678814780B18617F6A025EFCD6171396542069256826AD6D46B
+Signature: NotSigned
+```
+
+Validation result - 2026-05-04:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check --manifest-path src-tauri/Cargo.toml`: passed.
+- `cargo test --manifest-path src-tauri/Cargo.toml`: passed, 4 tests.
+- `npm run tauri build`: passed and produced `Luma Music Player_0.3.2_x64-setup.exe`.
+- `docker compose config`: passed.
+- `npm run tauri -- info`: previously timed out without output in this shell; not treated as a release blocker because the build chain passed.

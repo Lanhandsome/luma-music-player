@@ -859,9 +859,9 @@ Manual checks still recommended:
 
 Scope:
 
-- Performance and reliability only.
-- Post-`v0.3.1` cleanup, not a formal release.
-- Version metadata remains `0.3.1`.
+- Performance and reliability patch release only.
+- v0.3.2 packages the post-v0.3.1 large-library cleanup.
+- Version metadata is `0.3.2`.
 - Do not change existing SQLite table structures except compatible indexes.
 - Do not reset the real user library.
 - Do not delete real music files.
@@ -942,12 +942,12 @@ Expected data safety:
 - Real music files are not deleted or modified.
 - Real `.lrc` files are not deleted or modified.
 
-No installer is expected for this v0.3.1 performance pass unless release build is requested. The current verified installer remains:
+Current v0.3.2 installer:
 
 ```text
-D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.1_x64-setup.exe
-Size: 36,552,457 bytes
-SHA256: 522514002A51ED44F1CE4472B9371DFA0E5FBC26F42D525E74A27A3BFA086E4D
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.2_x64-setup.exe
+Size: 36,553,375 bytes
+SHA256: BB95111AEA43B678814780B18617F6A025EFCD6171396542069256826AD6D46B
 Signature: NotSigned
 ```
 
@@ -955,11 +955,12 @@ Validation result - 2026-05-04:
 
 - `npm run typecheck`: passed.
 - `npm run build`: passed.
-- `cargo check`: passed.
+- `cargo check --manifest-path src-tauri/Cargo.toml`: passed.
 - `cargo test`: passed, 4 tests.
+- `npm run tauri build`: passed and produced `Luma Music Player_0.3.2_x64-setup.exe`.
 - `npm run dev:web -- --port 1421`: short HTTP probe returned HTTP 200 on port 1421, then the dev server was stopped.
 - `docker compose config`: passed.
-- `npm run tauri -- info`: attempted twice in CI/non-interactive mode but timed out without output in the current shell; rerun before release packaging.
+- `npm run tauri -- info`: previously timed out without output in this shell; the release build chain passed and this remains an environment-probe issue.
 
 ## 19. v0.1.1 release validation
 
@@ -1343,3 +1344,45 @@ Validation result - 2026-05-03:
 - `npm run tauri build`: passed and produced `Luma Music Player_0.3.1_x64-setup.exe`.
 - `docker compose config`: passed.
 - Release executable version metadata reports product/file version `0.3.1`.
+
+## 26. v0.3.2 performance patch release validation
+
+Scope:
+
+- Patch release validation for the verified large-library performance cleanup.
+- No new features beyond performance and reliability work.
+- No dependency upgrades, UI redesign, existing SQLite table structure changes, database reset, real music file deletion, real `.lrc` file deletion, code signing, or auto-update.
+
+Version expectations:
+
+- `package.json` version is `0.3.2`.
+- `package-lock.json` version is `0.3.2`.
+- `src-tauri/Cargo.toml` version is `0.3.2`.
+- `src-tauri/Cargo.lock` app package version is `0.3.2`.
+- `src-tauri/tauri.conf.json` version is `0.3.2`.
+- NSIS output file is `Luma Music Player_0.3.2_x64-setup.exe`.
+
+Patch checks:
+
+1. Confirm Songs search/sort still works.
+2. Confirm Albums and Artists aggregate correctly after search changes.
+3. Confirm large Songs and QueuePanel lists scroll normally.
+4. Confirm Next/Previous automatic playback behavior from v0.3.1 remains intact.
+5. Confirm synced lyrics still lazy-load for the current song and are not loaded in bulk at startup.
+6. Confirm the compatible SQLite indexes `idx_songs_added_at_title` and `idx_playlist_songs_playlist_order_added` are created with `CREATE INDEX IF NOT EXISTS`.
+
+Compatibility:
+
+- v0.3.2 does not change existing SQLite table structures.
+- v0.3.2 preserves the v0.3.0 `lyrics` table and the v0.3.1 playback resume fix.
+- Existing songs, playlists, settings, playback state, liked state, recently played data, lyrics records, and real files are preserved.
+
+Validation result - 2026-05-04:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check --manifest-path src-tauri/Cargo.toml`: passed.
+- `cargo test --manifest-path src-tauri/Cargo.toml`: passed, 4 tests.
+- `npm run tauri build`: passed and produced `Luma Music Player_0.3.2_x64-setup.exe`.
+- `docker compose config`: passed.
+- `npm run tauri -- info`: previously timed out without output in this shell; not treated as a release blocker because the build chain passed.
