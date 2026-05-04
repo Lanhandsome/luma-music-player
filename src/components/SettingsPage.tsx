@@ -531,7 +531,7 @@ export function SettingsPage() {
               </button>
             ) : (
               <button
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-[#b42334] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#971c2b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f04f5f]/25"
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-[#b42334] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#971c2b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b42334]/25"
                 onClick={() => void confirmReset()}
                 type="button"
               >

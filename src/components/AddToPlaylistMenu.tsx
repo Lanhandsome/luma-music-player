@@ -87,7 +87,7 @@ export function AddToPlaylistMenu({ songId, songTitle, active, disabledReason }:
       <button
         aria-label={`Add ${songTitle} to playlist`}
         className={clsx(
-          'flex h-9 w-9 items-center justify-center rounded-full transition disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f04f5f]/25',
+          'flex h-9 w-9 items-center justify-center rounded-full transition ring-accent disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2',
           active
             ? 'text-white/72 hover:bg-white/10 hover:text-white'
             : 'text-zinc-400 hover:bg-zinc-200 hover:text-zinc-950',

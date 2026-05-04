@@ -111,7 +111,7 @@ export function LyricsPanel({ song }: LyricsPanelProps) {
       </div>
 
       {lyricsError ? (
-        <div className="mb-4 rounded-2xl border border-[#f04f5f]/30 bg-[#f04f5f]/10 px-4 py-3 text-sm font-medium text-[#ffb1ba]">
+        <div className="mb-4 rounded-2xl border border-accent bg-accent-soft px-4 py-3 text-sm font-medium text-accent">
           {lyricsError}
         </div>
       ) : null}

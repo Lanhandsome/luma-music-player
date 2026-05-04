@@ -22,6 +22,17 @@ Last updated: 2026-05-04
 - The icon can be regenerated with `python scripts/generate-icons.py`.
 - Business logic is intentionally unchanged: no playback, queue, lyrics, scan/import, playlist, or SQLite schema changes.
 
+## Appearance Theme and Accent Checkpoint
+
+- Status: implemented in the current working tree; not packaged and no version bump has been made.
+- Scope: Settings > Appearance now supports `dark`, `light`, and `system` themes plus `rose`, `violet`, `blue`, `emerald`, and `amber` accent presets.
+- Theme and accent changes apply immediately through `document.documentElement` data attributes and CSS variables.
+- System theme uses `prefers-color-scheme` and updates when the OS light/dark preference changes.
+- Desktop mode persists appearance settings as the `appearance_settings` key in the existing SQLite `settings` table.
+- Web/Demo mode persists appearance settings in `localStorage` under `luma-music-player.appearance` and does not call Tauri APIs.
+- No SQLite table structure changes were made. Existing `songs`, `lyrics`, `playlists`, `playlist_songs`, settings, playback state, real music files, and real `.lrc` files are preserved.
+- Validation on 2026-05-04: `npm run typecheck`, `npm run build`, `cargo check --manifest-path src-tauri/Cargo.toml`, and `docker compose config` passed. Web/Demo headless Chrome CDP smoke passed for Dark/Light/System clicks, system media emulation, accent switching, localStorage persistence, Sidebar active accent, PlayerBar progress accent, and Now Playing/Lyrics readability.
+
 ## Playlist Management Fix Checkpoint
 
 - Status: implemented in the current working tree; not packaged and no version bump has been made.
@@ -196,6 +207,9 @@ Known keys:
 ```text
 default_music_folder
 playback_state
+desktop_settings
+appearance_settings
+window_state
 ```
 
 ### `playlists`
@@ -251,6 +265,8 @@ Settings / playback:
 - `load_library_settings`
 - `set_default_music_folder`
 - `clear_default_music_folder`
+- `load_appearance_settings`
+- `save_appearance_settings`
 
 Playlists:
 

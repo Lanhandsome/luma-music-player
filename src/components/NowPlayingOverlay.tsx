@@ -55,7 +55,7 @@ export function NowPlayingOverlay({ isOpen, onClose }: NowPlayingOverlayProps) {
     <div
       aria-label="Now Playing"
       aria-modal="true"
-      className="fixed inset-0 z-50 overflow-y-auto bg-zinc-950 text-white"
+      className="now-playing-overlay fixed inset-0 z-50 overflow-y-auto bg-zinc-950 text-white"
       role="dialog"
     >
       {currentSong ? (
@@ -71,7 +71,7 @@ export function NowPlayingOverlay({ isOpen, onClose }: NowPlayingOverlayProps) {
       <div className="relative flex min-h-full flex-col gap-5 px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#ff8b99]">Now Playing</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent">Now Playing</p>
           </div>
           <button
             aria-label="Close Now Playing"
@@ -109,11 +109,11 @@ export function NowPlayingOverlay({ isOpen, onClose }: NowPlayingOverlayProps) {
                 <p className="mt-2 truncate text-base text-white/50">{currentSong.album}</p>
 
                 {playbackError ? (
-                  <p className="mt-5 rounded-2xl border border-[#f04f5f]/30 bg-[#f04f5f]/10 px-4 py-3 text-sm font-medium text-[#ffb1ba]">
+                  <p className="mt-5 rounded-2xl border border-accent bg-accent-soft px-4 py-3 text-sm font-medium text-accent">
                     {playbackError}
                   </p>
                 ) : currentSong.missing ? (
-                  <p className="mt-5 rounded-2xl border border-[#f04f5f]/30 bg-[#f04f5f]/10 px-4 py-3 text-sm font-medium text-[#ffb1ba]">
+                  <p className="mt-5 rounded-2xl border border-accent bg-accent-soft px-4 py-3 text-sm font-medium text-accent">
                     File missing or permission expired. Rescan the library or remove this record.
                   </p>
                 ) : null}
@@ -134,7 +134,7 @@ export function NowPlayingOverlay({ isOpen, onClose }: NowPlayingOverlayProps) {
                     className={clsx(
                       'inline-flex h-12 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30',
                       currentSong.liked
-                        ? 'bg-[#f04f5f]/16 text-[#ff8b99] ring-[#f04f5f]/15 hover:bg-[#f04f5f]/22'
+                        ? 'bg-accent-soft text-accent ring-accent hover:bg-accent-soft'
                         : 'bg-white/10 text-white/72 ring-white/10 hover:bg-white/16 hover:text-white',
                     )}
                     onClick={() => void toggleSongLiked(currentSong.id)}

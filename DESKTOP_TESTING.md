@@ -40,6 +40,43 @@ Validation result - 2026-05-04:
 - `docker compose config`: passed.
 - Release exe / NSIS installer icon extraction: passed; both extracted icons match the new purple/pink/blue neon icon.
 
+## Appearance Theme and Accent Validation
+
+Scope:
+
+- Focused Settings > Appearance theme and accent implementation.
+- No dependency upgrades, version bump, packaging, playback changes, lyrics changes, scan/import changes, playlist logic changes, SQLite table structure changes, database reset, or media-file deletion.
+
+Manual appearance checks:
+
+1. Settings > Appearance shows clickable `Dark`, `Light`, and `System` theme controls without coming-soon labels.
+2. Dark and Light apply immediately across the app shell, cards, text, borders, Sidebar, Library, PlayerBar, Settings, and shared controls.
+3. System follows `prefers-color-scheme` and updates when the system light/dark preference changes.
+4. Accent presets `rose`, `violet`, `blue`, `emerald`, and `amber` apply immediately.
+5. Primary buttons, active Sidebar navigation, selected tabs, playback mode highlight, PlayerBar progress, and Now Playing highlights use the selected accent.
+6. Desktop mode stores appearance settings in the existing SQLite `settings` table as `appearance_settings`.
+7. Web/Demo mode stores appearance settings in browser `localStorage` as `luma-music-player.appearance` and does not call Tauri APIs.
+8. Missing settings fall back to `dark` theme and `rose` accent.
+9. Now Playing and Lyrics remain readable in both dark and light app themes.
+
+Required command validation:
+
+```powershell
+npm run typecheck
+npm run build
+cargo check --manifest-path src-tauri/Cargo.toml
+docker compose config
+```
+
+Validation result - 2026-05-04:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check --manifest-path src-tauri/Cargo.toml`: passed.
+- `docker compose config`: passed.
+- Web/Demo headless Chrome CDP smoke: passed. Confirmed `window.__TAURI_INTERNALS__` was false, Dark/Light/System were clickable, coming-soon labels were removed, System followed emulated light and dark `prefers-color-scheme`, all five accent presets changed `data-accent`, PlayerBar progress `accent-color` followed the preset, Sidebar active background followed the preset, `localStorage` persisted `{ "theme": "system", "accentColor": "amber" }`, reload restored the saved settings, and Now Playing/Lyrics remained readable in light mode.
+- Desktop command surface was checked through `cargo check` and Tauri command registration. Appearance settings reuse the existing key/value `settings` table and do not change `songs`, `playlists`, `playlist_songs`, or `lyrics`.
+
 ## Playlist Management Fix Validation
 
 Scope:

@@ -25,8 +25,10 @@ export function ViewTabs() {
         return (
           <button
             className={clsx(
-              'flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f04f5f]/25',
-              active ? 'bg-white text-zinc-950 shadow-sm' : 'text-zinc-500 hover:bg-white/50 hover:text-zinc-950',
+              'flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold transition ring-accent focus-visible:outline-none focus-visible:ring-2',
+              active
+                ? 'bg-accent text-[var(--accent-contrast)] shadow-sm'
+                : 'text-zinc-500 hover:bg-white/50 hover:text-zinc-950',
             )}
             key={tab.value}
             onClick={() => setLibraryView(tab.value)}

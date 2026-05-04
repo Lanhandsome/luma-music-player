@@ -24,7 +24,7 @@ export function PlayerBar({ onOpenNowPlaying }: PlayerBarProps) {
 
   if (!currentSong) {
     return (
-      <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-zinc-200/80 bg-white/94 px-3 py-3 shadow-player backdrop-blur-xl sm:px-6">
+      <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-zinc-200/80 bg-surface px-3 py-3 shadow-player backdrop-blur-xl sm:px-6">
         <div className="mx-auto grid max-w-[1500px] items-center gap-4 lg:grid-cols-[minmax(220px,1fr)_minmax(320px,1.4fr)_minmax(220px,1fr)]">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-400 shadow-sm">
@@ -69,7 +69,7 @@ export function PlayerBar({ onOpenNowPlaying }: PlayerBarProps) {
               <span>0:00</span>
               <input
                 aria-label="Playback progress"
-                className="h-1.5 w-full cursor-not-allowed accent-[#f04f5f]"
+                className="h-1.5 w-full cursor-not-allowed"
                 disabled
                 max={0}
                 min={0}
@@ -91,7 +91,7 @@ export function PlayerBar({ onOpenNowPlaying }: PlayerBarProps) {
             </button>
             <input
               aria-label="Volume"
-              className="h-1.5 w-32 cursor-not-allowed accent-[#f04f5f]"
+              className="h-1.5 w-32 cursor-not-allowed"
               disabled
               max={1}
               min={0}
@@ -109,11 +109,11 @@ export function PlayerBar({ onOpenNowPlaying }: PlayerBarProps) {
   const progressValue = duration > 0 ? Math.min(currentTime, duration) : 0;
 
   return (
-    <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-zinc-200/80 bg-white/94 px-3 py-3 shadow-player backdrop-blur-xl sm:px-6">
+    <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-zinc-200/80 bg-surface px-3 py-3 shadow-player backdrop-blur-xl sm:px-6">
       <div className="mx-auto grid max-w-[1500px] items-center gap-4 lg:grid-cols-[minmax(220px,1fr)_minmax(320px,1.4fr)_minmax(220px,1fr)]">
         <button
           aria-label={`Open Now Playing for ${currentSong.title}`}
-          className="group flex min-w-0 items-center gap-3 rounded-2xl p-1 text-left transition hover:bg-zinc-100/85 focus:outline-none focus:ring-2 focus:ring-[#f04f5f]/40"
+          className="group flex min-w-0 items-center gap-3 rounded-2xl p-1 text-left transition hover:bg-zinc-100/85 focus:outline-none focus:ring-2 ring-accent"
           onClick={onOpenNowPlaying}
           title="Open Now Playing"
           type="button"
@@ -126,7 +126,7 @@ export function PlayerBar({ onOpenNowPlaying }: PlayerBarProps) {
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-zinc-950">{currentSong.title}</p>
             <p className="truncate text-xs text-zinc-500">
-              {playbackError ? <span className="text-[#f04f5f]">{playbackError}</span> : currentSong.artist}
+              {playbackError ? <span className="text-danger">{playbackError}</span> : currentSong.artist}
             </p>
           </div>
         </button>
@@ -164,7 +164,7 @@ export function PlayerBar({ onOpenNowPlaying }: PlayerBarProps) {
             <span>{formatDuration(progressValue)}</span>
             <input
               aria-label="Playback progress"
-              className="h-1.5 w-full cursor-pointer accent-[#f04f5f]"
+              className="h-1.5 w-full cursor-pointer"
               max={duration || 0}
               min={0}
               onChange={(event) => seek(Number(event.target.value))}
@@ -187,7 +187,7 @@ export function PlayerBar({ onOpenNowPlaying }: PlayerBarProps) {
           </button>
           <input
             aria-label="Volume"
-            className="h-1.5 w-32 cursor-pointer accent-[#f04f5f]"
+            className="h-1.5 w-32 cursor-pointer"
             max={1}
             min={0}
             onChange={(event) => setVolume(Number(event.target.value))}

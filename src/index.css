@@ -266,12 +266,20 @@
     color: var(--accent-text);
   }
 
+  .text-danger {
+    color: var(--danger);
+  }
+
   .bg-accent {
     background: var(--accent);
   }
 
   .bg-accent-soft {
     background: var(--accent-soft);
+  }
+
+  .border-accent {
+    border-color: var(--accent);
   }
 
   .border-app {

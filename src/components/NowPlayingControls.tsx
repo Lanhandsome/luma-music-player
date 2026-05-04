@@ -51,7 +51,7 @@ export function NowPlayingControls() {
               'inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30',
               playbackMode === 'sequence'
                 ? 'bg-white/10 text-white/68 ring-white/10 hover:bg-white/14 hover:text-white'
-                : 'bg-[#f04f5f]/16 text-[#ff8b99] ring-[#f04f5f]/15 hover:bg-[#f04f5f]/22',
+                : 'bg-accent-soft text-accent ring-accent hover:bg-accent-soft',
             )}
             onClick={togglePlaybackMode}
             title={playbackModeLabel}
@@ -66,7 +66,7 @@ export function NowPlayingControls() {
             className={clsx(
               'inline-flex h-11 w-11 items-center justify-center rounded-full ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30',
               currentSong.liked
-                ? 'bg-[#f04f5f]/16 text-[#ff8b99] ring-[#f04f5f]/15 hover:bg-[#f04f5f]/22'
+                ? 'bg-accent-soft text-accent ring-accent hover:bg-accent-soft'
                 : 'bg-white/10 text-white/68 ring-white/10 hover:bg-white/14 hover:text-white',
             )}
             onClick={() => void toggleSongLiked(currentSong.id)}
@@ -112,7 +112,7 @@ export function NowPlayingControls() {
             <span>{formatDuration(progressValue)}</span>
             <input
               aria-label="Now Playing progress"
-              className="h-1.5 w-full cursor-pointer accent-[#f04f5f]"
+              className="h-1.5 w-full cursor-pointer"
               max={duration || 0}
               min={0}
               onChange={(event) => seek(Number(event.target.value))}
@@ -136,7 +136,7 @@ export function NowPlayingControls() {
           </button>
           <input
             aria-label="Now Playing volume"
-            className="h-1.5 w-36 cursor-pointer accent-[#f04f5f]"
+            className="h-1.5 w-36 cursor-pointer"
             max={1}
             min={0}
             onChange={(event) => setVolume(Number(event.target.value))}

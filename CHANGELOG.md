@@ -4,6 +4,14 @@ All notable Luma Music Player releases are recorded here for maintenance, publis
 
 Current stable release: `v0.3.4`
 
+## Unreleased - Appearance Theme and Accent
+
+- Added Settings > Appearance support for Dark, Light, and System themes.
+- Added accent presets for rose, violet, blue, emerald, and amber.
+- Applied theme/accent changes immediately through root CSS variables, with accent coverage for primary buttons, active navigation, selected tabs, playback mode, progress sliders, and Now Playing highlights.
+- Persisted appearance settings through the existing SQLite `settings` table in Desktop mode and `localStorage` in Web/Demo mode.
+- Preserved existing playback, lyrics, scan/import logic, playlist logic, dependencies, version metadata, SQLite table structures, and user media files.
+
 ## Unreleased - Playlist Management Fix
 
 - Improved Playlists creation with trimmed names, required-name blocking, duplicate-name blocking, loading state, immediate detail navigation, and short-lived success/error feedback.

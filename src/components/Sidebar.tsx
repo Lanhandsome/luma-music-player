@@ -35,6 +35,7 @@ export function Sidebar() {
 
           return (
             <button
+              aria-current={active ? 'page' : undefined}
               key={item.label}
               className={clsx(
                 'flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition ring-accent focus-visible:outline-none focus-visible:ring-2',
