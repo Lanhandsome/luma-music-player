@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-05-02
+Last updated: 2026-05-03
 
 ## 当前项目目标
 
@@ -1011,3 +1011,56 @@ v0.3.0 verification record:
 - `npm run tauri build`: passed and produced `Luma Music Player_0.3.0_x64-setup.exe`.
 - `docker compose config`: passed.
 - Release executable version metadata reports product/file version `0.3.0`.
+
+## v0.3.1 hotfix release checkpoint
+
+Last updated: 2026-05-03
+
+Current stage:
+
+- The current release target is `0.3.1`.
+- `0.3.1` is a hotfix for the Next/Previous playback resume issue found after v0.3.0.
+- Scope is limited to the already verified playback bug fix, version metadata, release documentation, validation, and NSIS installer build.
+- No new feature development, dependency upgrades, UI changes, SQLite schema changes, database reset, real music file deletion, real `.lrc` file deletion, code signing, or auto-update is included.
+
+Version metadata:
+
+- `package.json`: `0.3.1`
+- `package-lock.json`: `0.3.1`
+- `src-tauri/Cargo.toml`: `0.3.1`
+- `src-tauri/Cargo.lock`: `0.3.1` for the app package
+- `src-tauri/tauri.conf.json`: `0.3.1`
+- Expected NSIS installer: `Luma Music Player_0.3.1_x64-setup.exe`
+
+Hotfix contents:
+
+- Fixes a playback issue where Next/Previous could switch the UI to a new song while the audio sometimes did not automatically start.
+- Keeps autoplay after track switch only when playback was active before the switch.
+- Keeps paused track switching non-autoplaying.
+- Keeps PlayerBar, Now Playing, progress reset, and lyrics state aligned with the current song.
+
+Lyrics and data safety:
+
+- The v0.3.0 manual `.lrc` import and synced lyrics behavior is unchanged.
+- The SQLite `lyrics` table migration is preserved and unchanged.
+- Existing `songs`, `playlists`, `playlist_songs`, `settings`, playback state, liked state, recently played data, and lyrics records are preserved.
+- Real music files and real `.lrc` files are not deleted, moved, or rewritten.
+
+Current v0.3.1 installer:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.1_x64-setup.exe
+Size: 36,552,457 bytes
+SHA256: 522514002A51ED44F1CE4472B9371DFA0E5FBC26F42D525E74A27A3BFA086E4D
+Signature: NotSigned
+```
+
+v0.3.1 verification record:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `npm run tauri -- info`: passed with existing outdated package notices only.
+- `npm run tauri build`: passed and produced `Luma Music Player_0.3.1_x64-setup.exe`.
+- `docker compose config`: passed.
+- Release executable version metadata reports product/file version `0.3.1`.

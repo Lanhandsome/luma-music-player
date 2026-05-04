@@ -499,6 +499,27 @@ SHA256: ECF12B8995217781C33B33E090B303203A928CE6704CA30CC27C0103CB8FA0C5
 Signature: NotSigned
 ```
 
+## v0.3.1 Hotfix Release
+
+Version `0.3.1` is a playback hotfix for the v0.3.0 lyrics release.
+
+Release contents:
+
+- Fixes a high-priority playback issue where Next/Previous could switch the UI to a new song while audio sometimes did not automatically start.
+- Keeps Next/Previous behavior tied to the previous playback state: if playback was active before switching songs, the new song resumes automatically; if playback was paused, the song changes without autoplay.
+- Preserves the v0.3.0 manual `.lrc` import and Now Playing synced lyrics behavior.
+- Does not change the SQLite `lyrics` table structure or any existing `songs`, `playlists`, `playlist_songs`, or `settings` schema.
+- Does not add online lyric APIs, automatic lyric downloads, lyric scraping, dependency upgrades, code signing, auto-update, or UI changes.
+
+Expected v0.3.1 NSIS build:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.1_x64-setup.exe
+Size: 36,552,457 bytes
+SHA256: 522514002A51ED44F1CE4472B9371DFA0E5FBC26F42D525E74A27A3BFA086E4D
+Signature: NotSigned
+```
+
 ## Large Library Performance
 
 The current desktop build includes a focused large-library pass for hundreds to several thousand local songs:

@@ -1285,3 +1285,46 @@ Validation result - 2026-05-03:
 - `npm run tauri build`: passed and produced `Luma Music Player_0.3.0_x64-setup.exe`.
 - `docker compose config`: passed.
 - Release executable version metadata reports product/file version `0.3.0`.
+
+## 25. v0.3.1 hotfix release validation
+
+Scope:
+
+- Hotfix release validation for the verified Next/Previous playback resume fix.
+- No new features beyond the playback bug fix.
+- No dependency upgrades, UI changes, SQLite schema changes, database reset, real music file deletion, real `.lrc` file deletion, code signing, or auto-update.
+
+Version expectations:
+
+- `package.json` version is `0.3.1`.
+- `package-lock.json` version is `0.3.1`.
+- `src-tauri/Cargo.toml` version is `0.3.1`.
+- `src-tauri/Cargo.lock` app package version is `0.3.1`.
+- `src-tauri/tauri.conf.json` version is `0.3.1`.
+- NSIS output file is `Luma Music Player_0.3.1_x64-setup.exe`.
+
+Hotfix checks:
+
+1. Start playback from the PlayerBar.
+2. Click Next several times and confirm each new song starts playing automatically.
+3. Click Previous several times and confirm each new song starts playing automatically.
+4. Pause playback, click Next, and confirm the current song changes without autoplay.
+5. Open Now Playing and confirm Next/Previous uses the same behavior.
+6. Confirm progress resets to 0 after a track switch.
+7. Confirm synced lyrics still load for the new current song and start from 0 seconds.
+
+Compatibility:
+
+- v0.3.1 does not change the v0.3.0 manual `.lrc` import flow.
+- v0.3.1 does not change the SQLite `lyrics` table or unique song-id index.
+- Existing songs, playlists, settings, playback state, liked state, recently played data, lyrics records, and real files are preserved.
+
+Validation result - 2026-05-03:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `npm run tauri -- info`: passed with existing outdated package notices only.
+- `npm run tauri build`: passed and produced `Luma Music Player_0.3.1_x64-setup.exe`.
+- `docker compose config`: passed.
+- Release executable version metadata reports product/file version `0.3.1`.

@@ -12,7 +12,7 @@ Target platform:
 Current release metadata:
 
 - Product name: `Luma Music Player`
-- Version: `0.3.0`
+- Version: `0.3.1`
 - Bundle identifier: `com.luma.musicplayer`
 - Publisher: `Luma Music Player`
 - Windows installer target: NSIS, current-user install mode
@@ -68,23 +68,23 @@ NSIS output location:
 src-tauri/target/release/bundle/nsis/
 ```
 
-Generated installer for version `0.3.0`:
+Generated installer for version `0.3.1`:
 
 ```text
-Luma Music Player_0.3.0_x64-setup.exe
+Luma Music Player_0.3.1_x64-setup.exe
 ```
 
 Current verified artifact:
 
 ```text
-D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.0_x64-setup.exe
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.1_x64-setup.exe
 ```
 
 Artifact details from the local build:
 
 ```text
-Size: 36,551,812 bytes
-SHA256: ECF12B8995217781C33B33E090B303203A928CE6704CA30CC27C0103CB8FA0C5
+Size: 36,552,457 bytes
+SHA256: 522514002A51ED44F1CE4472B9371DFA0E5FBC26F42D525E74A27A3BFA086E4D
 Signature: NotSigned
 ```
 
@@ -496,3 +496,51 @@ Validation result - 2026-05-03:
 - `npm run tauri -- info`: passed with existing outdated package notices only.
 - `npm run tauri build`: passed and produced `Luma Music Player_0.3.0_x64-setup.exe`.
 - `docker compose config`: passed.
+
+## v0.3.1 Next/Previous Playback Hotfix
+
+Scope:
+
+- Hotfix release build for the verified Next/Previous playback resume fix.
+- No new features beyond the playback bug fix.
+- No dependency upgrades, UI changes, SQLite schema changes, database reset, real music file deletion, real `.lrc` file deletion, code signing, or auto-update.
+
+Fix:
+
+- Fixes an issue where clicking Next/Previous could update PlayerBar, Now Playing, and lyrics to the new song while the new audio did not always automatically play.
+- When switching tracks, the player now preserves the pre-switch playback intent: active playback resumes on the new source, while paused playback only changes the current song.
+- Audio source changes are handled centrally by the audio hook after the new source is loaded, avoiding duplicated UI-level play calls.
+
+Lyrics and SQLite compatibility:
+
+- The v0.3.0 manual `.lrc` import and synced lyrics feature is unchanged.
+- The compatible SQLite `lyrics` table and `idx_lyrics_song_id(song_id)` unique index are unchanged.
+- Existing `songs`, `playlists`, `playlist_songs`, `settings`, playback state, liked state, recently played data, and lyrics records are preserved.
+
+Version expectations:
+
+- `package.json` version is `0.3.1`.
+- `package-lock.json` version is `0.3.1`.
+- `src-tauri/Cargo.toml` version is `0.3.1`.
+- `src-tauri/Cargo.lock` app package version is `0.3.1`.
+- `src-tauri/tauri.conf.json` version is `0.3.1`.
+- NSIS output file is `Luma Music Player_0.3.1_x64-setup.exe`.
+
+Current v0.3.1 installer:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.1_x64-setup.exe
+Size: 36,552,457 bytes
+SHA256: 522514002A51ED44F1CE4472B9371DFA0E5FBC26F42D525E74A27A3BFA086E4D
+Signature: NotSigned
+```
+
+Validation result - 2026-05-03:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check`: passed.
+- `npm run tauri -- info`: passed with existing outdated package notices only.
+- `npm run tauri build`: passed and produced `Luma Music Player_0.3.1_x64-setup.exe`.
+- `docker compose config`: passed.
+- Release executable version metadata reports product/file version `0.3.1`.
