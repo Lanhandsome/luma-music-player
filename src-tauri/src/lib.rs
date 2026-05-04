@@ -46,6 +46,8 @@ pub fn run() {
             database::set_default_music_folder,
             database::clear_default_music_folder,
             database::scan_music_folder,
+            database::load_appearance_settings,
+            database::save_appearance_settings,
             desktop::load_desktop_settings,
             desktop::update_desktop_settings,
         ])

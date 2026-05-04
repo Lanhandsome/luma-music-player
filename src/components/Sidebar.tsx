@@ -19,7 +19,7 @@ export function Sidebar() {
   return (
     <aside className="hidden h-full w-64 shrink-0 border-r border-zinc-200/80 bg-white/80 px-4 py-6 backdrop-blur-xl lg:block">
       <div className="mb-8 flex items-center gap-3 px-2">
-        <div className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#f04f5f] text-white shadow-soft">
+        <div className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-accent text-[var(--accent-contrast)] shadow-soft">
           <ListMusic size={22} strokeWidth={2.4} />
         </div>
         <div>
@@ -37,9 +37,9 @@ export function Sidebar() {
             <button
               key={item.label}
               className={clsx(
-                'flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f04f5f]/25',
+                'flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition ring-accent focus-visible:outline-none focus-visible:ring-2',
                 active
-                  ? 'bg-zinc-950 text-white shadow-soft ring-1 ring-zinc-900'
+                  ? 'bg-accent text-[var(--accent-contrast)] shadow-soft ring-1'
                   : 'text-zinc-500 hover:bg-zinc-100/80 hover:text-zinc-950',
               )}
               onClick={() => setLibraryView(item.view)}

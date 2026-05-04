@@ -9,16 +9,18 @@ import {
   Info,
   Loader2,
   Monitor,
+  Moon,
   Music2,
   Palette,
   PlayCircle,
   RefreshCw,
   RotateCcw,
+  Sun,
   Trash2,
   XCircle,
 } from 'lucide-react';
 import clsx from 'clsx';
-import { usePlayerStore, type PlaybackMode } from '../store/playerStore';
+import { usePlayerStore, type AccentColor, type AppearanceTheme, type PlaybackMode } from '../store/playerStore';
 import { formatDuration } from '../utils/time';
 
 type SectionProps = {
@@ -34,6 +36,20 @@ const playbackLabels: Record<PlaybackMode, string> = {
   repeat_one: 'Repeat one',
   shuffle: 'Shuffle',
 };
+
+const themeOptions: Array<{ value: AppearanceTheme; label: string; detail: string; icon: typeof Moon }> = [
+  { value: 'dark', label: 'Dark', detail: 'Always use the dark player surface.', icon: Moon },
+  { value: 'light', label: 'Light', detail: 'Use the lighter library and settings surface.', icon: Sun },
+  { value: 'system', label: 'System', detail: 'Follow the operating system preference.', icon: Monitor },
+];
+
+const accentOptions: Array<{ value: AccentColor; label: string; swatch: string }> = [
+  { value: 'rose', label: 'Rose', swatch: '#f04f5f' },
+  { value: 'violet', label: 'Violet', swatch: '#8b5cf6' },
+  { value: 'blue', label: 'Blue', swatch: '#2563eb' },
+  { value: 'emerald', label: 'Emerald', swatch: '#059669' },
+  { value: 'amber', label: 'Amber', swatch: '#d97706' },
+];
 
 function Section({ title, eyebrow, icon: Icon, children }: SectionProps) {
   return (
@@ -74,6 +90,9 @@ export function SettingsPage() {
   const libraryStats = usePlayerStore((state) => state.libraryStats);
   const appDataInfo = usePlayerStore((state) => state.appDataInfo);
   const desktopSettings = usePlayerStore((state) => state.desktopSettings);
+  const appearanceTheme = usePlayerStore((state) => state.appearanceTheme);
+  const resolvedTheme = usePlayerStore((state) => state.resolvedTheme);
+  const accentColor = usePlayerStore((state) => state.accentColor);
   const settingsError = usePlayerStore((state) => state.settingsError);
   const isScanning = usePlayerStore((state) => state.isScanning);
   const loadLibrary = usePlayerStore((state) => state.loadLibrary);
@@ -85,6 +104,8 @@ export function SettingsPage() {
   const loadAppDataInfo = usePlayerStore((state) => state.loadAppDataInfo);
   const loadDesktopSettings = usePlayerStore((state) => state.loadDesktopSettings);
   const updateDesktopSettings = usePlayerStore((state) => state.updateDesktopSettings);
+  const setAppearanceTheme = usePlayerStore((state) => state.setAppearanceTheme);
+  const setAccentColor = usePlayerStore((state) => state.setAccentColor);
   const clearQueue = usePlayerStore((state) => state.clearQueue);
   const setVolume = usePlayerStore((state) => state.setVolume);
   const setPlaybackMode = usePlayerStore((state) => state.setPlaybackMode);
@@ -148,7 +169,7 @@ export function SettingsPage() {
   return (
     <div className="space-y-5 pb-4">
       <div className="rounded-[24px] bg-zinc-950 p-5 text-white shadow-sm">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#ff8a98]">Settings</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent">Settings</p>
         <h2 className="mt-1 text-3xl font-semibold tracking-tight">Player settings</h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-white/62">
           Library, playback, desktop data, and local reset controls in one place.
@@ -241,7 +262,7 @@ export function SettingsPage() {
               <div className="flex max-w-sm items-center gap-3">
                 <input
                   aria-label="Default volume"
-                  className="h-1.5 flex-1 cursor-pointer accent-[#f04f5f]"
+                  className="h-1.5 flex-1 cursor-pointer"
                   max={1}
                   min={0}
                   onChange={(event) => setVolume(Number(event.target.value))}
@@ -260,9 +281,10 @@ export function SettingsPage() {
                 {(Object.keys(playbackLabels) as PlaybackMode[]).map((mode) => (
                   <button
                     className={clsx(
-                      'h-9 rounded-full px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f04f5f]/25',
+                      'h-9 rounded-full px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2',
+                      'ring-accent',
                       playbackMode === mode
-                        ? 'bg-zinc-950 text-white'
+                        ? 'bg-accent text-[var(--accent-contrast)]'
                         : 'border border-zinc-200 bg-white text-zinc-600 hover:text-zinc-950',
                     )}
                     key={mode}
@@ -282,7 +304,7 @@ export function SettingsPage() {
             </span>
             <input
               checked={restorePlaybackQueue}
-              className="h-5 w-5 accent-[#f04f5f]"
+              className="h-5 w-5"
               onChange={(event) => setRestorePlaybackQueue(event.target.checked)}
               type="checkbox"
             />
@@ -294,7 +316,7 @@ export function SettingsPage() {
             </span>
             <input
               checked={restorePlaybackProgress}
-              className="h-5 w-5 accent-[#f04f5f]"
+              className="h-5 w-5"
               onChange={(event) => setRestorePlaybackProgress(event.target.checked)}
               type="checkbox"
             />
@@ -325,33 +347,80 @@ export function SettingsPage() {
           <SettingRow
             label="Theme"
             value={
-              <div className="flex flex-wrap gap-2">
-                <button className="h-9 rounded-full bg-zinc-950 px-3 text-sm font-semibold text-white" type="button">
-                  Dark
-                </button>
-                <button
-                  className="h-9 cursor-not-allowed rounded-full border border-zinc-200/70 bg-zinc-50 px-3 text-sm font-semibold text-zinc-400 opacity-75"
-                  disabled
-                  type="button"
-                >
-                  Light - coming soon
-                </button>
-                <button
-                  className="h-9 cursor-not-allowed rounded-full border border-zinc-200/70 bg-zinc-50 px-3 text-sm font-semibold text-zinc-400 opacity-75"
-                  disabled
-                  type="button"
-                >
-                  System - coming soon
-                </button>
+              <div className="space-y-2">
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {themeOptions.map((option) => {
+                    const active = appearanceTheme === option.value;
+                    const Icon = option.icon;
+
+                    return (
+                      <button
+                        aria-pressed={active}
+                        className={clsx(
+                          'min-h-[76px] rounded-2xl px-3 py-3 text-left text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2',
+                          'ring-accent',
+                          active
+                            ? 'bg-accent text-[var(--accent-contrast)] shadow-sm'
+                            : 'border border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-950',
+                        )}
+                        key={option.value}
+                        onClick={() => void setAppearanceTheme(option.value)}
+                        type="button"
+                      >
+                        <span className="flex items-center gap-2">
+                          <Icon size={16} />
+                          {option.label}
+                          {active ? <Check className="ml-auto" size={15} /> : null}
+                        </span>
+                        <span
+                          className={clsx(
+                            'mt-2 block text-xs font-medium leading-5',
+                            active ? 'opacity-80' : 'text-zinc-500',
+                          )}
+                        >
+                          {option.detail}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-xs font-medium text-zinc-500">
+                  Current resolved theme: {resolvedTheme === 'light' ? 'Light' : 'Dark'}
+                </p>
               </div>
             }
           />
           <SettingRow
             label="Accent"
             value={
-              <div className="flex items-center gap-3">
-                <span className="h-7 w-7 rounded-full bg-[#f04f5f] ring-4 ring-[#f04f5f]/15" />
-                <span className="text-zinc-500">Default red/pink accent. More accent controls are planned.</span>
+              <div className="flex flex-wrap gap-2">
+                {accentOptions.map((option) => {
+                  const active = accentColor === option.value;
+
+                  return (
+                    <button
+                      aria-pressed={active}
+                      className={clsx(
+                        'inline-flex h-10 items-center gap-2 rounded-full border px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2',
+                        'ring-accent',
+                        active
+                          ? 'border-transparent bg-accent-soft text-zinc-950 shadow-sm'
+                          : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-950',
+                      )}
+                      key={option.value}
+                      onClick={() => void setAccentColor(option.value)}
+                      type="button"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="h-5 w-5 rounded-full ring-2 ring-white/80"
+                        style={{ background: option.swatch }}
+                      />
+                      {option.label}
+                      {active ? <Check size={14} /> : null}
+                    </button>
+                  );
+                })}
               </div>
             }
           />
@@ -380,7 +449,7 @@ export function SettingsPage() {
             </span>
             <input
               checked={desktopSettings.closeToTray}
-              className="h-5 w-5 accent-[#f04f5f]"
+              className="h-5 w-5"
               disabled={!desktop || !desktopSettings.showTrayIcon}
               onChange={(event) => void updateDesktopSettings({ closeToTray: event.target.checked })}
               type="checkbox"
@@ -395,7 +464,7 @@ export function SettingsPage() {
             </span>
             <input
               checked={desktopSettings.showTrayIcon}
-              className="h-5 w-5 accent-[#f04f5f]"
+              className="h-5 w-5"
               disabled={!desktop}
               onChange={(event) => void updateDesktopSettings({ showTrayIcon: event.target.checked })}
               type="checkbox"
@@ -410,7 +479,7 @@ export function SettingsPage() {
             </span>
             <input
               checked={desktopSettings.rememberWindowState}
-              className="h-5 w-5 accent-[#f04f5f]"
+              className="h-5 w-5"
               disabled={!desktop}
               onChange={(event) => void updateDesktopSettings({ rememberWindowState: event.target.checked })}
               type="checkbox"

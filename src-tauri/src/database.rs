@@ -16,6 +16,7 @@ const DATABASE_FILENAME: &str = "library.sqlite3";
 const DEFAULT_MUSIC_FOLDER_KEY: &str = "default_music_folder";
 const PLAYBACK_STATE_KEY: &str = "playback_state";
 const DESKTOP_SETTINGS_KEY: &str = "desktop_settings";
+const APPEARANCE_SETTINGS_KEY: &str = "appearance_settings";
 const WINDOW_STATE_KEY: &str = "window_state";
 const SCAN_PROGRESS_EVENT: &str = "library-scan-progress";
 const SCAN_PROGRESS_EMIT_INTERVAL: Duration = Duration::from_millis(120);
@@ -77,6 +78,13 @@ pub struct DesktopSettings {
     pub close_to_tray: bool,
     pub show_tray_icon: bool,
     pub remember_window_state: bool,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AppearanceSettings {
+    pub theme: String,
+    pub accent_color: String,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -870,6 +878,42 @@ pub fn save_desktop_settings_record(
     let value = serde_json::to_string(&settings)
         .map_err(|error| format!("Unable to serialize desktop settings: {error}"))?;
     set_setting_value(&conn, DESKTOP_SETTINGS_KEY, &value)?;
+
+    Ok(settings)
+}
+
+pub fn default_appearance_settings() -> AppearanceSettings {
+    AppearanceSettings {
+        theme: "dark".to_string(),
+        accent_color: "rose".to_string(),
+    }
+}
+
+#[tauri::command]
+pub fn load_appearance_settings(app: AppHandle) -> Result<AppearanceSettings, String> {
+    let conn = open_connection(&app)?;
+    migrate(&conn)?;
+
+    let Some(value) = get_setting_value(&conn, APPEARANCE_SETTINGS_KEY)? else {
+        return Ok(default_appearance_settings());
+    };
+
+    serde_json::from_str::<AppearanceSettings>(&value)
+        .map(normalize_appearance_settings)
+        .map_err(|error| format!("Unable to parse appearance settings: {error}"))
+}
+
+#[tauri::command]
+pub fn save_appearance_settings(
+    app: AppHandle,
+    settings: AppearanceSettings,
+) -> Result<AppearanceSettings, String> {
+    let conn = open_connection(&app)?;
+    migrate(&conn)?;
+    let settings = normalize_appearance_settings(settings);
+    let value = serde_json::to_string(&settings)
+        .map_err(|error| format!("Unable to serialize appearance settings: {error}"))?;
+    set_setting_value(&conn, APPEARANCE_SETTINGS_KEY, &value)?;
 
     Ok(settings)
 }
@@ -1706,6 +1750,21 @@ fn is_lrc_metadata_tag(line: &str) -> bool {
 fn normalize_desktop_settings(mut settings: DesktopSettings) -> DesktopSettings {
     if !settings.show_tray_icon {
         settings.close_to_tray = false;
+    }
+
+    settings
+}
+
+fn normalize_appearance_settings(mut settings: AppearanceSettings) -> AppearanceSettings {
+    if !matches!(settings.theme.as_str(), "dark" | "light" | "system") {
+        settings.theme = "dark".to_string();
+    }
+
+    if !matches!(
+        settings.accent_color.as_str(),
+        "rose" | "violet" | "blue" | "emerald" | "amber"
+    ) {
+        settings.accent_color = "rose".to_string();
     }
 
     settings

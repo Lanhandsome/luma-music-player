@@ -10,7 +10,7 @@ export function Header() {
   return (
     <header className="flex flex-col gap-4 pt-5 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#f04f5f]">Today</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent">Today</p>
         <h2 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl">Discover Music</h2>
       </div>
 

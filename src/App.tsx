@@ -15,14 +15,34 @@ import { usePlayerStore } from './store/playerStore';
 
 export default function App() {
   const loadLibrary = usePlayerStore((state) => state.loadLibrary);
+  const loadAppearanceSettings = usePlayerStore((state) => state.loadAppearanceSettings);
+  const applyTheme = usePlayerStore((state) => state.applyTheme);
   const libraryView = usePlayerStore((state) => state.libraryView);
+  const appearanceTheme = usePlayerStore((state) => state.appearanceTheme);
+  const accentColor = usePlayerStore((state) => state.accentColor);
   const [nowPlayingOpen, setNowPlayingOpen] = useState(false);
 
   useAudioPlayer();
 
   useEffect(() => {
+    applyTheme();
+    void loadAppearanceSettings();
     void loadLibrary();
-  }, [loadLibrary]);
+  }, [applyTheme, loadAppearanceSettings, loadLibrary]);
+
+  useEffect(() => {
+    applyTheme();
+
+    if (appearanceTheme !== 'system' || typeof window === 'undefined' || !window.matchMedia) {
+      return undefined;
+    }
+
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: light)');
+    const handleChange = () => applyTheme();
+
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, [accentColor, appearanceTheme, applyTheme]);
 
   useEffect(() => {
     if (!isTauri()) {
@@ -61,7 +81,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="h-screen overflow-hidden bg-[#f3f4f6] text-zinc-950">
+    <div className="h-screen overflow-hidden bg-app text-app">
       <div className="flex h-full pb-36 lg:pb-28">
         <Sidebar />
 

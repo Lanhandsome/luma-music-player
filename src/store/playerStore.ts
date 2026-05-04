@@ -76,6 +76,15 @@ export type DesktopSettings = {
   rememberWindowState: boolean;
 };
 
+export type AppearanceTheme = 'dark' | 'light' | 'system';
+export type ResolvedTheme = 'dark' | 'light';
+export type AccentColor = 'rose' | 'violet' | 'blue' | 'emerald' | 'amber';
+
+export type AppearanceSettings = {
+  theme: AppearanceTheme;
+  accentColor: AccentColor;
+};
+
 export type LibraryView = 'songs' | 'albums' | 'artists' | 'liked' | 'recent' | 'playlists' | 'settings';
 export type LibrarySortBy = 'addedAt' | 'title' | 'artist' | 'album' | 'duration' | 'playCount' | 'lastPlayedAt';
 export type SortDirection = 'asc' | 'desc';
@@ -89,6 +98,8 @@ export type FolderScanResult = Omit<ScanProgress, 'isScanning' | 'currentPath' |
 type LibrarySettingsRecord = {
   defaultMusicFolder: string | null;
 };
+
+type AppearanceSettingsRecord = Partial<AppearanceSettings>;
 
 type FolderScanResultRecord = Omit<FolderScanResult, 'songs'> & {
   songs: LibrarySongRecord[];
@@ -155,6 +166,9 @@ type PlayerState = {
   libraryStats: LibraryStats | null;
   appDataInfo: AppDataInfo | null;
   desktopSettings: DesktopSettings;
+  appearanceTheme: AppearanceTheme;
+  resolvedTheme: ResolvedTheme;
+  accentColor: AccentColor;
   settingsError: string | null;
   currentLyrics: SongLyrics | null;
   lyricsLoading: boolean;
@@ -189,6 +203,10 @@ type PlayerState = {
   exportLibraryJson: () => Promise<string>;
   loadDesktopSettings: () => Promise<void>;
   updateDesktopSettings: (patch: Partial<DesktopSettings>) => Promise<void>;
+  loadAppearanceSettings: () => Promise<void>;
+  setAppearanceTheme: (theme: AppearanceTheme) => Promise<void>;
+  setAccentColor: (accentColor: AccentColor) => Promise<void>;
+  applyTheme: () => void;
   loadLyricsForSong: (songId: string | null | undefined) => Promise<void>;
   importLyricsForCurrentSong: () => Promise<void>;
   clearLyricsForCurrentSong: () => Promise<void>;
@@ -246,13 +264,21 @@ const playbackStateStorageKey = 'luma-music-player.playback-state';
 const playlistStorageKey = 'luma-music-player.playlists';
 const lyricsStorageKey = 'luma-music-player.lyrics';
 const playbackPreferencesStorageKey = 'luma-music-player.playback-preferences';
+const appearanceStorageKey = 'luma-music-player.appearance';
 const playbackModes: PlaybackMode[] = ['sequence', 'repeat_all', 'repeat_one', 'shuffle'];
+const appearanceThemes: AppearanceTheme[] = ['dark', 'light', 'system'];
+const accentColors: AccentColor[] = ['rose', 'violet', 'blue', 'emerald', 'amber'];
 let playbackStateSaveTimer: ReturnType<typeof setTimeout> | undefined;
 
 const defaultDesktopSettings: DesktopSettings = {
   closeToTray: true,
   showTrayIcon: true,
   rememberWindowState: true,
+};
+
+const defaultAppearanceSettings: AppearanceSettings = {
+  theme: 'dark',
+  accentColor: 'rose',
 };
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
@@ -581,6 +607,62 @@ function normalizePlaybackMode(value: unknown): PlaybackMode {
   return playbackModes.includes(value as PlaybackMode) ? (value as PlaybackMode) : 'sequence';
 }
 
+function normalizeAppearanceTheme(value: unknown): AppearanceTheme {
+  return appearanceThemes.includes(value as AppearanceTheme) ? (value as AppearanceTheme) : defaultAppearanceSettings.theme;
+}
+
+function normalizeAccentColor(value: unknown): AccentColor {
+  return accentColors.includes(value as AccentColor) ? (value as AccentColor) : defaultAppearanceSettings.accentColor;
+}
+
+function normalizeAppearanceSettings(settings: AppearanceSettingsRecord | null | undefined): AppearanceSettings {
+  return {
+    theme: normalizeAppearanceTheme(settings?.theme),
+    accentColor: normalizeAccentColor(settings?.accentColor),
+  };
+}
+
+function resolveAppearanceTheme(theme: AppearanceTheme): ResolvedTheme {
+  if (theme !== 'system' || typeof window === 'undefined' || !window.matchMedia) {
+    return theme === 'light' ? 'light' : 'dark';
+  }
+
+  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+}
+
+function applyDocumentAppearance(theme: AppearanceTheme, accentColor: AccentColor): ResolvedTheme {
+  const resolvedTheme = resolveAppearanceTheme(theme);
+
+  if (typeof document !== 'undefined') {
+    const root = document.documentElement;
+    root.dataset.appearanceTheme = theme;
+    root.dataset.theme = resolvedTheme;
+    root.dataset.accent = accentColor;
+    root.style.colorScheme = resolvedTheme;
+  }
+
+  return resolvedTheme;
+}
+
+function loadLocalAppearanceSettings(): AppearanceSettings {
+  try {
+    const rawValue = localStorage.getItem(appearanceStorageKey);
+    const parsed = rawValue ? (JSON.parse(rawValue) as AppearanceSettingsRecord) : null;
+    return normalizeAppearanceSettings(parsed);
+  } catch (error) {
+    logger.error('Failed to load appearance settings from localStorage', error);
+    return defaultAppearanceSettings;
+  }
+}
+
+function saveLocalAppearanceSettings(settings: AppearanceSettings) {
+  try {
+    localStorage.setItem(appearanceStorageKey, JSON.stringify(settings));
+  } catch (error) {
+    logger.error('Failed to save appearance settings to localStorage', error);
+  }
+}
+
 function normalizeDesktopSettings(settings: Partial<DesktopSettings> | null | undefined): DesktopSettings {
   const normalized = {
     closeToTray: settings?.closeToTray ?? defaultDesktopSettings.closeToTray,
@@ -696,6 +778,11 @@ function exportLocalLibraryJson(state: PlayerState): string {
       restoreProgress: state.restorePlaybackProgress,
     },
     desktopSettings: state.desktopSettings,
+    appearanceSettings: {
+      theme: state.appearanceTheme,
+      resolvedTheme: state.resolvedTheme,
+      accentColor: state.accentColor,
+    },
   };
 
   return JSON.stringify(
@@ -920,6 +1007,9 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   libraryStats: null,
   appDataInfo: null,
   desktopSettings: defaultDesktopSettings,
+  appearanceTheme: defaultAppearanceSettings.theme,
+  resolvedTheme: resolveAppearanceTheme(defaultAppearanceSettings.theme),
+  accentColor: defaultAppearanceSettings.accentColor,
   settingsError: null,
   currentLyrics: null,
   lyricsLoading: false,
@@ -955,6 +1045,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       await get().loadLibraryStats();
       await get().loadAppDataInfo();
       await get().loadDesktopSettings();
+      await get().loadAppearanceSettings();
       await get().restorePlaybackState();
       return;
     }
@@ -978,6 +1069,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       await get().loadLibraryStats();
       await get().loadAppDataInfo();
       await get().loadDesktopSettings();
+      await get().loadAppearanceSettings();
       await get().restorePlaybackState();
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -1329,6 +1421,119 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       logger.error('Failed to update desktop settings', error);
       set({ settingsError: error instanceof Error ? error.message : 'Failed to update desktop settings' });
     }
+  },
+  loadAppearanceSettings: async () => {
+    if (!isTauri()) {
+      const appearanceSettings = loadLocalAppearanceSettings();
+      const resolvedTheme = applyDocumentAppearance(appearanceSettings.theme, appearanceSettings.accentColor);
+      set({
+        appearanceTheme: appearanceSettings.theme,
+        resolvedTheme,
+        accentColor: appearanceSettings.accentColor,
+        settingsError: null,
+      });
+      return;
+    }
+
+    try {
+      const appearanceSettings = normalizeAppearanceSettings(
+        await invoke<AppearanceSettingsRecord>('load_appearance_settings'),
+      );
+      const resolvedTheme = applyDocumentAppearance(appearanceSettings.theme, appearanceSettings.accentColor);
+      set({
+        appearanceTheme: appearanceSettings.theme,
+        resolvedTheme,
+        accentColor: appearanceSettings.accentColor,
+        settingsError: null,
+      });
+    } catch (error) {
+      logger.error('Failed to load appearance settings', error);
+      const appearanceSettings = defaultAppearanceSettings;
+      const resolvedTheme = applyDocumentAppearance(appearanceSettings.theme, appearanceSettings.accentColor);
+      set({
+        appearanceTheme: appearanceSettings.theme,
+        resolvedTheme,
+        accentColor: appearanceSettings.accentColor,
+        settingsError: error instanceof Error ? error.message : 'Failed to load appearance settings',
+      });
+    }
+  },
+  setAppearanceTheme: async (theme) => {
+    const appearanceSettings = normalizeAppearanceSettings({
+      theme,
+      accentColor: get().accentColor,
+    });
+    const resolvedTheme = applyDocumentAppearance(appearanceSettings.theme, appearanceSettings.accentColor);
+    set({
+      appearanceTheme: appearanceSettings.theme,
+      resolvedTheme,
+      accentColor: appearanceSettings.accentColor,
+      settingsError: null,
+    });
+
+    if (!isTauri()) {
+      saveLocalAppearanceSettings(appearanceSettings);
+      return;
+    }
+
+    try {
+      const savedSettings = normalizeAppearanceSettings(
+        await invoke<AppearanceSettingsRecord>('save_appearance_settings', {
+          settings: appearanceSettings,
+        }),
+      );
+      const savedResolvedTheme = applyDocumentAppearance(savedSettings.theme, savedSettings.accentColor);
+      set({
+        appearanceTheme: savedSettings.theme,
+        resolvedTheme: savedResolvedTheme,
+        accentColor: savedSettings.accentColor,
+        settingsError: null,
+      });
+    } catch (error) {
+      logger.error('Failed to save appearance theme', error);
+      set({ settingsError: error instanceof Error ? error.message : 'Failed to save appearance theme' });
+    }
+  },
+  setAccentColor: async (accentColor) => {
+    const appearanceSettings = normalizeAppearanceSettings({
+      theme: get().appearanceTheme,
+      accentColor,
+    });
+    const resolvedTheme = applyDocumentAppearance(appearanceSettings.theme, appearanceSettings.accentColor);
+    set({
+      appearanceTheme: appearanceSettings.theme,
+      resolvedTheme,
+      accentColor: appearanceSettings.accentColor,
+      settingsError: null,
+    });
+
+    if (!isTauri()) {
+      saveLocalAppearanceSettings(appearanceSettings);
+      return;
+    }
+
+    try {
+      const savedSettings = normalizeAppearanceSettings(
+        await invoke<AppearanceSettingsRecord>('save_appearance_settings', {
+          settings: appearanceSettings,
+        }),
+      );
+      const savedResolvedTheme = applyDocumentAppearance(savedSettings.theme, savedSettings.accentColor);
+      set({
+        appearanceTheme: savedSettings.theme,
+        resolvedTheme: savedResolvedTheme,
+        accentColor: savedSettings.accentColor,
+        settingsError: null,
+      });
+    } catch (error) {
+      logger.error('Failed to save accent color', error);
+      set({ settingsError: error instanceof Error ? error.message : 'Failed to save accent color' });
+    }
+  },
+  applyTheme: () => {
+    const state = get();
+    const resolvedTheme = applyDocumentAppearance(state.appearanceTheme, state.accentColor);
+    set({ resolvedTheme });
   },
   loadLyricsForSong: async (songId) => {
     if (!songId) {
