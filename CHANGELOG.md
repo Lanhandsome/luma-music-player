@@ -2,7 +2,16 @@
 
 All notable Luma Music Player releases are recorded here for maintenance, publishing, and rollback reference.
 
-Current stable release: `v0.3.6`
+Current stable release: `v0.3.7`
+
+## v0.3.7 - Lyrics UX Patch
+
+- Improved the Now Playing right-side LyricsPanel synced lyric experience.
+- Kept the current lyric line near the visual center of the fixed-height lyrics window.
+- Made the current lyric line more prominent with stronger text, accent styling, and a subtle indicator.
+- Paused automatic lyric following while the user manually scrolls the lyrics.
+- Added `Back to current line` to restore automatic following and recenter the active lyric.
+- Preserved manual `.lrc` import, the SQLite `lyrics` table structure, playback, queue, scan/import, playlist logic, dependencies, code signing, and auto-update behavior.
 
 ## v0.3.6 - Appearance Theme and Accent Patch
 

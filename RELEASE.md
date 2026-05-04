@@ -12,7 +12,7 @@ Target platform:
 Current release metadata:
 
 - Product name: `Luma Music Player`
-- Version: `0.3.6`
+- Version: `0.3.7`
 - Bundle identifier: `com.luma.musicplayer`
 - Publisher: `Luma Music Player`
 - Windows installer target: NSIS, current-user install mode
@@ -70,25 +70,46 @@ NSIS output location:
 src-tauri/target/release/bundle/nsis/
 ```
 
-Generated installer for version `0.3.6`:
+Generated installer for version `0.3.7`:
 
 ```text
-Luma Music Player_0.3.6_x64-setup.exe
+Luma Music Player_0.3.7_x64-setup.exe
 ```
 
 Current verified artifact:
 
 ```text
-D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.6_x64-setup.exe
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.7_x64-setup.exe
 ```
 
 Artifact details from the local build:
 
 ```text
-Size: 36,614,028 bytes
-SHA256: A503639E82E7573C6FF7E50C1DA3C9262889F002BD7AA371E0D35544BD75A847
+Size: 36,614,903 bytes
+SHA256: D1EC1E93C3691D5B7E2F951E326CC835485D392922F1C58780222F9D654BC19C
 Signature: NotSigned
 ```
+
+## v0.3.7 Lyrics UX Patch Scope
+
+- Now Playing right-side LyricsPanel synchronized lyrics UX patch.
+- Current lyric line is kept near the visual center of the fixed-height lyrics window.
+- Current lyric line has a clearer highlight with stronger text, accent styling, and a subtle left-side indicator.
+- Non-current lyric lines are visually weakened.
+- User manual scrolling pauses automatic lyric following.
+- `Back to current line` recenters the active lyric and restores automatic following.
+- Manual `.lrc` import and SQLite `lyrics` data structure are unchanged.
+- Playback, queue, scan/import, and playlist logic are unchanged.
+- No SQLite schema changes, database reset, dependency upgrades, code signing, auto-update, real music file deletion, or real `.lrc` file deletion are included.
+
+Validation result - 2026-05-04:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check --manifest-path src-tauri/Cargo.toml`: passed.
+- `npm run tauri build`: passed and produced `Luma Music Player_0.3.7_x64-setup.exe`.
+- `docker compose config`: passed.
+- Manual `npm run dev:desktop` LyricsPanel verification passed before the release build.
 
 ## v0.3.6 Appearance Patch Scope
 
@@ -151,7 +172,7 @@ This keeps the installer smaller, but first install on machines without WebView2
 - Code signing is not configured. Windows SmartScreen may warn on first installs.
 - The current build target is NSIS only. MSI can be added later if required.
 - Startup auto-launch is still a disabled Settings placeholder.
-- Online lyric APIs, automatic lyric download, lyric scraping, iOS, cloud sync, and installer auto-update are out of scope for version `0.3.6`.
+- Online lyric APIs, automatic lyric download, lyric scraping, iOS, cloud sync, and installer auto-update are out of scope for version `0.3.7`.
 - If monitor layout changes heavily, a saved window position may need manual reset from SQLite `settings.window_state`.
 - On networks with unstable GitHub access, the first NSIS bundle run may time out while downloading Tauri's NSIS tools. Retrying usually works after the tools are cached under `%LOCALAPPDATA%\tauri\NSIS`.
 

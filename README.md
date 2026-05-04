@@ -1,6 +1,16 @@
 # Luma Music Player
 
-Current release: `v0.3.6` appearance patch.
+Current release: `v0.3.7` lyrics UX patch.
+
+## v0.3.7 Lyrics UX Patch
+
+- Optimizes the Now Playing right-side LyricsPanel synchronized lyrics experience.
+- Keeps the current lyric line near the visual center of the fixed-height lyrics window.
+- Makes the current lyric line clearly highlighted with stronger text, accent styling, and a subtle indicator.
+- Weakens non-current lyric lines so the current line is easier to scan.
+- Pauses automatic lyric following when the user manually scrolls.
+- Adds `Back to current line` to recenter the active lyric and restore automatic following.
+- Does not change manual `.lrc` import, SQLite `lyrics` data structure, playback, queue, scan/import, playlist logic, dependencies, code signing, or auto-update behavior.
 
 ## v0.3.6 Appearance Patch
 
@@ -345,7 +355,7 @@ Web/Demo mode:
 Current Windows release metadata:
 
 - Product name: `Luma Music Player`
-- Version: `0.3.4`
+- Version: `0.3.7`
 - Bundle identifier: `com.luma.musicplayer`
 - Installer target: NSIS 64-bit Windows installer
 - Code signing: not configured yet
@@ -371,7 +381,7 @@ src-tauri/target/release/bundle/nsis/
 The expected filename pattern is:
 
 ```text
-Luma Music Player_0.3.4_x64-setup.exe
+Luma Music Player_0.3.7_x64-setup.exe
 ```
 
 App icon assets are generated from the purple/pink/blue neon moon, vinyl record, and music-note artwork in `src-tauri/icons/source-icon.png`. Regenerate the Windows/Tauri icon set with:
@@ -463,6 +473,7 @@ Lyrics support is local and manual:
 - If a file has no valid timed lines, the panel shows `No timed lyrics found` and can still display plain text.
 - Web/Demo mode stores demo lyrics in browser `localStorage` and does not call Tauri, SQLite, dialog, fs, or persisted-scope APIs.
 - Desktop demo songs are not written to SQLite lyrics to avoid foreign-key errors.
+- Synced lyrics now keep the active line near the visual center, highlight the active line clearly, pause following during manual scrolling, and provide `Back to current line`.
 - Automatic lyric downloads, online lyric APIs, and lyric scraping are intentionally not supported.
 
 ## v0.2.0 Release
@@ -603,13 +614,36 @@ SHA256: 221A0A0FA5D9DA09C55FBE40328212C854B684DA9A14E1B2D44B1FE9961A0454
 Signature: NotSigned
 ```
 
+## v0.3.7 Lyrics UX Patch Release
+
+Version `0.3.7` is a lyrics UX patch for the Now Playing right-side LyricsPanel.
+
+Release contents:
+
+- Keeps the current timed lyric line near the visual center of the fixed-height lyrics window.
+- Makes the active lyric line more obvious with stronger text, accent styling, and a subtle indicator.
+- Weakens non-current lyric lines.
+- Pauses automatic lyric following when the user manually scrolls the lyrics.
+- Adds `Back to current line` to restore automatic following and recenter the active lyric.
+- Preserves manual `.lrc` import, SQLite `lyrics` data structure, playback, queue, scan/import, and playlist logic.
+- Does not change SQLite schema, dependencies, code signing, auto-update behavior, real music files, or real `.lrc` files.
+
+Current v0.3.7 NSIS build:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.7_x64-setup.exe
+Size: 36,614,903 bytes
+SHA256: D1EC1E93C3691D5B7E2F951E326CC835485D392922F1C58780222F9D654BC19C
+Signature: NotSigned
+```
+
 ## Release And Installer Notes
 
-Current stable release: `v0.3.4`.
+Current stable release: `v0.3.7`.
 
 Release records and publishing helpers:
 
-- [CHANGELOG.md](./CHANGELOG.md) records the version history from v0.1.0 through v0.3.4.
+- [CHANGELOG.md](./CHANGELOG.md) records the version history from v0.1.0 through v0.3.7.
 - [RELEASE.md](./RELEASE.md) keeps detailed release build notes and artifact records.
 - [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) lists the required validation, manual install test, SHA256, Git tag, and installer backup steps.
 - [GITHUB_RELEASE_TEMPLATE.md](./GITHUB_RELEASE_TEMPLATE.md) provides the GitHub release note structure.
@@ -617,9 +651,9 @@ Release records and publishing helpers:
 Current Windows installer:
 
 ```text
-D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.4_x64-setup.exe
-Size: 36,608,394 bytes
-SHA256: 221A0A0FA5D9DA09C55FBE40328212C854B684DA9A14E1B2D44B1FE9961A0454
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.7_x64-setup.exe
+Size: 36,614,903 bytes
+SHA256: D1EC1E93C3691D5B7E2F951E326CC835485D392922F1C58780222F9D654BC19C
 Signature: NotSigned
 ```
 

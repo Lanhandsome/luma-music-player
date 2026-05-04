@@ -2,6 +2,57 @@
 
 本文档记录 Windows 桌面端本地音乐导入、metadata 解析、SQLite 持久化、音乐文件夹扫描、missing 同步、persisted-scope 授权恢复，以及重启后播放的验证流程。
 
+## v0.3.7 Lyrics UX Patch Validation
+
+Scope:
+
+- Focused Now Playing right-side LyricsPanel synchronized lyric UX release build.
+- Version numbers are `0.3.7`.
+- No dependency upgrades, playback changes, queue changes, scan/import changes, playlist logic changes, SQLite table structure changes, lyric data-structure changes, database reset, code signing, auto-update, or media-file deletion.
+
+Release artifact:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.7_x64-setup.exe
+Size: 36,614,903 bytes
+SHA256: D1EC1E93C3691D5B7E2F951E326CC835485D392922F1C58780222F9D654BC19C
+Signature: NotSigned
+```
+
+Manual lyrics checks:
+
+1. Now Playing right-side LyricsPanel uses a fixed-height internal scrolling window.
+2. Timed `.lrc` lyrics follow the active line without scrolling on every `timeupdate`.
+3. The active lyric line stays near the visual center of the lyrics window.
+4. The active lyric line is visibly highlighted with stronger text and accent styling.
+5. Non-current lyric lines are weakened.
+6. Dragging the progress slider jumps the active lyric to the matching line and recenters it.
+7. Next/Previous loads lyrics for the new current song and resets the panel position.
+8. Manual scrolling pauses automatic lyric following and does not affect playback.
+9. `Back to current line` recenters the active lyric and restores automatic following.
+10. No timed lyrics still shows static lyrics without synchronized scrolling.
+11. No lyrics still shows the existing empty state.
+12. Dark and Light themes keep lyrics readable.
+
+Required command validation:
+
+```powershell
+npm run typecheck
+npm run build
+cargo check --manifest-path src-tauri/Cargo.toml
+npm run tauri build
+docker compose config
+```
+
+Validation result - 2026-05-04:
+
+- Manual `npm run dev:desktop` LyricsPanel verification: passed before release build.
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check --manifest-path src-tauri/Cargo.toml`: passed.
+- `npm run tauri build`: passed and produced `Luma Music Player_0.3.7_x64-setup.exe`.
+- `docker compose config`: passed.
+
 ## v0.3.4 Icon Refresh Patch Validation
 
 Status: verified and packaged as `v0.3.4`.

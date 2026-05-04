@@ -4,14 +4,28 @@ Last updated: 2026-05-04
 
 ## Current Stable Release
 
-- Current stable version: `v0.3.6`.
-- `v0.3.6` is the latest verified appearance patch release.
-- Release focus: Settings > Appearance support for Dark, Light, System, and accent presets.
-- `v0.3.6` persists Desktop appearance settings through the existing SQLite `settings.appearance_settings` record and uses `localStorage` in Web/Demo mode.
-- `v0.3.6` preserves existing playback, queue, lyrics, scan/import, playlist logic, dependency versions, user media files, and existing SQLite table structures.
-- Current installer: `D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.6_x64-setup.exe`
-- Current installer SHA256: `A503639E82E7573C6FF7E50C1DA3C9262889F002BD7AA371E0D35544BD75A847`
+- Current stable version: `v0.3.7`.
+- `v0.3.7` is the latest verified lyrics UX patch release.
+- Release focus: Now Playing right-side LyricsPanel synced lyric scrolling, current-line highlighting, manual-scroll pause, and `Back to current line`.
+- `v0.3.7` keeps the active lyric line near the visual center of the fixed-height lyrics window.
+- `v0.3.7` preserves manual `.lrc` import, SQLite `lyrics` table structure, playback, queue, scan/import, playlist logic, dependency versions, user media files, and existing SQLite table structures.
+- Current installer: `D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.7_x64-setup.exe`
+- Current installer SHA256: `D1EC1E93C3691D5B7E2F951E326CC835485D392922F1C58780222F9D654BC19C`
 - Signature status: `NotSigned`
+
+## v0.3.7 Lyrics UX Patch Checkpoint
+
+- Status: verified and packaged as `v0.3.7`.
+- Version numbers are `0.3.7`.
+- Scope: Now Playing right-side LyricsPanel synchronized lyric UX only.
+- Current lyric line is auto-scrolled toward the panel visual center using an explicit clamped scroll target.
+- Current lyric line has stronger highlight, accent styling, and a subtle left-side indicator.
+- Non-current lyric lines are visually weakened by distance from the active line.
+- User manual scrolling pauses automatic following; `Back to current line` recenters the active line and restores following.
+- Manual `.lrc` import, `Clear lyrics`, Web/Demo localStorage fallback, and Desktop SQLite lyrics persistence are unchanged.
+- No SQLite table structure changes were made. Existing `songs`, `lyrics`, `playlists`, `playlist_songs`, settings, playback state, real music files, and real `.lrc` files are preserved.
+- Validation on 2026-05-04: `npm run typecheck`, `npm run build`, `cargo check --manifest-path src-tauri/Cargo.toml`, `npm run tauri build`, and `docker compose config` passed. Manual `npm run dev:desktop` LyricsPanel verification passed before release build.
+- Release artifact: `D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.7_x64-setup.exe`, size `36,614,903` bytes, SHA256 `D1EC1E93C3691D5B7E2F951E326CC835485D392922F1C58780222F9D654BC19C`, signature `NotSigned`.
 
 ## v0.3.4 Icon Refresh Checkpoint
 
