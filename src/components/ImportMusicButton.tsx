@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { isTauri } from '@tauri-apps/api/core';
 import { AlertCircle, CheckCircle2, Loader2, Upload } from 'lucide-react';
 import { usePlayerStore } from '../store/playerStore';
@@ -14,6 +14,8 @@ type ImportStatus = {
   message: string;
 };
 
+const IMPORT_STATUS_TIMEOUT_MS = 4500;
+
 export function ImportMusicButton() {
   const saveImportedSongs = usePlayerStore((state) => state.saveImportedSongs);
   const [isImporting, setIsImporting] = useState(false);
@@ -21,6 +23,18 @@ export function ImportMusicButton() {
     tone: 'idle',
     message: '',
   });
+
+  useEffect(() => {
+    if (!status.message) {
+      return undefined;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      setStatus({ tone: 'idle', message: '' });
+    }, IMPORT_STATUS_TIMEOUT_MS);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [status]);
 
   const handleImport = async () => {
     if (!isTauri()) {
@@ -113,7 +127,10 @@ export function ImportMusicButton() {
       </button>
 
       {status.message ? (
-        <div className="absolute right-0 top-12 z-30 flex w-72 items-start gap-2 rounded-2xl border border-zinc-200 bg-white p-3 text-xs text-zinc-600 shadow-soft">
+        <div
+          aria-live="polite"
+          className="absolute right-0 top-12 z-30 flex w-72 items-start gap-2 rounded-2xl border border-zinc-200 bg-white p-3 text-xs text-zinc-600 shadow-soft"
+        >
           <StatusIcon
             className={
               status.tone === 'success'
