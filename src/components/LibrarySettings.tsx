@@ -10,15 +10,15 @@ export function LibrarySettings() {
   const isScanning = usePlayerStore((state) => state.isScanning);
 
   return (
-    <section className="rounded-[24px] bg-white p-4 shadow-sm ring-1 ring-zinc-200/80">
+    <section className="surface-card p-4">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-zinc-400">Library</p>
           <h3 className="text-xl font-semibold text-zinc-950">Music Folder</h3>
           <p className="mt-1 truncate text-sm text-zinc-500">
             {defaultMusicFolder
-                ? defaultMusicFolder
-                : isTauri()
+              ? defaultMusicFolder
+              : isTauri()
                 ? 'No default music folder selected.'
                 : 'Folder scanning is only available in the desktop app.'}
           </p>
@@ -26,7 +26,7 @@ export function LibrarySettings() {
 
         <div className="flex flex-wrap gap-2">
           <button
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-70"
+            className="btn-primary h-10 px-4 text-sm"
             disabled={isScanning}
             onClick={() => void scanLibraryFolder()}
             type="button"
@@ -36,7 +36,7 @@ export function LibrarySettings() {
           </button>
 
           <button
-            className="inline-flex h-10 items-center gap-2 rounded-full border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-700 transition hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn-secondary h-10 px-4 text-sm"
             disabled={isScanning || !defaultMusicFolder}
             onClick={() => void rescanLibrary()}
             type="button"
@@ -46,7 +46,7 @@ export function LibrarySettings() {
           </button>
 
           <button
-            className="inline-flex h-10 items-center gap-2 rounded-full border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-500 transition hover:text-[#b42334] disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn-danger h-10 px-4 text-sm"
             disabled={isScanning || !defaultMusicFolder}
             onClick={() => void clearDefaultMusicFolder()}
             type="button"

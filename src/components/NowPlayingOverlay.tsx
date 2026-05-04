@@ -66,7 +66,7 @@ export function NowPlayingOverlay({ isOpen, onClose }: NowPlayingOverlayProps) {
           src={currentSong.coverUrl}
         />
       ) : null}
-      <div className="pointer-events-none fixed inset-0 bg-[linear-gradient(135deg,rgba(9,9,11,0.96)_0%,rgba(24,24,27,0.88)_48%,rgba(9,9,11,0.98)_100%)]" />
+      <div className="pointer-events-none fixed inset-0 bg-[linear-gradient(135deg,rgba(9,9,11,0.97)_0%,rgba(24,24,27,0.9)_48%,rgba(9,9,11,0.98)_100%)]" />
 
       <div className="relative flex min-h-full flex-col gap-5 px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
         <div className="flex items-center justify-between gap-4">
@@ -75,7 +75,7 @@ export function NowPlayingOverlay({ isOpen, onClose }: NowPlayingOverlayProps) {
           </div>
           <button
             aria-label="Close Now Playing"
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white/72 transition hover:bg-white/16 hover:text-white"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white/72 ring-1 ring-white/10 transition hover:bg-white/16 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35"
             onClick={onClose}
             title="Close"
             type="button"
@@ -86,12 +86,12 @@ export function NowPlayingOverlay({ isOpen, onClose }: NowPlayingOverlayProps) {
 
         {currentSong ? (
           <>
-            <div className="grid flex-1 gap-6 lg:grid-cols-[minmax(260px,0.9fr)_minmax(300px,0.9fr)_minmax(320px,0.85fr)] lg:items-center">
+            <div className="grid flex-1 gap-6 lg:grid-cols-[minmax(240px,0.85fr)_minmax(300px,0.95fr)_minmax(320px,0.9fr)] lg:items-center">
               <div className="flex justify-center lg:justify-start">
                 <img
                   alt={`${currentSong.album} cover`}
                   className={clsx(
-                    'aspect-square w-full max-w-[520px] rounded-[34px] object-cover shadow-2xl ring-1 ring-white/14',
+                    'aspect-square w-full max-w-[460px] rounded-[32px] object-cover shadow-2xl ring-1 ring-white/14',
                     currentSong.missing ? 'grayscale' : '',
                   )}
                   src={currentSong.coverUrl}
@@ -102,7 +102,7 @@ export function NowPlayingOverlay({ isOpen, onClose }: NowPlayingOverlayProps) {
                 <p className="text-sm font-semibold uppercase tracking-[0.18em] text-white/45">
                   {currentSong.source === 'local' ? 'Local Library' : 'Demo Library'}
                 </p>
-                <h2 className="mt-4 break-words text-5xl font-semibold tracking-tight text-white sm:text-6xl lg:text-7xl">
+                <h2 className="mt-4 break-words text-4xl font-semibold tracking-tight text-white sm:text-5xl xl:text-6xl">
                   {currentSong.title}
                 </h2>
                 <p className="mt-5 truncate text-xl font-medium text-white/72">{currentSong.artist}</p>
@@ -121,7 +121,7 @@ export function NowPlayingOverlay({ isOpen, onClose }: NowPlayingOverlayProps) {
                 <div className="mt-8 flex flex-wrap items-center gap-3">
                   <button
                     aria-label={isPlaying ? 'Pause' : 'Play'}
-                    className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-zinc-950 shadow-2xl transition hover:bg-zinc-100"
+                    className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-zinc-950 shadow-2xl transition hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35"
                     onClick={togglePlay}
                     title={isPlaying ? 'Pause' : 'Play'}
                     type="button"
@@ -132,10 +132,10 @@ export function NowPlayingOverlay({ isOpen, onClose }: NowPlayingOverlayProps) {
                   <button
                     aria-label={currentSong.liked ? `Unlike ${currentSong.title}` : `Like ${currentSong.title}`}
                     className={clsx(
-                      'inline-flex h-12 items-center gap-2 rounded-full px-5 text-sm font-semibold transition',
+                      'inline-flex h-12 items-center gap-2 rounded-full px-5 text-sm font-semibold ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30',
                       currentSong.liked
-                        ? 'bg-[#f04f5f]/16 text-[#ff8b99] hover:bg-[#f04f5f]/22'
-                        : 'bg-white/10 text-white/72 hover:bg-white/16 hover:text-white',
+                        ? 'bg-[#f04f5f]/16 text-[#ff8b99] ring-[#f04f5f]/15 hover:bg-[#f04f5f]/22'
+                        : 'bg-white/10 text-white/72 ring-white/10 hover:bg-white/16 hover:text-white',
                     )}
                     onClick={() => void toggleSongLiked(currentSong.id)}
                     title={currentSong.liked ? 'Unlike' : 'Like'}

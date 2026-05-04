@@ -81,7 +81,7 @@ export function LibraryPage() {
       : `${activeSongCount} songs - ${summary.albumCount} albums - ${summary.artistCount} artists`;
 
   return (
-    <section className="rounded-[24px] bg-white p-4 shadow-sm ring-1 ring-zinc-200/80">
+    <section className="surface-card p-4">
       <div className="mb-4 flex flex-col gap-4 px-1 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="text-sm font-semibold text-zinc-400">Library</p>
@@ -98,19 +98,19 @@ export function LibraryPage() {
       </div>
 
       {!libraryLoaded ? (
-        <div className="mb-4 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-500">
+        <div className="mb-4 rounded-2xl border border-zinc-200 bg-zinc-50/80 px-4 py-3 text-sm text-zinc-500">
           Loading local music library...
         </div>
       ) : null}
 
       {libraryError ? (
-        <div className="mb-4 rounded-2xl border border-[#f04f5f]/25 bg-[#f04f5f]/8 px-4 py-3 text-sm text-[#b42334]">
+        <div className="notice-error mb-4 px-4 py-3 text-sm">
           Local music library failed to load: {libraryError}
         </div>
       ) : null}
 
       {libraryLoaded && importedSongs.length === 0 && !searchQuery ? (
-        <div className="mb-4 rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 px-4 py-4">
+        <div className="mb-4 rounded-2xl border border-dashed border-zinc-300/90 bg-zinc-50/80 px-4 py-4">
           <p className="text-sm font-semibold text-zinc-800">No local songs yet</p>
           <p className="mt-1 text-sm text-zinc-500">
             Import audio files or scan a music folder to build your desktop library. Web/Demo mode keeps demo songs available.

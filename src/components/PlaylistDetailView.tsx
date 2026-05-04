@@ -32,7 +32,7 @@ export function PlaylistDetailView() {
       <EmptyState
         action={
           <button
-            className="rounded-full bg-zinc-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800"
+            className="btn-primary px-4 py-2 text-sm"
             onClick={() => void selectPlaylist(null)}
             type="button"
           >
@@ -73,7 +73,7 @@ export function PlaylistDetailView() {
   return (
     <div className="space-y-5">
       <button
-        className="inline-flex h-9 items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 text-sm font-semibold text-zinc-600 transition hover:text-zinc-950"
+        className="btn-secondary h-9 px-3 text-sm"
         onClick={() => void selectPlaylist(null)}
         type="button"
       >
@@ -99,7 +99,7 @@ export function PlaylistDetailView() {
 
         <div className="flex flex-wrap gap-2">
           <button
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-45"
+            className="btn-primary h-11 px-4 text-sm"
             disabled={songs.length === 0}
             onClick={() => void playPlaylist(playlist.id)}
             type="button"
@@ -108,7 +108,7 @@ export function PlaylistDetailView() {
             Play
           </button>
           <button
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-600 transition hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-45"
+            className="btn-secondary h-11 px-4 text-sm"
             disabled={songs.length === 0}
             onClick={() => void clearCurrentPlaylist()}
             type="button"
@@ -117,7 +117,7 @@ export function PlaylistDetailView() {
             Clear
           </button>
           <button
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#f04f5f]/25 bg-white px-4 text-sm font-semibold text-[#b42334] transition hover:bg-[#f04f5f]/8"
+            className="btn-danger h-11 px-4 text-sm"
             onClick={() => void deleteCurrentPlaylist()}
             type="button"
           >
@@ -127,21 +127,21 @@ export function PlaylistDetailView() {
         </div>
       </div>
 
-      <form className="grid gap-3 rounded-2xl bg-zinc-50 p-3 ring-1 ring-zinc-200/80 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_auto]" onSubmit={saveDetails}>
+      <form className="grid gap-3 rounded-2xl border border-zinc-200/70 bg-zinc-50/80 p-3 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_auto]" onSubmit={saveDetails}>
         <input
-          className="h-10 rounded-full border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-900 outline-none transition focus:border-zinc-400"
+          className="field-pill h-10 px-4 text-sm font-semibold text-zinc-900 outline-none"
           onChange={(event) => setName(event.target.value)}
           placeholder="Playlist name"
           value={name}
         />
         <input
-          className="h-10 rounded-full border border-zinc-200 bg-white px-4 text-sm text-zinc-700 outline-none transition focus:border-zinc-400"
+          className="field-pill h-10 px-4 text-sm text-zinc-700 outline-none"
           onChange={(event) => setDescription(event.target.value)}
           placeholder="Description"
           value={description}
         />
         <button
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-45"
+          className="btn-primary h-10 px-4 text-sm"
           disabled={!name.trim()}
           type="submit"
         >

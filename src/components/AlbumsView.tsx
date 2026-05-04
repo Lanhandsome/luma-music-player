@@ -20,7 +20,7 @@ export function AlbumsView({ albums }: AlbumsViewProps) {
         <EmptyState
           action={
             <button
-              className="rounded-full bg-zinc-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800"
+              className="btn-primary px-4 py-2 text-sm"
               onClick={() => selectAlbum(null)}
               type="button"
             >
@@ -44,12 +44,12 @@ export function AlbumsView({ albums }: AlbumsViewProps) {
     <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
       {albums.map((album) => (
         <button
-          className="group min-w-0 rounded-2xl bg-zinc-50 p-3 text-left ring-1 ring-zinc-200/80 transition hover:-translate-y-0.5 hover:bg-white hover:shadow-soft"
+          className="interactive-card group min-w-0 p-3 text-left"
           key={album.album}
           onClick={() => selectAlbum(album.album)}
           type="button"
         >
-          <div className="relative overflow-hidden rounded-[18px]">
+          <div className="relative overflow-hidden rounded-[18px] bg-zinc-100">
             <img
               alt={`${album.album} cover`}
               className="aspect-square w-full object-cover transition duration-300 group-hover:scale-105"

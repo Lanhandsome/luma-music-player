@@ -2,7 +2,15 @@
 
 All notable Luma Music Player releases are recorded here for maintenance, publishing, and rollback reference.
 
-Current stable release: `v0.3.2`
+Current stable release: `v0.3.3`
+
+## v0.3.3 - UI Polish Patch
+
+- Polished visual consistency across Sidebar, Header search, Library views, PlayerBar, Now Playing, Lyrics, Playlists, Settings, Queue, loading states, error states, and empty states.
+- Added shared Tailwind component classes for cards, buttons, field shells, and notices.
+- Unified card, button, input, notice, hover, selected, disabled, and danger states.
+- Preserved the v0.3.2 large-library performance work, v0.3.1 Next/Previous playback resume fix, and v0.3.0 manual `.lrc` lyrics behavior.
+- Did not change playback logic, lyrics logic, queue logic, scan/import logic, playlist data logic, SQLite schema, dependencies, code signing, or auto-update behavior.
 
 ## v0.3.2 - Large Library Performance Patch
 

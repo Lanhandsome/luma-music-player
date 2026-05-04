@@ -24,7 +24,7 @@ export function PlayerBar({ onOpenNowPlaying }: PlayerBarProps) {
 
   if (!currentSong) {
     return (
-      <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-zinc-200/80 bg-white/92 px-3 py-3 shadow-player backdrop-blur-xl sm:px-6">
+      <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-zinc-200/80 bg-white/94 px-3 py-3 shadow-player backdrop-blur-xl sm:px-6">
         <div className="mx-auto grid max-w-[1500px] items-center gap-4 lg:grid-cols-[minmax(220px,1fr)_minmax(320px,1.4fr)_minmax(220px,1fr)]">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-400 shadow-sm">
@@ -109,18 +109,18 @@ export function PlayerBar({ onOpenNowPlaying }: PlayerBarProps) {
   const progressValue = duration > 0 ? Math.min(currentTime, duration) : 0;
 
   return (
-    <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-zinc-200/80 bg-white/92 px-3 py-3 shadow-player backdrop-blur-xl sm:px-6">
+    <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-zinc-200/80 bg-white/94 px-3 py-3 shadow-player backdrop-blur-xl sm:px-6">
       <div className="mx-auto grid max-w-[1500px] items-center gap-4 lg:grid-cols-[minmax(220px,1fr)_minmax(320px,1.4fr)_minmax(220px,1fr)]">
         <button
           aria-label={`Open Now Playing for ${currentSong.title}`}
-          className="flex min-w-0 items-center gap-3 rounded-2xl p-1 text-left transition hover:bg-zinc-100 focus:outline-none focus:ring-2 focus:ring-[#f04f5f]/40"
+          className="group flex min-w-0 items-center gap-3 rounded-2xl p-1 text-left transition hover:bg-zinc-100/85 focus:outline-none focus:ring-2 focus:ring-[#f04f5f]/40"
           onClick={onOpenNowPlaying}
           title="Open Now Playing"
           type="button"
         >
           <img
             alt={`${currentSong.album} cover`}
-            className="h-14 w-14 shrink-0 rounded-2xl object-cover shadow-sm"
+            className="h-14 w-14 shrink-0 rounded-2xl object-cover shadow-sm ring-1 ring-zinc-200/80 transition group-hover:ring-zinc-300"
             src={currentSong.coverUrl}
           />
           <div className="min-w-0">
@@ -136,7 +136,7 @@ export function PlayerBar({ onOpenNowPlaying }: PlayerBarProps) {
             <PlaybackModeButton />
             <button
               aria-label="Previous song"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-950"
+              className="btn-ghost h-10 w-10 px-0 text-zinc-600"
               onClick={playPrevious}
               type="button"
             >
@@ -144,7 +144,7 @@ export function PlayerBar({ onOpenNowPlaying }: PlayerBarProps) {
             </button>
             <button
               aria-label={isPlaying ? 'Pause' : 'Play'}
-              className="flex h-12 w-12 items-center justify-center rounded-full bg-zinc-950 text-white shadow-soft transition hover:bg-zinc-800"
+              className="btn-primary h-12 w-12 px-0"
               onClick={togglePlay}
               type="button"
             >
@@ -152,7 +152,7 @@ export function PlayerBar({ onOpenNowPlaying }: PlayerBarProps) {
             </button>
             <button
               aria-label="Next song"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-950"
+              className="btn-ghost h-10 w-10 px-0 text-zinc-600"
               onClick={() => playNext()}
               type="button"
             >
@@ -179,7 +179,7 @@ export function PlayerBar({ onOpenNowPlaying }: PlayerBarProps) {
         <div className="hidden items-center justify-end gap-3 lg:flex">
           <button
             aria-label={muted ? 'Unmute' : 'Mute'}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-950"
+            className="btn-ghost h-10 w-10 px-0 text-zinc-500"
             onClick={toggleMute}
             type="button"
           >

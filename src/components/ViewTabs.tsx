@@ -17,7 +17,7 @@ export function ViewTabs() {
   const setLibraryView = usePlayerStore((state) => state.setLibraryView);
 
   return (
-    <div className="flex max-w-full overflow-x-auto rounded-full bg-zinc-100 p-1">
+    <div className="flex max-w-full overflow-x-auto rounded-full bg-zinc-100/90 p-1 ring-1 ring-zinc-200/70">
       {tabs.map((tab) => {
         const active = libraryView === tab.value;
         const Icon = tab.icon;
@@ -25,8 +25,8 @@ export function ViewTabs() {
         return (
           <button
             className={clsx(
-              'flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold transition',
-              active ? 'bg-white text-zinc-950 shadow-sm' : 'text-zinc-500 hover:text-zinc-950',
+              'flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f04f5f]/25',
+              active ? 'bg-white text-zinc-950 shadow-sm' : 'text-zinc-500 hover:bg-white/50 hover:text-zinc-950',
             )}
             key={tab.value}
             onClick={() => setLibraryView(tab.value)}

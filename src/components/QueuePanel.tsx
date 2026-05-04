@@ -23,14 +23,14 @@ const QueueRow = memo(function QueueRow({ song, index, active, onSelect, onRemov
     <div
       className={clsx(
         'group grid grid-cols-[44px_1fr_auto] items-center gap-3 rounded-2xl p-2 transition',
-        active ? 'bg-zinc-950 text-white' : 'hover:bg-zinc-100',
-        song.missing && !active ? 'opacity-70' : '',
+        active ? 'bg-zinc-950 text-white shadow-sm ring-1 ring-zinc-900' : 'ring-1 ring-transparent hover:bg-zinc-100/80',
+        song.missing && !active ? 'bg-[#f04f5f]/[0.03] opacity-75' : '',
       )}
     >
       <button className="contents" onClick={() => onSelect(index)} type="button">
         <img
           alt={`${song.album} cover`}
-          className={clsx('h-11 w-11 rounded-xl object-cover', song.missing ? 'grayscale' : '')}
+          className={clsx('h-11 w-11 rounded-xl object-cover shadow-sm ring-1', active ? 'ring-white/20' : 'ring-zinc-200/80', song.missing ? 'grayscale' : '')}
           src={song.coverUrl}
         />
         <span className="min-w-0 text-left">
@@ -105,7 +105,7 @@ export function QueuePanel() {
   }
 
   return (
-    <aside className="hidden h-full w-80 shrink-0 flex-col border-l border-zinc-200/80 bg-white/76 px-4 py-6 backdrop-blur-xl xl:flex">
+    <aside className="hidden h-full w-80 shrink-0 flex-col border-l border-zinc-200/80 bg-white/80 px-4 py-6 backdrop-blur-xl xl:flex">
       <div className="mb-6 flex items-start justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-zinc-400">Current</p>
@@ -113,7 +113,7 @@ export function QueuePanel() {
         </div>
         <button
           aria-label="Clear queue"
-          className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-950"
+          className="btn-ghost h-9 w-9 px-0 text-zinc-400"
           onClick={clearQueue}
           title="Clear queue"
           type="button"
@@ -122,7 +122,7 @@ export function QueuePanel() {
         </button>
       </div>
 
-      <div className="rounded-[24px] bg-zinc-950 p-4 text-white shadow-soft">
+      <div className="rounded-[24px] bg-zinc-950 p-4 text-white shadow-soft ring-1 ring-zinc-900">
         <img
           alt={`${currentSong.album} cover`}
           className={clsx('aspect-square w-full rounded-[20px] object-cover', currentSong.missing ? 'grayscale' : '')}

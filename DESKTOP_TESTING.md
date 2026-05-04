@@ -2,6 +2,48 @@
 
 本文档记录 Windows 桌面端本地音乐导入、metadata 解析、SQLite 持久化、音乐文件夹扫描、missing 同步、persisted-scope 授权恢复，以及重启后播放的验证流程。
 
+## v0.3.3 UI Polish Patch Validation
+
+Status: verified and packaged as `v0.3.3`.
+
+Scope:
+
+- Version numbers are `0.3.3`.
+- No SQLite schema changes, database resets, or user media changes are included.
+- UI polish covers Sidebar, Header search, Songs, Albums, Artists, PlayerBar, Now Playing, Lyrics, Playlists, Settings, Queue, loading states, error states, and empty states.
+- Existing playback, Next/Previous resume behavior, queue behavior, manual `.lrc` lyrics, playlists, scan, and local import flows should remain unchanged.
+- The v0.3.2 large-library performance optimizations, v0.3.1 playback fix, and v0.3.0 lyrics feature are unchanged.
+
+Validation checklist:
+
+- Library page opens normally in desktop and Web/Demo modes.
+- Songs, Albums, Artists, Liked Songs, Recently Played, and Playlists render normally.
+- Search, sorting, and empty/no-results states remain usable.
+- PlayerBar controls remain clickable and visually stable.
+- Now Playing opens/closes normally; controls and Lyrics remain visible at 1280x800 and 1024x680.
+- Lyrics import/clear controls keep their existing behavior; this pass changes only visual state.
+- Settings sections make disabled and danger actions visually clear.
+- Queue panel remains usable with current-song highlighting.
+- Required commands: `npm run typecheck`, `npm run build`, `cargo check --manifest-path src-tauri/Cargo.toml`, and `docker compose config`.
+
+Release artifact:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.3_x64-setup.exe
+Size: 36,553,964 bytes
+SHA256: 2C6FBB3CFF212676267EF86749F307DBC4AE8B3752952AE91511517B059FE93A
+Signature: NotSigned
+```
+
+Validation result - 2026-05-04:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check --manifest-path src-tauri/Cargo.toml`: passed.
+- `npm run tauri build`: passed and produced `Luma Music Player_0.3.3_x64-setup.exe`.
+- `docker compose config`: passed.
+- `npm run tauri -- info`: timed out after a 90-second probe in this shell; recorded as an existing environment probe issue and not treated as a release blocker because the build chain passed.
+
 ## 1. 环境检查
 
 必需组件：

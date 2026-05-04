@@ -103,7 +103,7 @@ export function ImportMusicButton() {
   return (
     <div className="relative flex flex-col items-start gap-2 sm:items-end">
       <button
-        className="inline-flex h-11 items-center gap-2 rounded-full bg-zinc-950 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-70"
+        className="btn-primary h-11 px-4 text-sm"
         disabled={isImporting}
         onClick={handleImport}
         type="button"

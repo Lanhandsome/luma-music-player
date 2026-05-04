@@ -51,7 +51,7 @@ export function AddToPlaylistMenu({ songId, songTitle, active, disabledReason }:
       <button
         aria-label={`Add ${songTitle} to playlist`}
         className={clsx(
-          'flex h-9 w-9 items-center justify-center rounded-full transition disabled:cursor-not-allowed disabled:opacity-45',
+          'flex h-9 w-9 items-center justify-center rounded-full transition disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f04f5f]/25',
           active
             ? 'text-white/72 hover:bg-white/10 hover:text-white'
             : 'text-zinc-400 hover:bg-zinc-200 hover:text-zinc-950',
@@ -65,7 +65,7 @@ export function AddToPlaylistMenu({ songId, songTitle, active, disabledReason }:
       </button>
 
       {open ? (
-        <div className="absolute right-0 top-10 z-30 max-h-64 w-56 overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-1 text-zinc-800 shadow-lg">
+        <div className="absolute right-0 top-10 z-30 max-h-64 w-56 overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-1 text-zinc-800 shadow-soft">
           {playlists.map((playlist) => (
             <button
               className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm transition hover:bg-zinc-100"

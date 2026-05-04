@@ -21,7 +21,7 @@ export function ArtistsView({ artists }: ArtistsViewProps) {
         <EmptyState
           action={
             <button
-              className="rounded-full bg-zinc-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800"
+              className="btn-primary px-4 py-2 text-sm"
               onClick={() => selectArtist(null)}
               type="button"
             >
@@ -45,12 +45,12 @@ export function ArtistsView({ artists }: ArtistsViewProps) {
     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
       {artists.map((artist) => (
         <button
-          className="flex min-w-0 items-center gap-4 rounded-2xl bg-zinc-50 p-4 text-left ring-1 ring-zinc-200/80 transition hover:bg-white hover:shadow-sm"
+          className="interactive-card flex min-w-0 items-center gap-4 p-4 text-left"
           key={artist.artist}
           onClick={() => selectArtist(artist.artist)}
           type="button"
         >
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-zinc-950 text-white">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-zinc-950 text-white shadow-sm">
             <Mic2 size={22} />
           </span>
           <span className="min-w-0 flex-1">

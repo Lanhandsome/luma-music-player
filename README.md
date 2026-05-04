@@ -335,7 +335,7 @@ Web/Demo mode:
 Current Windows release metadata:
 
 - Product name: `Luma Music Player`
-- Version: `0.3.2`
+- Version: `0.3.3`
 - Bundle identifier: `com.luma.musicplayer`
 - Installer target: NSIS 64-bit Windows installer
 - Code signing: not configured yet
@@ -361,7 +361,7 @@ src-tauri/target/release/bundle/nsis/
 The expected filename pattern is:
 
 ```text
-Luma Music Player_0.3.2_x64-setup.exe
+Luma Music Player_0.3.3_x64-setup.exe
 ```
 
 The installer uses a current-user NSIS install and WebView2 download bootstrapper. Installing, uninstalling, deleting playlists, resetting the SQLite library, or removing songs from the app does not delete real music files from the user's disk.
@@ -543,13 +543,35 @@ SHA256: BB95111AEA43B678814780B18617F6A025EFCD6171396542069256826AD6D46B
 Signature: NotSigned
 ```
 
+## v0.3.3 Polish Patch Release
+
+Version `0.3.3` is a UI polish patch for the v0.3.2 large-library performance release.
+
+Release contents:
+
+- Unifies card, button, input, notice, hover, selected, disabled, and danger states.
+- Polishes Sidebar, Header search, Library, PlayerBar, Now Playing, Lyrics, Playlists, Settings, Queue, loading, error, and empty states.
+- Preserves the v0.3.2 large-library performance optimizations.
+- Preserves the v0.3.1 Next/Previous playback resume fix.
+- Preserves the v0.3.0 manual `.lrc` import and synced lyrics behavior.
+- Does not change SQLite schema, playback logic, lyrics logic, queue logic, scan/import logic, playlist logic, dependencies, code signing, or auto-update behavior.
+
+Expected v0.3.3 NSIS build:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.3_x64-setup.exe
+Size: 36,553,964 bytes
+SHA256: 2C6FBB3CFF212676267EF86749F307DBC4AE8B3752952AE91511517B059FE93A
+Signature: NotSigned
+```
+
 ## Release And Installer Notes
 
-Current stable release: `v0.3.2`.
+Current stable release: `v0.3.3`.
 
 Release records and publishing helpers:
 
-- [CHANGELOG.md](./CHANGELOG.md) records the version history from v0.1.0 through v0.3.2.
+- [CHANGELOG.md](./CHANGELOG.md) records the version history from v0.1.0 through v0.3.3.
 - [RELEASE.md](./RELEASE.md) keeps detailed release build notes and artifact records.
 - [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) lists the required validation, manual install test, SHA256, Git tag, and installer backup steps.
 - [GITHUB_RELEASE_TEMPLATE.md](./GITHUB_RELEASE_TEMPLATE.md) provides the GitHub release note structure.
@@ -557,9 +579,9 @@ Release records and publishing helpers:
 Current Windows installer:
 
 ```text
-D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.2_x64-setup.exe
-Size: 36,553,375 bytes
-SHA256: BB95111AEA43B678814780B18617F6A025EFCD6171396542069256826AD6D46B
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.3_x64-setup.exe
+Size: 36,553,964 bytes
+SHA256: 2C6FBB3CFF212676267EF86749F307DBC4AE8B3752952AE91511517B059FE93A
 Signature: NotSigned
 ```
 

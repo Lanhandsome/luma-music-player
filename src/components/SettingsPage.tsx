@@ -37,9 +37,9 @@ const playbackLabels: Record<PlaybackMode, string> = {
 
 function Section({ title, eyebrow, icon: Icon, children }: SectionProps) {
   return (
-    <section className="rounded-[24px] bg-white p-4 shadow-sm ring-1 ring-zinc-200/80">
+    <section className="surface-card p-4">
       <div className="mb-4 flex items-center gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-700">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-700 ring-1 ring-zinc-200/70">
           <Icon size={18} />
         </div>
         <div>
@@ -156,14 +156,14 @@ export function SettingsPage() {
       </div>
 
       {settingsError ? (
-        <div className="flex items-start gap-3 rounded-2xl border border-[#f04f5f]/25 bg-[#f04f5f]/8 px-4 py-3 text-sm text-[#b42334]">
+        <div className="notice-error flex items-start gap-3 px-4 py-3 text-sm">
           <AlertTriangle className="mt-0.5 shrink-0" size={17} />
           <span>{settingsError}</span>
         </div>
       ) : null}
 
       {statusMessage ? (
-        <div className="flex items-start gap-3 rounded-2xl border border-[#2f8f6f]/20 bg-[#2f8f6f]/8 px-4 py-3 text-sm text-[#226c54]">
+        <div className="notice-success flex items-start gap-3 px-4 py-3 text-sm">
           <Check className="mt-0.5 shrink-0" size={17} />
           <span>{statusMessage}</span>
         </div>
@@ -180,7 +180,7 @@ export function SettingsPage() {
           />
           <div className="flex flex-wrap gap-2">
             <button
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn-primary h-10 px-4 text-sm"
               disabled={isScanning || !desktop}
               onClick={() => void scanLibraryFolder()}
               type="button"
@@ -189,7 +189,7 @@ export function SettingsPage() {
               Choose folder
             </button>
             <button
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-700 transition hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn-secondary h-10 px-4 text-sm"
               disabled={isScanning || !desktop || !defaultMusicFolder}
               onClick={() => void rescanLibrary()}
               type="button"
@@ -198,7 +198,7 @@ export function SettingsPage() {
               Rescan
             </button>
             <button
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-500 transition hover:text-[#b42334] disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn-danger h-10 px-4 text-sm"
               disabled={isScanning || !desktop || !defaultMusicFolder}
               onClick={() => void clearDefaultMusicFolder()}
               type="button"
@@ -207,7 +207,7 @@ export function SettingsPage() {
               Clear default
             </button>
             <button
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-700 transition hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn-secondary h-10 px-4 text-sm"
               disabled={!desktop}
               onClick={() => void refreshMissing()}
               type="button"
@@ -218,7 +218,7 @@ export function SettingsPage() {
           </div>
 
           {!desktop ? (
-            <p className="rounded-2xl bg-zinc-50 px-4 py-3 text-sm text-zinc-500">
+            <p className="rounded-2xl border border-zinc-200/70 bg-zinc-50/80 px-4 py-3 text-sm text-zinc-500">
               Web/Demo mode uses mock songs and localStorage. Native folder scanning and SQLite are not called.
             </p>
           ) : null}
@@ -260,7 +260,7 @@ export function SettingsPage() {
                 {(Object.keys(playbackLabels) as PlaybackMode[]).map((mode) => (
                   <button
                     className={clsx(
-                      'h-9 rounded-full px-3 text-sm font-semibold transition',
+                      'h-9 rounded-full px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f04f5f]/25',
                       playbackMode === mode
                         ? 'bg-zinc-950 text-white'
                         : 'border border-zinc-200 bg-white text-zinc-600 hover:text-zinc-950',
@@ -330,14 +330,14 @@ export function SettingsPage() {
                   Dark
                 </button>
                 <button
-                  className="h-9 cursor-not-allowed rounded-full border border-zinc-200 bg-zinc-50 px-3 text-sm font-semibold text-zinc-400"
+                  className="h-9 cursor-not-allowed rounded-full border border-zinc-200/70 bg-zinc-50 px-3 text-sm font-semibold text-zinc-400 opacity-75"
                   disabled
                   type="button"
                 >
                   Light - coming soon
                 </button>
                 <button
-                  className="h-9 cursor-not-allowed rounded-full border border-zinc-200 bg-zinc-50 px-3 text-sm font-semibold text-zinc-400"
+                  className="h-9 cursor-not-allowed rounded-full border border-zinc-200/70 bg-zinc-50 px-3 text-sm font-semibold text-zinc-400 opacity-75"
                   disabled
                   type="button"
                 >
@@ -419,7 +419,7 @@ export function SettingsPage() {
         </div>
         <div className="mt-3 flex flex-wrap gap-2 border-t border-zinc-100 pt-3">
           <button
-            className="inline-flex h-10 cursor-not-allowed items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-4 text-sm font-semibold text-zinc-400"
+            className="inline-flex h-10 cursor-not-allowed items-center gap-2 rounded-full border border-zinc-200/70 bg-zinc-50 px-4 text-sm font-semibold text-zinc-400 opacity-75"
             disabled
             type="button"
           >
@@ -443,7 +443,7 @@ export function SettingsPage() {
           ) : null}
           <div className="flex flex-wrap gap-2">
             <button
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn-primary h-10 px-4 text-sm"
               disabled={isExporting}
               onClick={() => void copyExport()}
               type="button"
@@ -453,7 +453,7 @@ export function SettingsPage() {
             </button>
             {!confirmingReset ? (
               <button
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-[#f04f5f]/30 bg-white px-4 text-sm font-semibold text-[#b42334] transition hover:bg-[#f04f5f]/8"
+                className="btn-danger h-10 px-4 text-sm"
                 onClick={() => setConfirmingReset(true)}
                 type="button"
               >
@@ -462,7 +462,7 @@ export function SettingsPage() {
               </button>
             ) : (
               <button
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-[#b42334] px-4 text-sm font-semibold text-white transition hover:bg-[#971c2b]"
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-[#b42334] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#971c2b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f04f5f]/25"
                 onClick={() => void confirmReset()}
                 type="button"
               >
@@ -472,7 +472,7 @@ export function SettingsPage() {
             )}
             {confirmingReset ? (
               <button
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-600 transition hover:text-zinc-950"
+                className="btn-secondary h-10 px-4 text-sm"
                 onClick={() => setConfirmingReset(false)}
                 type="button"
               >
@@ -491,7 +491,7 @@ export function SettingsPage() {
       </Section>
 
       <Section eyebrow="About" icon={Info} title="About Luma">
-        <SettingRow label="Version" value="0.1.0" />
+        <SettingRow label="Version" value="0.3.3" />
         <SettingRow label="Stack" value="React, Zustand, Tauri, Rust, SQLite, Vite, Tailwind CSS" />
         <SettingRow
           label="Data boundary"

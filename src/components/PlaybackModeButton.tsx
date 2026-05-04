@@ -20,8 +20,10 @@ export function PlaybackModeButton() {
     <button
       aria-label={`Playback mode: ${label}`}
       className={clsx(
-        'hidden h-10 min-w-10 items-center justify-center gap-1 rounded-full px-2 text-xs font-semibold transition sm:flex',
-        active ? 'bg-[#f04f5f]/10 text-[#f04f5f]' : 'text-zinc-400 hover:bg-zinc-100 hover:text-zinc-950',
+        'hidden h-10 min-w-10 items-center justify-center gap-1 rounded-full px-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f04f5f]/25 sm:flex',
+        active
+          ? 'bg-[#f04f5f]/12 text-[#d63d4d] ring-1 ring-[#f04f5f]/15'
+          : 'text-zinc-400 hover:bg-zinc-100 hover:text-zinc-950',
       )}
       onClick={togglePlaybackMode}
       title={label}

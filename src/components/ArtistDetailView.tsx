@@ -15,7 +15,7 @@ export function ArtistDetailView({ artist, onBack }: ArtistDetailViewProps) {
   return (
     <div className="space-y-5">
       <button
-        className="inline-flex h-9 items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 text-sm font-semibold text-zinc-600 transition hover:text-zinc-950"
+        className="btn-secondary h-9 px-3 text-sm"
         onClick={onBack}
         type="button"
       >
@@ -39,7 +39,7 @@ export function ArtistDetailView({ artist, onBack }: ArtistDetailViewProps) {
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {artist.albums.map((album) => (
             <button
-              className="min-w-0 rounded-2xl bg-zinc-50 p-3 text-left ring-1 ring-zinc-200/80 transition hover:bg-white hover:shadow-sm"
+              className="interactive-card min-w-0 p-3 text-left"
               key={album.album}
               onClick={() => selectAlbum(album.album)}
               type="button"

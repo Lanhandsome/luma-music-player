@@ -17,7 +17,7 @@ export function Sidebar() {
   const setLibraryView = usePlayerStore((state) => state.setLibraryView);
 
   return (
-    <aside className="hidden h-full w-64 shrink-0 border-r border-zinc-200/80 bg-white/76 px-4 py-6 backdrop-blur-xl lg:block">
+    <aside className="hidden h-full w-64 shrink-0 border-r border-zinc-200/80 bg-white/80 px-4 py-6 backdrop-blur-xl lg:block">
       <div className="mb-8 flex items-center gap-3 px-2">
         <div className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#f04f5f] text-white shadow-soft">
           <ListMusic size={22} strokeWidth={2.4} />
@@ -37,10 +37,10 @@ export function Sidebar() {
             <button
               key={item.label}
               className={clsx(
-                'flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition',
+                'flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f04f5f]/25',
                 active
-                  ? 'bg-zinc-950 text-white shadow-soft'
-                  : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950',
+                  ? 'bg-zinc-950 text-white shadow-soft ring-1 ring-zinc-900'
+                  : 'text-zinc-500 hover:bg-zinc-100/80 hover:text-zinc-950',
               )}
               onClick={() => setLibraryView(item.view)}
               type="button"
@@ -52,7 +52,7 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div className="mt-8 rounded-2xl bg-zinc-100 p-4">
+      <div className="mt-8 rounded-2xl border border-zinc-200/80 bg-zinc-50 p-4">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400">MVP</p>
         <p className="mt-2 text-sm leading-6 text-zinc-600">
           Desktop library and Web/Demo fallback share one player surface.

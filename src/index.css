@@ -37,6 +37,44 @@
   }
 }
 
+@layer components {
+  .surface-card {
+    @apply rounded-[24px] bg-white shadow-sm ring-1 ring-zinc-200/80;
+  }
+
+  .interactive-card {
+    @apply rounded-[20px] border border-zinc-200/70 bg-white/70 shadow-sm ring-1 ring-transparent transition hover:-translate-y-0.5 hover:border-zinc-300 hover:bg-white hover:shadow-soft;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-zinc-950 font-semibold text-white shadow-sm transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f04f5f]/35;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-zinc-200 bg-white font-semibold text-zinc-700 shadow-sm transition hover:border-zinc-300 hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f04f5f]/25;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full font-semibold text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f04f5f]/25;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-[#f04f5f]/25 bg-white font-semibold text-[#b42334] shadow-sm transition hover:border-[#f04f5f]/35 hover:bg-[#f04f5f]/[0.08] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f04f5f]/25;
+  }
+
+  .field-pill {
+    @apply rounded-full border border-zinc-200 bg-white shadow-sm transition focus-within:border-[#f04f5f]/45 focus-within:ring-4 focus-within:ring-[#f04f5f]/10;
+  }
+
+  .notice-error {
+    @apply rounded-2xl border border-[#f04f5f]/25 bg-[#f04f5f]/[0.08] text-[#b42334];
+  }
+
+  .notice-success {
+    @apply rounded-2xl border border-[#2f8f6f]/20 bg-[#2f8f6f]/[0.08] text-[#226c54];
+  }
+}
+
 @layer utilities {
   .scrollbar-soft {
     scrollbar-color: rgba(113, 113, 122, 0.28) transparent;

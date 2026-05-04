@@ -15,7 +15,7 @@ export function AlbumDetailView({ album, onBack }: AlbumDetailViewProps) {
   return (
     <div className="space-y-5">
       <button
-        className="inline-flex h-9 items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 text-sm font-semibold text-zinc-600 transition hover:text-zinc-950"
+        className="btn-secondary h-9 px-3 text-sm"
         onClick={onBack}
         type="button"
       >
@@ -38,7 +38,7 @@ export function AlbumDetailView({ album, onBack }: AlbumDetailViewProps) {
           </p>
         </div>
         <button
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800"
+          className="btn-primary h-11 px-4 text-sm"
           onClick={() => playAlbum(album.album)}
           type="button"
         >

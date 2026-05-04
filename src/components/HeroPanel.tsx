@@ -13,7 +13,7 @@ export function HeroPanel() {
   const PlayIcon = isPlaying ? Pause : Play;
 
   return (
-    <section className="relative overflow-hidden rounded-[28px] bg-zinc-950 p-5 text-white shadow-soft sm:p-6">
+    <section className="relative overflow-hidden rounded-[28px] bg-zinc-950 p-5 text-white shadow-soft ring-1 ring-zinc-900 sm:p-6">
       <div
         className="absolute inset-0 opacity-80"
         style={{
@@ -27,7 +27,7 @@ export function HeroPanel() {
           <p className="mt-3 text-base text-white/72">{currentSong.artist}</p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <button
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-100"
+              className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-zinc-950 shadow-sm transition hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35"
               onClick={togglePlay}
               type="button"
             >

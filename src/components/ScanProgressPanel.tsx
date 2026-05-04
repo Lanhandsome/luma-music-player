@@ -17,7 +17,7 @@ export function ScanProgressPanel() {
   const StatusIcon = scanError ? AlertCircle : isScanning ? Loader2 : CheckCircle2;
 
   return (
-    <section className="rounded-[24px] bg-white p-4 shadow-sm ring-1 ring-zinc-200/80">
+    <section className="surface-card p-4">
       <div className="flex items-start gap-3">
         <StatusIcon
           className={isScanning ? 'mt-1 shrink-0 animate-spin text-[#2f8f6f]' : scanError ? 'mt-1 shrink-0 text-[#f04f5f]' : 'mt-1 shrink-0 text-[#2f8f6f]'}

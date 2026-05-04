@@ -23,7 +23,7 @@ export function SortDropdown() {
     <div className="flex items-center gap-2">
       <select
         aria-label="Sort by"
-        className="h-10 rounded-full border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-700 outline-none transition hover:border-zinc-300"
+        className="field-pill h-10 px-3 text-sm font-medium text-zinc-700 outline-none"
         onChange={(event) => setSortBy(event.target.value as LibrarySortBy)}
         value={sortBy}
       >
@@ -36,7 +36,7 @@ export function SortDropdown() {
 
       <button
         aria-label={sortDirection === 'asc' ? 'Switch to descending order' : 'Switch to ascending order'}
-        className="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-600 transition hover:text-zinc-950"
+        className="btn-secondary h-10 w-10 px-0 text-zinc-600"
         onClick={() => setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc')}
         type="button"
         title={sortDirection === 'asc' ? 'Ascending' : 'Descending'}

@@ -83,9 +83,9 @@ const SongRow = memo(function SongRow({
   return (
     <div
       className={clsx(
-        'grid grid-cols-[auto_1fr_auto_auto_auto] items-center gap-2 rounded-2xl px-2 py-2 transition md:grid-cols-[32px_44px_minmax(0,1.35fr)_minmax(0,0.85fr)_58px_64px_36px_36px_36px_36px_36px]',
-        active ? 'bg-zinc-950 text-white' : 'text-zinc-700 hover:bg-zinc-100',
-        song.missing && !active ? 'opacity-70' : '',
+        'grid grid-cols-[auto_1fr_auto_auto_auto] items-center gap-2 rounded-2xl px-2 py-2 ring-1 transition md:grid-cols-[32px_44px_minmax(0,1.35fr)_minmax(0,0.85fr)_58px_64px_36px_36px_36px_36px_36px]',
+        active ? 'bg-zinc-950 text-white shadow-sm ring-zinc-900' : 'text-zinc-700 ring-transparent hover:bg-zinc-100/80',
+        song.missing && !active ? 'bg-[#f04f5f]/[0.03] opacity-75' : '',
       )}
     >
       <span className={clsx('hidden text-xs md:block', active ? 'text-white/45' : 'text-zinc-400')}>
@@ -96,7 +96,7 @@ const SongRow = memo(function SongRow({
         aria-label={`${active && isPlaying ? 'Pause' : 'Play'} ${song.title}`}
         className={clsx(
           'flex h-10 w-10 items-center justify-center rounded-full transition',
-          active ? 'bg-white text-zinc-950' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200',
+          active ? 'bg-white text-zinc-950 shadow-sm' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200',
         )}
         onClick={() => onPlay(song.id)}
         type="button"
@@ -107,7 +107,11 @@ const SongRow = memo(function SongRow({
       <div className="flex min-w-0 items-center gap-3">
         <img
           alt={`${song.album} cover`}
-          className={clsx('h-11 w-11 shrink-0 rounded-xl object-cover', song.missing ? 'grayscale' : '')}
+          className={clsx(
+            'h-11 w-11 shrink-0 rounded-xl object-cover shadow-sm ring-1',
+            active ? 'ring-white/20' : 'ring-zinc-200/80',
+            song.missing ? 'grayscale' : '',
+          )}
           src={song.coverUrl}
         />
         <div className="min-w-0">

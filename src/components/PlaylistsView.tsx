@@ -59,21 +59,21 @@ export function PlaylistsView() {
 
   return (
     <div className="space-y-4">
-      <form className="grid gap-3 rounded-2xl bg-zinc-50 p-3 ring-1 ring-zinc-200/80 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_auto]" onSubmit={submitPlaylist}>
+      <form className="grid gap-3 rounded-2xl border border-zinc-200/70 bg-zinc-50/80 p-3 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_auto]" onSubmit={submitPlaylist}>
         <input
-          className="h-10 rounded-full border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-900 outline-none transition focus:border-zinc-400"
+          className="field-pill h-10 px-4 text-sm font-semibold text-zinc-900 outline-none"
           onChange={(event) => setName(event.target.value)}
           placeholder="New playlist"
           value={name}
         />
         <input
-          className="h-10 rounded-full border border-zinc-200 bg-white px-4 text-sm text-zinc-700 outline-none transition focus:border-zinc-400"
+          className="field-pill h-10 px-4 text-sm text-zinc-700 outline-none"
           onChange={(event) => setDescription(event.target.value)}
           placeholder="Description"
           value={description}
         />
         <button
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-45"
+          className="btn-primary h-10 px-4 text-sm"
           disabled={!name.trim()}
           type="submit"
         >
@@ -83,7 +83,7 @@ export function PlaylistsView() {
       </form>
 
       {playlistError ? (
-        <div className="rounded-2xl border border-[#f04f5f]/25 bg-[#f04f5f]/8 px-4 py-3 text-sm text-[#b42334]">
+        <div className="notice-error px-4 py-3 text-sm">
           {playlistError}
         </div>
       ) : null}
@@ -97,7 +97,7 @@ export function PlaylistsView() {
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {filteredPlaylists.map((playlist) => (
             <div
-              className="min-w-0 rounded-2xl bg-zinc-50 p-3 ring-1 ring-zinc-200/80 transition hover:bg-white hover:shadow-sm"
+              className="interactive-card min-w-0 p-3"
               key={playlist.id}
             >
               <div className="flex gap-3">
@@ -122,7 +122,7 @@ export function PlaylistsView() {
                 <span className="text-xs font-semibold text-zinc-400">{playlist.songCount} songs</span>
                 <div className="flex items-center gap-1">
                   <button
-                    className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-200 hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-45"
+                    className="btn-ghost h-9 w-9 px-0 text-zinc-500"
                     disabled={playlist.songCount === 0}
                     onClick={() => void playPlaylist(playlist.id)}
                     title="Play"
@@ -131,14 +131,14 @@ export function PlaylistsView() {
                     <Play size={16} fill="currentColor" />
                   </button>
                   <button
-                    className="rounded-full bg-zinc-950 px-3 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800"
+                    className="btn-primary px-3 py-2 text-xs"
                     onClick={() => void selectPlaylist(playlist.id)}
                     type="button"
                   >
                     Open
                   </button>
                   <button
-                    className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-400 transition hover:bg-[#f04f5f]/10 hover:text-[#b42334]"
+                    className="btn-danger h-9 w-9 border-0 bg-transparent px-0 text-zinc-400 shadow-none"
                     onClick={() => confirmDeletePlaylist(playlist.id, playlist.name)}
                     title="Delete"
                     type="button"

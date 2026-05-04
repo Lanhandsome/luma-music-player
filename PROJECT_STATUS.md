@@ -4,14 +4,23 @@ Last updated: 2026-05-04
 
 ## Current Stable Release
 
-- Current stable version: `v0.3.2`.
-- `v0.3.2` is the latest verified patch release.
-- Release focus: large-library performance cleanup for Albums/Artists aggregation, virtual list scrolling, and compatible SQLite indexes.
-- `v0.3.2` preserves the v0.3.1 Next/Previous playback resume fix and the v0.3.0 manual `.lrc` import and synced lyrics behavior.
-- `v0.3.2` does not change existing SQLite table structures; it only keeps compatible indexes created with `CREATE INDEX IF NOT EXISTS`.
-- Current installer: `D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.2_x64-setup.exe`
-- Current installer SHA256: `BB95111AEA43B678814780B18617F6A025EFCD6171396542069256826AD6D46B`
+- Current stable version: `v0.3.3`.
+- `v0.3.3` is the latest verified polish patch release.
+- Release focus: UI polish for cards, buttons, inputs, notices, hover, selected, disabled, and danger states across the desktop experience.
+- `v0.3.3` preserves the v0.3.2 large-library performance cleanup, the v0.3.1 Next/Previous playback resume fix, and the v0.3.0 manual `.lrc` import and synced lyrics behavior.
+- `v0.3.3` does not change existing SQLite table structures.
+- Current installer: `D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.3_x64-setup.exe`
+- Current installer SHA256: `2C6FBB3CFF212676267EF86749F307DBC4AE8B3752952AE91511517B059FE93A`
 - Signature status: `NotSigned`
+
+## v0.3.3 UI Polish Checkpoint
+
+- Status: verified and packaged as `v0.3.3`.
+- Version numbers are `0.3.3`.
+- Scope: visual consistency and interaction polish for Sidebar, Header search, Library views, PlayerBar, Now Playing, Lyrics, Playlists, Settings, Queue, loading states, error states, and empty states.
+- Shared Tailwind component classes were added for cards, buttons, fields, and notices to keep small UI elements consistent.
+- Business logic is intentionally unchanged: no playback queue changes, no lyrics behavior changes, no scan/import logic changes, and no playlist data changes.
+- SQLite schema and user data are unchanged in this UI polish patch.
 
 Release management docs:
 

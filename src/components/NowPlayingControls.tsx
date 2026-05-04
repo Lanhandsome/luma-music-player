@@ -48,10 +48,10 @@ export function NowPlayingControls() {
           <button
             aria-label={`Playback mode: ${playbackModeLabel}`}
             className={clsx(
-              'inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold transition',
+              'inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30',
               playbackMode === 'sequence'
-                ? 'bg-white/10 text-white/68 hover:bg-white/14 hover:text-white'
-                : 'bg-[#f04f5f]/16 text-[#ff8b99] hover:bg-[#f04f5f]/22',
+                ? 'bg-white/10 text-white/68 ring-white/10 hover:bg-white/14 hover:text-white'
+                : 'bg-[#f04f5f]/16 text-[#ff8b99] ring-[#f04f5f]/15 hover:bg-[#f04f5f]/22',
             )}
             onClick={togglePlaybackMode}
             title={playbackModeLabel}
@@ -64,10 +64,10 @@ export function NowPlayingControls() {
           <button
             aria-label={currentSong.liked ? `Unlike ${currentSong.title}` : `Like ${currentSong.title}`}
             className={clsx(
-              'inline-flex h-11 w-11 items-center justify-center rounded-full transition',
+              'inline-flex h-11 w-11 items-center justify-center rounded-full ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30',
               currentSong.liked
-                ? 'bg-[#f04f5f]/16 text-[#ff8b99] hover:bg-[#f04f5f]/22'
-                : 'bg-white/10 text-white/68 hover:bg-white/14 hover:text-white',
+                ? 'bg-[#f04f5f]/16 text-[#ff8b99] ring-[#f04f5f]/15 hover:bg-[#f04f5f]/22'
+                : 'bg-white/10 text-white/68 ring-white/10 hover:bg-white/14 hover:text-white',
             )}
             onClick={() => void toggleSongLiked(currentSong.id)}
             title={currentSong.liked ? 'Unlike' : 'Like'}
@@ -81,7 +81,7 @@ export function NowPlayingControls() {
           <div className="mb-3 flex items-center justify-center gap-4">
             <button
               aria-label="Previous song"
-              className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white/78 transition hover:bg-white/16 hover:text-white"
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white/78 ring-1 ring-white/10 transition hover:bg-white/16 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
               onClick={playPrevious}
               title="Previous song"
               type="button"
@@ -90,7 +90,7 @@ export function NowPlayingControls() {
             </button>
             <button
               aria-label={isPlaying ? 'Pause' : 'Play'}
-              className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-zinc-950 shadow-2xl transition hover:bg-zinc-100"
+              className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-zinc-950 shadow-2xl transition hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35"
               onClick={togglePlay}
               title={isPlaying ? 'Pause' : 'Play'}
               type="button"
@@ -99,7 +99,7 @@ export function NowPlayingControls() {
             </button>
             <button
               aria-label="Next song"
-              className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white/78 transition hover:bg-white/16 hover:text-white"
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white/78 ring-1 ring-white/10 transition hover:bg-white/16 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
               onClick={() => playNext()}
               title="Next song"
               type="button"
@@ -127,7 +127,7 @@ export function NowPlayingControls() {
         <div className="flex items-center justify-start gap-3 lg:justify-end">
           <button
             aria-label={muted ? 'Unmute' : 'Mute'}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white/68 transition hover:bg-white/14 hover:text-white"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white/68 ring-1 ring-white/10 transition hover:bg-white/14 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
             onClick={toggleMute}
             title={muted ? 'Unmute' : 'Mute'}
             type="button"

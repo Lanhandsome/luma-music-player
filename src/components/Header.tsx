@@ -21,14 +21,14 @@ export function Header() {
 
         <button
           aria-label="Notifications"
-          className="hidden h-11 w-11 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-500 shadow-sm transition hover:text-zinc-950 sm:flex"
+          className="btn-secondary hidden h-11 w-11 px-0 text-zinc-500 sm:flex"
           type="button"
         >
           <Bell size={18} />
         </button>
         <button
           aria-label="Settings"
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-500 shadow-sm transition hover:text-zinc-950"
+          className="btn-secondary h-11 w-11 px-0 text-zinc-500"
           onClick={() => setLibraryView('settings')}
           title="Settings"
           type="button"
