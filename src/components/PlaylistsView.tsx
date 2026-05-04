@@ -4,6 +4,11 @@ import { EmptyState } from './EmptyState';
 import { PlaylistDetailView } from './PlaylistDetailView';
 import { usePlayerStore } from '../store/playerStore';
 
+type PlaylistNotice = {
+  type: 'success' | 'error';
+  message: string;
+};
+
 export function PlaylistsView() {
   const playlists = usePlayerStore((state) => state.playlists);
   const selectedPlaylistId = usePlayerStore((state) => state.selectedPlaylistId);
@@ -14,12 +19,34 @@ export function PlaylistsView() {
   const deletePlaylist = usePlayerStore((state) => state.deletePlaylist);
   const selectPlaylist = usePlayerStore((state) => state.selectPlaylist);
   const playPlaylist = usePlayerStore((state) => state.playPlaylist);
+  const clearPlaylistError = usePlayerStore((state) => state.clearPlaylistError);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [deletingPlaylistId, setDeletingPlaylistId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<PlaylistNotice | null>(null);
 
   useEffect(() => {
     void loadPlaylists();
   }, [loadPlaylists]);
+
+  useEffect(() => {
+    if (playlistError) {
+      setNotice({ type: 'error', message: playlistError });
+    }
+  }, [playlistError]);
+
+  useEffect(() => {
+    if (!notice) {
+      return;
+    }
+
+    const timeout = window.setTimeout(() => {
+      setNotice(null);
+      clearPlaylistError();
+    }, 4000);
+    return () => window.clearTimeout(timeout);
+  }, [clearPlaylistError, notice]);
 
   const filteredPlaylists = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLocaleLowerCase();
@@ -33,64 +60,94 @@ export function PlaylistsView() {
     );
   }, [playlists, searchQuery]);
 
+  const noticeNode = notice ? (
+    <div className={notice.type === 'error' ? 'notice-error px-4 py-3 text-sm' : 'notice-success px-4 py-3 text-sm'}>
+      {notice.message}
+    </div>
+  ) : null;
+
   if (selectedPlaylistId) {
-    return <PlaylistDetailView />;
+    return (
+      <div className="space-y-4">
+        {noticeNode}
+        <PlaylistDetailView onNotice={setNotice} />
+      </div>
+    );
   }
 
   const submitPlaylist = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const playlist = await createPlaylist(name, description);
+    clearPlaylistError();
+    setCreating(true);
 
-    if (playlist) {
-      setName('');
-      setDescription('');
+    try {
+      const playlist = await createPlaylist(name, description);
+
+      if (playlist) {
+        setName('');
+        setDescription('');
+        setNotice({ type: 'success', message: 'Playlist created' });
+      }
+    } finally {
+      setCreating(false);
     }
   };
 
-  const confirmDeletePlaylist = (playlistId: string, playlistName: string) => {
+  const confirmDeletePlaylist = async (playlistId: string, playlistName: string) => {
     const confirmed = window.confirm(
       `Delete "${playlistName}"? This removes the playlist only. It will not delete songs or real music files from disk.`,
     );
 
     if (confirmed) {
-      void deletePlaylist(playlistId);
+      clearPlaylistError();
+      setDeletingPlaylistId(playlistId);
+      const deleted = await deletePlaylist(playlistId);
+      setDeletingPlaylistId(null);
+
+      if (deleted) {
+        setNotice({ type: 'success', message: 'Playlist deleted' });
+      } else if (!usePlayerStore.getState().playlistError) {
+        setNotice({ type: 'error', message: 'Playlist was not deleted' });
+      }
     }
   };
 
   return (
     <div className="space-y-4">
       <form className="grid gap-3 rounded-2xl border border-zinc-200/70 bg-zinc-50/80 p-3 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_auto]" onSubmit={submitPlaylist}>
-        <input
-          className="field-pill h-10 px-4 text-sm font-semibold text-zinc-900 outline-none"
-          onChange={(event) => setName(event.target.value)}
-          placeholder="New playlist"
-          value={name}
-        />
-        <input
-          className="field-pill h-10 px-4 text-sm text-zinc-700 outline-none"
-          onChange={(event) => setDescription(event.target.value)}
-          placeholder="Description"
-          value={description}
-        />
+        <label className="space-y-1">
+          <span className="px-1 text-xs font-semibold text-zinc-500">Playlist name</span>
+          <input
+            className="field-pill h-10 w-full px-4 text-sm font-semibold text-zinc-900 outline-none"
+            onChange={(event) => setName(event.target.value)}
+            placeholder="New playlist"
+            value={name}
+          />
+        </label>
+        <label className="space-y-1">
+          <span className="px-1 text-xs font-semibold text-zinc-500">Description</span>
+          <input
+            className="field-pill h-10 w-full px-4 text-sm text-zinc-700 outline-none"
+            onChange={(event) => setDescription(event.target.value)}
+            placeholder="Optional"
+            value={description}
+          />
+        </label>
         <button
-          className="btn-primary h-10 px-4 text-sm"
-          disabled={!name.trim()}
+          className="btn-primary h-10 px-4 text-sm md:self-end"
+          disabled={!name.trim() || creating}
           type="submit"
         >
           <Plus size={16} />
-          Create
+          {creating ? 'Creating...' : 'Create'}
         </button>
       </form>
 
-      {playlistError ? (
-        <div className="notice-error px-4 py-3 text-sm">
-          {playlistError}
-        </div>
-      ) : null}
+      {noticeNode}
 
       {filteredPlaylists.length === 0 ? (
         <EmptyState
-          description={playlists.length === 0 ? 'Create a playlist, then add songs from the song row menu.' : 'No playlist matches the current search.'}
+          description={playlists.length === 0 ? 'Create a playlist, then add songs from Songs, Albums, or Artists.' : 'No playlist matches the current search.'}
           title={playlists.length === 0 ? 'No playlists yet' : 'No matching playlists'}
         />
       ) : (
@@ -139,7 +196,8 @@ export function PlaylistsView() {
                   </button>
                   <button
                     className="btn-danger h-9 w-9 border-0 bg-transparent px-0 text-zinc-400 shadow-none"
-                    onClick={() => confirmDeletePlaylist(playlist.id, playlist.name)}
+                    disabled={deletingPlaylistId === playlist.id}
+                    onClick={() => void confirmDeletePlaylist(playlist.id, playlist.name)}
                     title="Delete"
                     type="button"
                   >

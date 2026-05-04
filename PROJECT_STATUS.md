@@ -22,6 +22,18 @@ Last updated: 2026-05-04
 - The icon can be regenerated with `python scripts/generate-icons.py`.
 - Business logic is intentionally unchanged: no playback, queue, lyrics, scan/import, playlist, or SQLite schema changes.
 
+## Playlist Management Fix Checkpoint
+
+- Status: implemented in the current working tree; not packaged and no version bump has been made.
+- Scope: Playlists page create/edit/delete feedback, duplicate-name prevention, playlist detail metadata display, and Add to Playlist result handling.
+- Creating a playlist trims the name, blocks empty names, blocks duplicate names case-insensitively, clears the form on success, selects the new playlist detail, and shows `Playlist created` briefly.
+- Playlist detail supports editing name/description, shows song count, total duration, created/updated timestamps, disables Play for empty playlists, and confirms delete/clear before changing playlist data.
+- Add to Playlist now waits for the store/Tauri result before showing success, reports `Already in playlist` for duplicates, and reports failures without a false `Added` state.
+- Desktop mode playlists are SQLite-backed and accept only local songs already present in the SQLite `songs` table; Demo/mock songs show a clear desktop-only playlist limitation instead of calling the SQLite add command.
+- Web/Demo mode does not call Tauri APIs for playlists; Demo songs can be added to the browser `localStorage` playlist fallback and duplicate links are skipped.
+- No SQLite table structure changes were made. Existing `songs`, `lyrics`, `playlists`, `playlist_songs`, settings, playback state, real music files, and real `.lrc` files are preserved.
+- Validation on 2026-05-04: `npm run typecheck`, `npm run build`, `cargo check --manifest-path src-tauri/Cargo.toml`, and `docker compose config` passed. Web/Demo headless Chrome CDP smoke passed for create, duplicate-name blocking, add, duplicate add, edit, clear, empty-play disabled state, delete, playlist playback, and localStorage fallback.
+
 ## v0.3.3 UI Polish Checkpoint
 
 - Status: verified and packaged as `v0.3.3`.

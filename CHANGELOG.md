@@ -4,6 +4,13 @@ All notable Luma Music Player releases are recorded here for maintenance, publis
 
 Current stable release: `v0.3.4`
 
+## Unreleased - Playlist Management Fix
+
+- Improved Playlists creation with trimmed names, required-name blocking, duplicate-name blocking, loading state, immediate detail navigation, and short-lived success/error feedback.
+- Improved playlist detail management with editable name/description, created/updated metadata display, empty-playlist guidance, disabled empty Play action, and confirmed delete/clear actions.
+- Fixed Add to Playlist feedback so it waits for the store/command result before reporting success, shows `Already in playlist` for duplicates, and shows a clear desktop-only message for Demo songs.
+- Preserved existing playback, lyrics, scan/import logic, dependencies, version metadata, SQLite table structures, and user media files.
+
 ## v0.3.4 - Icon Refresh Patch
 
 - Replaced the app icon with the new purple/pink/blue neon moon, vinyl record, and music-note artwork.

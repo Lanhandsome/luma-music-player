@@ -37,6 +37,13 @@ export type PlaylistSong = Song & {
   sortOrder: number;
 };
 
+export type AddSongToPlaylistResult = {
+  ok: boolean;
+  status: 'added' | 'already_exists' | 'error';
+  message: string;
+  playlist?: Playlist;
+};
+
 export type ScanProgress = {
   isScanning: boolean;
   folderPath: string | null;
@@ -190,10 +197,11 @@ type PlayerState = {
   updatePlaylist: (playlistId: string, patch: Partial<Pick<Playlist, 'name' | 'description' | 'coverUrl'>>) => Promise<Playlist | null>;
   deletePlaylist: (playlistId: string) => Promise<boolean>;
   selectPlaylist: (playlistId: string | null) => Promise<void>;
-  addSongToPlaylist: (playlistId: string, songId: string) => Promise<void>;
+  addSongToPlaylist: (playlistId: string, songId: string) => Promise<AddSongToPlaylistResult>;
   removeSongFromPlaylist: (playlistId: string, songId: string) => Promise<void>;
   clearPlaylist: (playlistId: string) => Promise<void>;
   playPlaylist: (playlistId?: string) => Promise<void>;
+  clearPlaylistError: () => void;
   removeSongFromLibrary: (songId: string) => Promise<boolean>;
   markSongMissing: (songId: string, missing?: boolean) => Promise<void>;
   toggleSongLiked: (songId: string) => Promise<void>;
@@ -491,6 +499,23 @@ function updatePlaylistList(playlists: Playlist[], playlist: Playlist): Playlist
     : [normalizedPlaylist, ...playlists];
 
   return nextPlaylists.sort((left, right) => Date.parse(right.updatedAt) - Date.parse(left.updatedAt));
+}
+
+function hasPlaylistName(playlists: Playlist[], name: string, excludePlaylistId?: string): boolean {
+  const normalizedName = name.trim().toLocaleLowerCase();
+
+  return playlists.some(
+    (playlist) =>
+      playlist.id !== excludePlaylistId && playlist.name.trim().toLocaleLowerCase() === normalizedName,
+  );
+}
+
+function playlistAddResultError(message: string): AddSongToPlaylistResult {
+  return {
+    ok: false,
+    status: 'error',
+    message,
+  };
 }
 
 function isPlayable(song: Song | undefined): boolean {
@@ -1513,6 +1538,11 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
 
     if (!isTauri()) {
       const storage = loadLocalPlaylistStorage();
+      if (hasPlaylistName(storage.playlists, trimmedName)) {
+        set({ playlistError: 'A playlist with this name already exists' });
+        return null;
+      }
+
       const now = new Date().toISOString();
       const playlist = normalizePlaylist({
         id: `playlist-${Date.now()}`,
@@ -1536,6 +1566,11 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       });
       void get().loadLibraryStats();
       return playlist;
+    }
+
+    if (hasPlaylistName(get().playlists, trimmedName)) {
+      set({ playlistError: 'A playlist with this name already exists' });
+      return null;
     }
 
     try {
@@ -1571,6 +1606,11 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
 
     if (!isTauri()) {
       const storage = loadLocalPlaylistStorage();
+      if (name && hasPlaylistName(storage.playlists, name, playlistId)) {
+        set({ playlistError: 'A playlist with this name already exists' });
+        return null;
+      }
+
       const now = new Date().toISOString();
       let updatedPlaylist: Playlist | null = null;
       const playlists = storage.playlists.map((playlist) => {
@@ -1598,6 +1638,11 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       saveLocalPlaylistStorage(nextStorage);
       set({ playlists, playlistError: null });
       return updatedPlaylist;
+    }
+
+    if (name && hasPlaylistName(get().playlists, name, playlistId)) {
+      set({ playlistError: 'A playlist with this name already exists' });
+      return null;
     }
 
     try {
@@ -1695,24 +1740,38 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   },
   addSongToPlaylist: async (playlistId, songId) => {
     const song = get().songs.find((item) => item.id === songId);
+    const targetPlaylist = get().playlists.find((playlist) => playlist.id === playlistId);
+
+    if (!targetPlaylist) {
+      const message = 'Playlist not found';
+      set({ playlistError: message });
+      return playlistAddResultError(message);
+    }
 
     if (isTauri() && (!song || song.source !== 'local')) {
-      set({ playlistError: 'Desktop playlists support local library songs only' });
-      return;
+      const message = 'Demo songs cannot be added to desktop playlists. Add local library songs instead.';
+      set({ playlistError: message });
+      return playlistAddResultError(message);
     }
 
     if (!isTauri()) {
       const storage = loadLocalPlaylistStorage();
 
       if (!song) {
-        set({ playlistError: 'Song not found' });
-        return;
+        const message = 'Song not found';
+        set({ playlistError: message });
+        return playlistAddResultError(message);
       }
 
       const currentSongs = storage.playlistSongs[playlistId] ?? [];
       if (currentSongs.some((entry) => entry.songId === songId)) {
-        await get().selectPlaylist(get().selectedPlaylistId);
-        return;
+        set({ playlistError: null });
+        return {
+          ok: true,
+          status: 'already_exists',
+          message: 'Already in playlist',
+          playlist: targetPlaylist,
+        };
       }
 
       const now = new Date().toISOString();
@@ -1746,24 +1805,62 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
             : state.selectedPlaylistSongs,
         playlistError: null,
       }));
-      return;
+      return {
+        ok: true,
+        status: 'added',
+        message: 'Added to playlist',
+        playlist: playlists.find((playlist) => playlist.id === playlistId) ?? targetPlaylist,
+      };
     }
 
     try {
+      const currentDetail = await invoke<PlaylistDetailRecord | null>('get_playlist_detail', { id: playlistId });
+
+      if (!currentDetail) {
+        const message = 'Playlist not found';
+        set({ playlistError: message });
+        return playlistAddResultError(message);
+      }
+
+      const currentPlaylistDetail = normalizePlaylistDetail(currentDetail);
+      if (currentPlaylistDetail.songs.some((playlistSong) => playlistSong.id === songId)) {
+        set((state) => ({
+          playlists: updatePlaylistList(state.playlists, currentPlaylistDetail.playlist),
+          selectedPlaylistSongs:
+            state.selectedPlaylistId === playlistId ? currentPlaylistDetail.songs : state.selectedPlaylistSongs,
+          playlistError: null,
+        }));
+        return {
+          ok: true,
+          status: 'already_exists',
+          message: 'Already in playlist',
+          playlist: currentPlaylistDetail.playlist,
+        };
+      }
+
       const detail = normalizePlaylistDetail(
         await invoke<PlaylistDetailRecord>('add_song_to_playlist', {
           playlistId,
           songId,
         }),
       );
+      const status = detail.songs.length > currentPlaylistDetail.songs.length ? 'added' : 'already_exists';
       set((state) => ({
         playlists: updatePlaylistList(state.playlists, detail.playlist),
         selectedPlaylistSongs: state.selectedPlaylistId === playlistId ? detail.songs : state.selectedPlaylistSongs,
         playlistError: null,
       }));
+      return {
+        ok: true,
+        status,
+        message: status === 'added' ? 'Added to playlist' : 'Already in playlist',
+        playlist: detail.playlist,
+      };
     } catch (error) {
       logger.error('Failed to add song to playlist', error);
-      set({ playlistError: error instanceof Error ? error.message : 'Failed to add song to playlist' });
+      const message = error instanceof Error ? error.message : 'Failed to add song to playlist';
+      set({ playlistError: message });
+      return playlistAddResultError(message);
     }
   },
   removeSongFromPlaylist: async (playlistId, songId) => {
@@ -1889,6 +1986,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     );
     schedulePlaybackStateSave(get);
   },
+  clearPlaylistError: () => set({ playlistError: null }),
   removeSongFromLibrary: async (songId) => {
     if (!isTauri()) {
       return false;

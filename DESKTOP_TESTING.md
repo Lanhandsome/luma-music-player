@@ -40,6 +40,47 @@ Validation result - 2026-05-04:
 - `docker compose config`: passed.
 - Release exe / NSIS installer icon extraction: passed; both extracted icons match the new purple/pink/blue neon icon.
 
+## Playlist Management Fix Validation
+
+Scope:
+
+- Focused Playlists create/edit/delete and Add to Playlist interaction fix.
+- No dependency upgrades, version bump, packaging, playback-core changes, lyrics changes, scan/import changes, SQLite schema changes, database reset, or media-file deletion.
+
+Manual playlist checks:
+
+1. Empty playlist name keeps `Create` disabled.
+2. Whitespace around playlist names is trimmed before create/update.
+3. Duplicate playlist names are blocked with `A playlist with this name already exists`.
+4. Successful create clears the form, immediately selects the new playlist detail, and briefly shows `Playlist created`.
+5. Playlist detail shows name, description, song count, total duration, created timestamp, and updated timestamp.
+6. Empty playlist detail shows guidance to add songs from Songs, Albums, or Artists, and the Play button is disabled.
+7. Edit name/description saves through the store and briefly shows `Playlist updated`.
+8. Delete and Clear require confirmation and do not delete real music files.
+9. Add to Playlist waits for the store/Tauri result before displaying success or failure.
+10. Re-adding the same song shows `Already in playlist` and does not duplicate playlist rows.
+11. Desktop mode rejects Demo/mock songs with a clear desktop-only playlist limitation before the SQLite add command.
+12. Web/Demo mode keeps using `localStorage`; Demo songs can be added there and duplicate links are skipped.
+
+Required command validation:
+
+```powershell
+npm run typecheck
+npm run build
+cargo check --manifest-path src-tauri/Cargo.toml
+docker compose config
+```
+
+Validation result - 2026-05-04:
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check --manifest-path src-tauri/Cargo.toml`: passed.
+- `docker compose config`: passed.
+- Web/Demo headless Chrome CDP smoke: passed. Confirmed `window.__TAURI_INTERNALS__` was false, empty-name Create was disabled, create trimmed and selected the new playlist detail, the create form was empty after returning to the list, duplicate playlist name showed `A playlist with this name already exists`, Demo song add wrote one localStorage link, repeat add showed `Already in playlist`, edit persisted to localStorage, Clear removed playlist links, the playlist detail Play button was disabled when empty, and Delete removed the localStorage playlist.
+- Web/Demo playlist playback smoke: passed. Added the Demo song `Doll` to a playlist, opened playlist detail, confirmed the detail Play button was enabled, clicked Play, and verified the PlayerBar current-song control changed to `Open Now Playing for Doll`.
+- Desktop command surface was checked through `cargo check` and existing Tauri command registration. No desktop SQLite schema or Rust playlist command changes were made in this fix.
+
 ## v0.3.3 UI Polish Patch Validation
 
 Status: verified and packaged as `v0.3.3`.

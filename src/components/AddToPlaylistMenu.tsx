@@ -14,14 +14,41 @@ export function AddToPlaylistMenu({ songId, songTitle, active, disabledReason }:
   const [open, setOpen] = useState(false);
   const playlists = usePlayerStore((state) => state.playlists);
   const addSongToPlaylist = usePlayerStore((state) => state.addSongToPlaylist);
-  const [notice, setNotice] = useState('');
-  const disabled = playlists.length === 0 || Boolean(disabledReason);
+  const clearPlaylistError = usePlayerStore((state) => state.clearPlaylistError);
+  const [notice, setNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [pendingPlaylistId, setPendingPlaylistId] = useState<string | null>(null);
+  const disabled = playlists.length === 0 || Boolean(pendingPlaylistId);
 
-  const addToPlaylist = (playlistId: string) => {
+  const addToPlaylist = async (playlistId: string) => {
     const playlist = playlists.find((item) => item.id === playlistId);
-    void addSongToPlaylist(playlistId, songId);
-    setNotice(playlist ? `Added to ${playlist.name}. Duplicates are skipped.` : 'Added to playlist.');
     setOpen(false);
+
+    if (disabledReason) {
+      setNotice({ type: 'error', message: disabledReason });
+      return;
+    }
+
+    setPendingPlaylistId(playlistId);
+    setNotice(null);
+
+    try {
+      const result = await addSongToPlaylist(playlistId, songId);
+      const playlistName = result.playlist?.name ?? playlist?.name ?? 'playlist';
+
+      if (result.ok) {
+        setNotice({
+          type: 'success',
+          message:
+            result.status === 'already_exists'
+              ? `Already in playlist: ${playlistName}.`
+              : `Added to ${playlistName}.`,
+        });
+      } else {
+        setNotice({ type: 'error', message: result.message });
+      }
+    } finally {
+      setPendingPlaylistId(null);
+    }
   };
 
   useEffect(() => {
@@ -29,17 +56,26 @@ export function AddToPlaylistMenu({ songId, songTitle, active, disabledReason }:
       return;
     }
 
-    const timeout = window.setTimeout(() => setNotice(''), 2800);
+    const timeout = window.setTimeout(() => {
+      setNotice(null);
+      clearPlaylistError();
+    }, 4000);
     return () => window.clearTimeout(timeout);
-  }, [notice]);
+  }, [clearPlaylistError, notice]);
 
   const handleClick = () => {
+    if (disabledReason) {
+      setNotice({ type: 'error', message: disabledReason });
+      setOpen(false);
+      return;
+    }
+
     if (disabled) {
       return;
     }
 
     if (playlists.length === 1) {
-      addToPlaylist(playlists[0].id);
+      void addToPlaylist(playlists[0].id);
       return;
     }
 
@@ -58,7 +94,7 @@ export function AddToPlaylistMenu({ songId, songTitle, active, disabledReason }:
         )}
         disabled={disabled}
         onClick={handleClick}
-        title={disabledReason ?? (playlists.length === 0 ? 'Create a playlist first' : 'Add to Playlist')}
+        title={disabledReason ?? (pendingPlaylistId ? 'Adding to playlist' : playlists.length === 0 ? 'Create a playlist first' : 'Add to Playlist')}
         type="button"
       >
         {open ? <ChevronDown size={16} /> : <FolderPlus size={16} />}
@@ -69,8 +105,9 @@ export function AddToPlaylistMenu({ songId, songTitle, active, disabledReason }:
           {playlists.map((playlist) => (
             <button
               className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm transition hover:bg-zinc-100"
+              disabled={Boolean(pendingPlaylistId)}
               key={playlist.id}
-              onClick={() => addToPlaylist(playlist.id)}
+              onClick={() => void addToPlaylist(playlist.id)}
               type="button"
             >
               <span className="min-w-0 flex-1 truncate font-semibold">{playlist.name}</span>
@@ -81,8 +118,15 @@ export function AddToPlaylistMenu({ songId, songTitle, active, disabledReason }:
       ) : null}
 
       {notice ? (
-        <div className="absolute right-0 top-10 z-30 w-64 rounded-2xl border border-zinc-200 bg-white p-3 text-xs leading-5 text-zinc-600 shadow-lg">
-          {notice}
+        <div
+          className={clsx(
+            'absolute right-0 top-10 z-30 w-64 rounded-2xl border bg-white p-3 text-xs leading-5 shadow-lg',
+            notice.type === 'error'
+              ? 'border-[#f04f5f]/25 text-[#b42334]'
+              : 'border-[#2f8f6f]/20 text-[#226c54]',
+          )}
+        >
+          {notice.message}
         </div>
       ) : null}
     </div>
