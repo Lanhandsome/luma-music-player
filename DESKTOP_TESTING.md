@@ -860,8 +860,12 @@ Manual checks still recommended:
 Scope:
 
 - Performance and reliability only.
+- Post-`v0.3.1` cleanup, not a formal release.
+- Version metadata remains `0.3.1`.
+- Do not change existing SQLite table structures except compatible indexes.
 - Do not reset the real user library.
 - Do not delete real music files.
+- Do not delete real `.lrc` files.
 - Use disposable copies of audio files for stress testing.
 
 Command checks:
@@ -873,9 +877,11 @@ cd src-tauri
 cargo check
 cd ..
 npm run tauri -- info
-npm run tauri build
+npm run dev:web -- --port 1421
 docker compose config
 ```
+
+For `npm run dev:web -- --port 1421`, do a short HTTP probe and stop the dev server. Run `npm run tauri build` only when preparing a release installer.
 
 Songs list:
 
@@ -885,6 +891,7 @@ Songs list:
 4. Search by title, artist, album, and extension.
 5. Change sort between title, artist, album, duration, added date, play count, and recent play.
 6. Confirm missing songs stay visually marked and do not crash playback.
+7. Confirm filtering a large list down to a small result set does not leave the virtual list blank or offset incorrectly.
 
 Albums and Artists:
 
@@ -893,6 +900,7 @@ Albums and Artists:
 3. Open an album detail and confirm songs render correctly.
 4. Switch to Artists and open an artist detail.
 5. Confirm album/artist aggregation does not visibly freeze the UI for normal large-library sizes.
+6. Confirm Albums/Artists do not depend on the Songs sort dropdown state.
 
 Queue:
 
@@ -920,31 +928,38 @@ idx_songs_missing(missing)
 idx_songs_liked(liked)
 idx_songs_last_played_at(last_played_at)
 idx_songs_source_missing(source, missing)
+idx_songs_added_at_title(added_at, title COLLATE NOCASE)
+idx_playlist_songs_playlist_order(playlist_id, sort_order)
+idx_playlist_songs_playlist_order_added(playlist_id, sort_order, added_at)
+idx_playlist_songs_song_id(song_id)
 idx_playlists_updated_at(updated_at)
 ```
 
 Expected data safety:
 
-- Existing `songs`, `playlists`, `playlist_songs`, `settings`, and playback data remain intact.
+- Existing `songs`, `playlists`, `playlist_songs`, `lyrics`, `settings`, and playback data remain intact.
 - Index migration does not delete SQLite rows.
 - Real music files are not deleted or modified.
+- Real `.lrc` files are not deleted or modified.
 
-Previous large-library installer before the v0.1.1 version bump:
+No installer is expected for this v0.3.1 performance pass unless release build is requested. The current verified installer remains:
 
 ```text
-D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.0_x64-setup.exe
-Size: 36,534,047 bytes
-SHA256: A0F63DAEB7AE5F4CDDC6BEF65EB3A16B8DA6C437B6DCD3BD3B81FD639FB0774F
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.1_x64-setup.exe
+Size: 36,552,457 bytes
+SHA256: 522514002A51ED44F1CE4472B9371DFA0E5FBC26F42D525E74A27A3BFA086E4D
+Signature: NotSigned
 ```
 
-Validation result - 2026-05-03:
+Validation result - 2026-05-04:
 
 - `npm run typecheck`: passed.
 - `npm run build`: passed.
 - `cargo check`: passed.
-- `npm run tauri -- info`: passed after retry.
-- `npm run tauri build`: passed.
+- `cargo test`: passed, 4 tests.
+- `npm run dev:web -- --port 1421`: short HTTP probe returned HTTP 200 on port 1421, then the dev server was stopped.
 - `docker compose config`: passed.
+- `npm run tauri -- info`: attempted twice in CI/non-interactive mode but timed out without output in the current shell; rerun before release packaging.
 
 ## 19. v0.1.1 release validation
 

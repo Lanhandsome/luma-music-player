@@ -335,7 +335,7 @@ Web/Demo mode:
 Current Windows release metadata:
 
 - Product name: `Luma Music Player`
-- Version: `0.3.0`
+- Version: `0.3.1`
 - Bundle identifier: `com.luma.musicplayer`
 - Installer target: NSIS 64-bit Windows installer
 - Code signing: not configured yet
@@ -361,7 +361,7 @@ src-tauri/target/release/bundle/nsis/
 The expected filename pattern is:
 
 ```text
-Luma Music Player_0.3.0_x64-setup.exe
+Luma Music Player_0.3.1_x64-setup.exe
 ```
 
 The installer uses a current-user NSIS install and WebView2 download bootstrapper. Installing, uninstalling, deleting playlists, resetting the SQLite library, or removing songs from the app does not delete real music files from the user's disk.
@@ -550,15 +550,19 @@ Installer notes:
 
 ## Large Library Performance
 
-The current desktop build includes a focused large-library pass for hundreds to several thousand local songs:
+This is a post-`v0.3.1` performance cleanup, not a formal release. It does not bump the app version, reset SQLite, change existing table structures, or delete real music/`.lrc` files.
+
+The current desktop build includes focused large-library work for hundreds to several thousand local songs:
 
 - Songs and queue rows use a lightweight in-app virtual list only after large-list thresholds are reached.
+- Virtualized list scroll state is throttled to animation frames and clamps after large search/filter result changes.
 - Search, sort, liked/recent filters, and album/artist grouping are memoized and avoid work for inactive views.
-- Album/artist grouping avoids repeated array copies and reuses a shared text collator.
+- Songs sorting is limited to the Songs view; Albums and Artists aggregate the filtered library directly.
+- Album/artist grouping tracks counts, durations, newest dates, and primary artists during grouped passes instead of repeatedly scanning each group.
 - Song sorting precomputes sort keys so date parsing is not repeated inside every comparator call.
 - Playlist fallback and playback-state restore use ID maps for large queues/playlists.
 - Folder scan progress is throttled so thousands of scan events do not flood the React UI.
-- SQLite migrations add indexes for source, missing, liked, recently played, playlist ordering, and playlist update time.
+- SQLite migrations add compatible indexes for startup song ordering, source/missing/liked/recently-played lookups, playlist ordering, and playlist update time with `CREATE INDEX IF NOT EXISTS`.
 
 Large-library test suggestions:
 
@@ -570,6 +574,7 @@ Large-library test suggestions:
 
 Known limits:
 
-- The app still loads the SQLite song library into memory on startup.
+- The app still loads SQLite song rows into memory on startup; pagination is deferred until real libraries exceed the current several-thousand-song target.
+- Lyrics are loaded lazily for the current song and are not loaded in bulk during normal startup.
 - Metadata parsing remains bounded by disk speed and the audio files themselves.
 - The current list virtualization uses fixed row height estimates to preserve the existing UI with minimal changes.

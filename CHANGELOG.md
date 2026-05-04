@@ -4,6 +4,15 @@ All notable Luma Music Player releases are recorded here for maintenance, publis
 
 Current stable release: `v0.3.1`
 
+## Unreleased - Post-v0.3.1 Large Library Performance Pass
+
+- Reduced repeated work in Albums and Artists by grouping filtered songs directly instead of sorting the whole song list first.
+- Optimized album/artist grouping to track counts, durations, newest dates, and primary artists during grouped passes.
+- Throttled virtual-list scroll state to animation frames and clamped visible indexes after large search/filter result changes.
+- Added compatible SQLite indexes for startup song ordering and playlist ordering with `CREATE INDEX IF NOT EXISTS`.
+- Kept lyrics lazy-loaded by current song; no online lyric API, automatic download, or lyric scraping was added.
+- Did not bump the version, build an installer, reset SQLite, or modify real music/`.lrc` files.
+
 ## v0.3.1 - Next/Previous Playback Hotfix
 
 - Fixed a high-priority playback issue where clicking Next/Previous could switch the UI to the next song while audio sometimes did not automatically start.

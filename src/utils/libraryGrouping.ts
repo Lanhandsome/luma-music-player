@@ -27,85 +27,121 @@ export type ArtistGroup = {
   totalDuration: number;
 };
 
-function latestDate(left: string, right: string): string {
-  return Date.parse(left) >= Date.parse(right) ? left : right;
+type AlbumGroupDraft = AlbumGroup & {
+  addedAtMs: number;
+  artistCounts: Map<string, number>;
+};
+
+type ArtistGroupDraft = Omit<ArtistGroup, 'albums' | 'albumCount'>;
+
+function timestamp(value: string): number {
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) ? parsed : 0;
 }
 
-function primaryArtist(songs: Song[]): string {
-  const counts = songs.reduce<Record<string, number>>((collection, song) => {
-    collection[song.artist] = (collection[song.artist] ?? 0) + 1;
-    return collection;
-  }, {});
+function primaryArtist(counts: Map<string, number>): string {
+  let selectedArtist = 'Unknown Artist';
+  let selectedCount = -1;
 
-  return (
-    Object.entries(counts).sort((left, right) => right[1] - left[1] || textCollator.compare(left[0], right[0]))[0]?.[0] ??
-    'Unknown Artist'
-  );
+  for (const [artist, count] of counts) {
+    if (count > selectedCount || (count === selectedCount && textCollator.compare(artist, selectedArtist) < 0)) {
+      selectedArtist = artist;
+      selectedCount = count;
+    }
+  }
+
+  return selectedArtist;
 }
 
 export function groupAlbums(songs: Song[]): AlbumGroup[] {
-  const groups = songs.reduce<Record<string, AlbumGroup>>((collection, song) => {
-    const key = song.album || 'Unknown Album';
+  const groups = new Map<string, AlbumGroupDraft>();
 
-    if (!collection[key]) {
-      collection[key] = {
+  for (const song of songs) {
+    const key = song.album || 'Unknown Album';
+    const artist = song.artist || 'Unknown Artist';
+    const songAddedAtMs = timestamp(song.addedAt);
+    let group = groups.get(key);
+
+    if (!group) {
+      group = {
         album: key,
-        artist: song.artist || 'Unknown Artist',
+        artist,
         coverUrl: song.coverUrl,
         accent: song.accent,
         songs: [],
         songCount: 0,
         totalDuration: 0,
         addedAt: song.addedAt,
+        addedAtMs: songAddedAtMs,
+        artistCounts: new Map(),
       };
+      groups.set(key, group);
     }
 
-    const group = collection[key];
     group.songs.push(song);
     group.songCount += 1;
     group.totalDuration += song.duration;
-    group.addedAt = latestDate(group.addedAt, song.addedAt);
+    group.artistCounts.set(artist, (group.artistCounts.get(artist) ?? 0) + 1);
+
+    if (songAddedAtMs > group.addedAtMs) {
+      group.addedAt = song.addedAt;
+      group.addedAtMs = songAddedAtMs;
+    }
 
     if (!group.coverUrl && song.coverUrl) {
       group.coverUrl = song.coverUrl;
     }
+  }
 
-    return collection;
-  }, {});
-
-  return Object.values(groups)
+  return Array.from(groups.values())
     .map((group) => ({
-      ...group,
-      artist: primaryArtist(group.songs),
+      album: group.album,
+      artist: primaryArtist(group.artistCounts),
+      coverUrl: group.coverUrl,
+      accent: group.accent,
+      songs: group.songs,
+      songCount: group.songCount,
+      totalDuration: group.totalDuration,
+      addedAt: group.addedAt,
     }))
     .sort((left, right) => textCollator.compare(left.album, right.album));
 }
 
 export function groupArtists(songs: Song[]): ArtistGroup[] {
-  const groups = songs.reduce<Record<string, Song[]>>((collection, song) => {
+  const groups = new Map<string, ArtistGroupDraft>();
+
+  for (const song of songs) {
     const key = song.artist || 'Unknown Artist';
-    if (!collection[key]) {
-      collection[key] = [];
+    let group = groups.get(key);
+
+    if (!group) {
+      group = {
+        artist: key,
+        coverUrl: song.coverUrl,
+        accent: song.accent,
+        songs: [],
+        songCount: 0,
+        totalDuration: 0,
+      };
+      groups.set(key, group);
     }
 
-    collection[key].push(song);
-    return collection;
-  }, {});
+    group.songs.push(song);
+    group.songCount += 1;
+    group.totalDuration += song.duration;
 
-  return Object.entries(groups)
-    .map(([artist, artistSongs]) => {
-      const albums = groupAlbums(artistSongs);
-      const firstSong = artistSongs[0];
+    if (!group.coverUrl && song.coverUrl) {
+      group.coverUrl = song.coverUrl;
+    }
+  }
 
+  return Array.from(groups.values())
+    .map((group) => {
+      const albums = groupAlbums(group.songs);
       return {
-        artist,
-        coverUrl: firstSong?.coverUrl ?? '',
-        accent: firstSong?.accent ?? '#f04f5f',
-        songs: artistSongs,
+        ...group,
         albums,
-        songCount: artistSongs.length,
         albumCount: albums.length,
-        totalDuration: artistSongs.reduce((total, song) => total + song.duration, 0),
       };
     })
     .sort((left, right) => textCollator.compare(left.artist, right.artist));

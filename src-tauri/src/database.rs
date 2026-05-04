@@ -271,6 +271,8 @@ fn migrate(conn: &Connection) -> Result<(), String> {
         CREATE INDEX IF NOT EXISTS idx_songs_liked ON songs(liked);
         CREATE INDEX IF NOT EXISTS idx_songs_last_played_at ON songs(last_played_at);
         CREATE INDEX IF NOT EXISTS idx_songs_source_missing ON songs(source, missing);
+        CREATE INDEX IF NOT EXISTS idx_songs_added_at_title
+            ON songs(added_at, title COLLATE NOCASE);
 
         CREATE TABLE IF NOT EXISTS settings (
             key TEXT PRIMARY KEY,
@@ -314,6 +316,8 @@ fn migrate(conn: &Connection) -> Result<(), String> {
 
         CREATE INDEX IF NOT EXISTS idx_playlist_songs_playlist_order
             ON playlist_songs(playlist_id, sort_order);
+        CREATE INDEX IF NOT EXISTS idx_playlist_songs_playlist_order_added
+            ON playlist_songs(playlist_id, sort_order, added_at);
         CREATE INDEX IF NOT EXISTS idx_playlist_songs_song_id
             ON playlist_songs(song_id);
         CREATE INDEX IF NOT EXISTS idx_playlists_updated_at
@@ -331,16 +335,17 @@ pub fn load_library(app: AppHandle) -> Result<Vec<LibrarySong>, String> {
     migrate(&conn)?;
 
     let mut songs = query_all_songs(&conn)?;
+    let mut update_missing_state = conn
+        .prepare_cached("UPDATE songs SET missing = ?1 WHERE id = ?2")
+        .map_err(|error| format!("Unable to prepare missing state update: {error}"))?;
 
     for song in &mut songs {
         let missing = fs::metadata(&song.file_path).is_err();
 
         if missing != song.missing {
-            conn.execute(
-                "UPDATE songs SET missing = ?1 WHERE id = ?2",
-                params![bool_to_i64(missing), &song.id],
-            )
-            .map_err(|error| format!("Unable to update missing state: {error}"))?;
+            update_missing_state
+                .execute(params![bool_to_i64(missing), &song.id])
+                .map_err(|error| format!("Unable to update missing state: {error}"))?;
             println!(
                 "[LumaPlayer] Missing state changed for {}: {}",
                 song.file_path, missing
@@ -1735,6 +1740,9 @@ fn sync_missing_flags(conn: &Connection) -> Result<usize, String> {
             ))
         })
         .map_err(|error| format!("Unable to query songs for missing sync: {error}"))?;
+    let mut update_missing_state = conn
+        .prepare_cached("UPDATE songs SET missing = ?1 WHERE id = ?2")
+        .map_err(|error| format!("Unable to prepare missing sync update: {error}"))?;
 
     let mut missing_count = 0;
     for row in rows {
@@ -1747,11 +1755,9 @@ fn sync_missing_flags(conn: &Connection) -> Result<usize, String> {
         }
 
         if missing != previous_missing {
-            conn.execute(
-                "UPDATE songs SET missing = ?1 WHERE id = ?2",
-                params![bool_to_i64(missing), id],
-            )
-            .map_err(|error| format!("Unable to update missing state during sync: {error}"))?;
+            update_missing_state
+                .execute(params![bool_to_i64(missing), id])
+                .map_err(|error| format!("Unable to update missing state during sync: {error}"))?;
             println!("[LumaPlayer] Missing state changed for {file_path}: {missing}");
         }
     }

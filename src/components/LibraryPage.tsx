@@ -40,7 +40,7 @@ export function LibraryPage() {
   const sortDirection = usePlayerStore((state) => state.sortDirection);
 
   const needsMainSongResults = libraryView !== 'playlists';
-  const needsSortedSongResults = libraryView === 'songs' || libraryView === 'albums' || libraryView === 'artists';
+  const needsSortedSongResults = libraryView === 'songs';
   const filteredSongs = useMemo(
     () => (needsMainSongResults ? filterSongs(songs, searchQuery) : songs),
     [needsMainSongResults, songs, searchQuery],
@@ -65,8 +65,8 @@ export function LibraryPage() {
   );
   const filteredPlayedSongs = useMemo(() => filterSongs(playedSongs, searchQuery), [playedSongs, searchQuery]);
   const recentSongs = useMemo(() => sortSongs(filteredPlayedSongs, 'lastPlayedAt', 'desc'), [filteredPlayedSongs]);
-  const albums = useMemo(() => (libraryView === 'albums' ? groupAlbums(sortedSongs) : []), [libraryView, sortedSongs]);
-  const artists = useMemo(() => (libraryView === 'artists' ? groupArtists(sortedSongs) : []), [libraryView, sortedSongs]);
+  const albums = useMemo(() => (libraryView === 'albums' ? groupAlbums(filteredSongs) : []), [filteredSongs, libraryView]);
+  const artists = useMemo(() => (libraryView === 'artists' ? groupArtists(filteredSongs) : []), [filteredSongs, libraryView]);
   const activeSongCount =
     libraryView === 'liked'
       ? sortedLikedSongs.length

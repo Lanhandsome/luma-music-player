@@ -52,11 +52,12 @@ Luma Music Player 是一个跨平台音乐播放器 MVP。当前重点是 Window
 - Recently Played / `playCount` / `lastPlayedAt`。
 - 播放状态恢复：队列、当前歌曲、进度、音量、静音、播放模式。
 - Playlists 播放列表：创建、编辑、删除、列表、详情、添加歌曲、移除歌曲、清空、播放。
+- Now Playing 手动 `.lrc` 歌词导入、SQLite `lyrics` 保存、同步高亮和 `Clear lyrics`。
 - Web/Demo 模式下播放状态和播放列表使用 `localStorage` fallback。
 
 ## 当前未完成功能
 
-- 歌词。
+- 在线歌词 API、自动歌词下载、歌词网站爬取。
 - iOS / mobile。
 - 系统托盘。
 - Windows 安装包/打包交付验证。
@@ -634,13 +635,15 @@ Known remaining issues:
 
 ## Large library performance checkpoint
 
-Last updated: 2026-05-03
+Last updated: 2026-05-04
 
 Current stage:
 
 - The project is in a focused large-library performance and reliability pass.
+- This is post-`v0.3.1` cleanup and is not a formal release yet.
 - Scope is limited to performance optimization, reliability hardening, and small fixes.
-- No lyrics, iOS, cloud sync, auto-update, code signing, or new feature development is included.
+- Version metadata remains `0.3.1`.
+- No online lyrics, automatic lyric downloads, lyric scraping, iOS, cloud sync, auto-update, code signing, or new feature development is included.
 
 Performance changes completed:
 
@@ -648,9 +651,11 @@ Performance changes completed:
 - `SongsView` virtualizes rows only when the list is large, preserving the existing row UI for normal libraries.
 - `QueuePanel` virtualizes large queues and keeps the current queue controls unchanged.
 - `LibraryPage` avoids sorting/grouping data for inactive views.
+- `LibraryPage` no longer sorts the full song list before Albums/Artists aggregation.
 - Search/filter/sort results remain memoized with `useMemo`.
 - `librarySorting.ts` precomputes sort keys and reuses an `Intl.Collator`.
-- `libraryGrouping.ts` avoids repeated artist array copies and reuses an `Intl.Collator`.
+- `libraryGrouping.ts` tracks album/artist counts, durations, newest dates, and primary artists during grouped passes.
+- `useVirtualList` throttles scroll state updates to animation frames and clamps visible indexes after large result-count changes.
 - Web/Demo playlist detail and playback queue restore use maps instead of repeated linear searches.
 - Folder scan progress events are throttled to reduce UI event pressure during large scans.
 - Import duplicate checks use a single existing-file-path set instead of one SQLite query per file.
@@ -658,8 +663,10 @@ Performance changes completed:
 SQLite changes:
 
 - New indexes are added with `CREATE INDEX IF NOT EXISTS`, so existing user databases migrate in place.
+- Existing SQLite table structures are unchanged; this pass only adds compatible indexes.
 - No tables are dropped or recreated.
-- No real music files are touched.
+- No user data is cleared.
+- No real music or `.lrc` files are touched.
 
 Added indexes:
 
@@ -669,6 +676,11 @@ idx_songs_missing(missing)
 idx_songs_liked(liked)
 idx_songs_last_played_at(last_played_at)
 idx_songs_source_missing(source, missing)
+idx_songs_added_at_title(added_at, title COLLATE NOCASE)
+idx_lyrics_song_id(song_id)
+idx_playlist_songs_playlist_order(playlist_id, sort_order)
+idx_playlist_songs_playlist_order_added(playlist_id, sort_order, added_at)
+idx_playlist_songs_song_id(song_id)
 idx_playlists_updated_at(updated_at)
 ```
 
@@ -681,32 +693,35 @@ Reliability notes:
 
 Known limits:
 
-- Startup still loads all SQLite songs into memory.
+- Startup still loads all SQLite song rows into memory.
+- Lyrics are loaded lazily for the current song and are not loaded in bulk during normal startup.
 - Metadata parsing remains sequential and depends on disk speed/file health.
 - Virtualized rows use fixed row height estimates to avoid a larger UI rewrite.
 
-v0.1.1 suggestions:
+Next performance suggestions:
 
 - Add repeatable benchmark fixtures for 1k/5k/10k mock-song UI checks.
 - Consider paged SQLite commands only if real libraries grow beyond several thousand songs.
 - Add automated UI performance smoke tests around search, sort, grouping, and queue scrolling.
 
-Current installer after this pass:
+Current installer remains the verified v0.3.1 hotfix build; this performance pass does not produce a release installer unless a later release is requested.
 
 ```text
-D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.1.0_x64-setup.exe
-Size: 36,534,047 bytes
-SHA256: A0F63DAEB7AE5F4CDDC6BEF65EB3A16B8DA6C437B6DCD3BD3B81FD639FB0774F
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.1_x64-setup.exe
+Size: 36,552,457 bytes
+SHA256: 522514002A51ED44F1CE4472B9371DFA0E5FBC26F42D525E74A27A3BFA086E4D
+Signature: NotSigned
 ```
 
-Verification record:
+Verification record - 2026-05-04:
 
 - `npm run typecheck`: passed.
 - `npm run build`: passed.
 - `cargo check`: passed.
-- `npm run tauri -- info`: passed after retry, with existing outdated package notices only.
-- `npm run tauri build`: passed.
+- `cargo test`: passed, 4 tests.
+- `npm run dev:web -- --port 1421`: short HTTP probe passed on port 1421, then the dev server was stopped.
 - `docker compose config`: passed.
+- `npm run tauri -- info`: attempted twice in CI/non-interactive mode but timed out without output in the current shell; rerun before release packaging.
 
 ## v0.1.1 release closure checkpoint
 
