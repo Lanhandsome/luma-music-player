@@ -12,7 +12,7 @@ Target platform:
 Current release metadata:
 
 - Product name: `Luma Music Player`
-- Version: `0.3.3`
+- Version: `0.3.4`
 - Bundle identifier: `com.luma.musicplayer`
 - Publisher: `Luma Music Player`
 - Windows installer target: NSIS, current-user install mode
@@ -70,23 +70,23 @@ NSIS output location:
 src-tauri/target/release/bundle/nsis/
 ```
 
-Generated installer for version `0.3.3`:
+Generated installer for version `0.3.4`:
 
 ```text
-Luma Music Player_0.3.3_x64-setup.exe
+Luma Music Player_0.3.4_x64-setup.exe
 ```
 
 Current verified artifact:
 
 ```text
-D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.3_x64-setup.exe
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.4_x64-setup.exe
 ```
 
 Artifact details from the local build:
 
 ```text
-Size: 36,607,712 bytes
-SHA256: 32526663F5BBD199081BFF31CCEEF21787EE3DD0B88941614EF160D8246F39F3
+Size: 36,608,394 bytes
+SHA256: 221A0A0FA5D9DA09C55FBE40328212C854B684DA9A14E1B2D44B1FE9961A0454
 Signature: NotSigned
 ```
 
@@ -639,3 +639,48 @@ Validation result - 2026-05-04:
 - `npm run tauri build`: passed and produced `Luma Music Player_0.3.3_x64-setup.exe`.
 - `docker compose config`: passed.
 - `npm run tauri -- info`: timed out after a 90-second probe in this shell; recorded as an existing environment probe issue and not treated as a release blocker because the build chain passed.
+
+## v0.3.4 Icon Refresh Patch
+
+Scope:
+
+- Patch release build for the verified icon refresh.
+- No new features, dependency upgrades, playback logic changes, lyrics logic changes, queue logic changes, scan/import logic changes, playlist logic changes, SQLite schema changes, database reset, real music file deletion, real `.lrc` file deletion, code signing, or auto-update.
+
+Release contents:
+
+- Replaced the app icon with the purple/pink/blue neon moon, vinyl record, and music-note artwork.
+- Kept icon generation reproducible through `scripts/generate-icons.py` and `src-tauri/icons/source-icon.png`.
+- Preserved the v0.3.3 UI polish.
+- Preserved the v0.3.2 large-library performance optimizations.
+- Preserved the v0.3.1 Next/Previous playback resume fix.
+- Preserved the v0.3.0 manual `.lrc` import and synced lyrics behavior.
+- Existing SQLite table structures are unchanged.
+
+Version expectations:
+
+- `package.json` version is `0.3.4`.
+- `package-lock.json` version is `0.3.4`.
+- `src-tauri/Cargo.toml` version is `0.3.4`.
+- `src-tauri/Cargo.lock` app package version is `0.3.4`.
+- `src-tauri/tauri.conf.json` version is `0.3.4`.
+- NSIS output file is `Luma Music Player_0.3.4_x64-setup.exe`.
+
+Current v0.3.4 installer:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.4_x64-setup.exe
+Size: 36,608,394 bytes
+SHA256: 221A0A0FA5D9DA09C55FBE40328212C854B684DA9A14E1B2D44B1FE9961A0454
+Signature: NotSigned
+```
+
+Validation result - 2026-05-04:
+
+- `python scripts/generate-icons.py`: passed.
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check --manifest-path src-tauri/Cargo.toml`: passed.
+- `npm run tauri build`: passed and produced `Luma Music Player_0.3.4_x64-setup.exe`.
+- `docker compose config`: passed.
+- Release exe / NSIS installer icon extraction: passed; both extracted icons match the new purple/pink/blue neon icon.

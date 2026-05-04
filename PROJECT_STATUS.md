@@ -4,14 +4,23 @@ Last updated: 2026-05-04
 
 ## Current Stable Release
 
-- Current stable version: `v0.3.3`.
-- `v0.3.3` is the latest verified polish patch release.
-- Release focus: UI polish for cards, buttons, inputs, notices, hover, selected, disabled, and danger states across the desktop experience.
-- `v0.3.3` preserves the v0.3.2 large-library performance cleanup, the v0.3.1 Next/Previous playback resume fix, and the v0.3.0 manual `.lrc` import and synced lyrics behavior.
-- `v0.3.3` does not change existing SQLite table structures.
-- Current installer: `D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.3_x64-setup.exe`
-- Current installer SHA256: `2C6FBB3CFF212676267EF86749F307DBC4AE8B3752952AE91511517B059FE93A`
+- Current stable version: `v0.3.4`.
+- `v0.3.4` is the latest verified icon refresh patch release.
+- Release focus: replacing the app icon with the purple/pink/blue neon moon, vinyl record, and music-note artwork.
+- `v0.3.4` preserves the v0.3.3 UI polish, v0.3.2 large-library performance cleanup, v0.3.1 Next/Previous playback resume fix, and v0.3.0 manual `.lrc` import and synced lyrics behavior.
+- `v0.3.4` does not change existing SQLite table structures.
+- Current installer: `D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.4_x64-setup.exe`
+- Current installer SHA256: `221A0A0FA5D9DA09C55FBE40328212C854B684DA9A14E1B2D44B1FE9961A0454`
 - Signature status: `NotSigned`
+
+## v0.3.4 Icon Refresh Checkpoint
+
+- Status: verified and packaged as `v0.3.4`.
+- Version numbers are `0.3.4`.
+- Scope: app icon source, generated Tauri/Windows icon assets, release packaging, and icon-related documentation.
+- The new icon source is `src-tauri/icons/source-icon.png`.
+- The icon can be regenerated with `python scripts/generate-icons.py`.
+- Business logic is intentionally unchanged: no playback, queue, lyrics, scan/import, playlist, or SQLite schema changes.
 
 ## v0.3.3 UI Polish Checkpoint
 

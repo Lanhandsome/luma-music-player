@@ -2,7 +2,14 @@
 
 All notable Luma Music Player releases are recorded here for maintenance, publishing, and rollback reference.
 
-Current stable release: `v0.3.3`
+Current stable release: `v0.3.4`
+
+## v0.3.4 - Icon Refresh Patch
+
+- Replaced the app icon with the new purple/pink/blue neon moon, vinyl record, and music-note artwork.
+- Updated the reproducible Tauri/Windows icon source and generated icon assets.
+- Preserved the v0.3.3 UI polish, v0.3.2 large-library performance work, v0.3.1 Next/Previous playback fix, and v0.3.0 manual `.lrc` lyrics behavior.
+- Did not change playback logic, lyrics logic, queue logic, scan/import logic, playlist data logic, SQLite schema, dependencies, code signing, or auto-update behavior.
 
 ## v0.3.3 - UI Polish Patch
 

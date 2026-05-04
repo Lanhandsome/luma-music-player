@@ -2,6 +2,44 @@
 
 本文档记录 Windows 桌面端本地音乐导入、metadata 解析、SQLite 持久化、音乐文件夹扫描、missing 同步、persisted-scope 授权恢复，以及重启后播放的验证流程。
 
+## v0.3.4 Icon Refresh Patch Validation
+
+Status: verified and packaged as `v0.3.4`.
+
+Scope:
+
+- Version numbers are `0.3.4`.
+- App icon is replaced with the purple/pink/blue neon moon, vinyl record, and music-note artwork.
+- No SQLite schema changes, database resets, playback changes, lyrics changes, queue changes, scan/import changes, playlist logic changes, or user media changes are included.
+- The v0.3.3 UI polish, v0.3.2 performance work, v0.3.1 playback fix, and v0.3.0 lyrics feature are unchanged.
+
+Validation checklist:
+
+- `python scripts/generate-icons.py` can regenerate the icon set.
+- `src-tauri/tauri.conf.json` references `icons/32x32.png`, `icons/128x128.png`, `icons/128x128@2x.png`, and `icons/icon.ico`.
+- NSIS `installerIcon` references `icons/icon.ico`.
+- Release exe and NSIS installer both embed the new icon; use a temporary unique filename when extracting icons to avoid Windows shell cache confusion.
+- Required commands: `npm run typecheck`, `npm run build`, `cargo check --manifest-path src-tauri/Cargo.toml`, `npm run tauri build`, and `docker compose config`.
+
+Release artifact:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.4_x64-setup.exe
+Size: 36,608,394 bytes
+SHA256: 221A0A0FA5D9DA09C55FBE40328212C854B684DA9A14E1B2D44B1FE9961A0454
+Signature: NotSigned
+```
+
+Validation result - 2026-05-04:
+
+- `python scripts/generate-icons.py`: passed.
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `cargo check --manifest-path src-tauri/Cargo.toml`: passed.
+- `npm run tauri build`: passed and produced `Luma Music Player_0.3.4_x64-setup.exe`.
+- `docker compose config`: passed.
+- Release exe / NSIS installer icon extraction: passed; both extracted icons match the new purple/pink/blue neon icon.
+
 ## v0.3.3 UI Polish Patch Validation
 
 Status: verified and packaged as `v0.3.3`.

@@ -1,7 +1,7 @@
 {
   "name": "luma-music-player",
   "private": true,
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "A local music player built with Tauri.",
   "type": "module",
   "scripts": {

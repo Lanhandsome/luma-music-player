@@ -335,7 +335,7 @@ Web/Demo mode:
 Current Windows release metadata:
 
 - Product name: `Luma Music Player`
-- Version: `0.3.3`
+- Version: `0.3.4`
 - Bundle identifier: `com.luma.musicplayer`
 - Installer target: NSIS 64-bit Windows installer
 - Code signing: not configured yet
@@ -361,7 +361,7 @@ src-tauri/target/release/bundle/nsis/
 The expected filename pattern is:
 
 ```text
-Luma Music Player_0.3.3_x64-setup.exe
+Luma Music Player_0.3.4_x64-setup.exe
 ```
 
 App icon assets are generated from the purple/pink/blue neon moon, vinyl record, and music-note artwork in `src-tauri/icons/source-icon.png`. Regenerate the Windows/Tauri icon set with:
@@ -571,13 +571,35 @@ SHA256: 32526663F5BBD199081BFF31CCEEF21787EE3DD0B88941614EF160D8246F39F3
 Signature: NotSigned
 ```
 
+## v0.3.4 Icon Refresh Patch Release
+
+Version `0.3.4` is an app icon refresh patch for the v0.3.3 UI polish release.
+
+Release contents:
+
+- Replaces the app icon with the purple/pink/blue neon moon, vinyl record, and music-note artwork.
+- Keeps the icon generation path reproducible through `scripts/generate-icons.py` and `src-tauri/icons/source-icon.png`.
+- Preserves the v0.3.3 UI polish.
+- Preserves the v0.3.2 large-library performance optimizations.
+- Preserves the v0.3.1 Next/Previous playback resume fix and v0.3.0 manual `.lrc` lyrics behavior.
+- Does not change SQLite schema, playback logic, lyrics logic, queue logic, scan/import logic, playlist logic, dependencies, code signing, or auto-update behavior.
+
+Expected v0.3.4 NSIS build:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.4_x64-setup.exe
+Size: 36,608,394 bytes
+SHA256: 221A0A0FA5D9DA09C55FBE40328212C854B684DA9A14E1B2D44B1FE9961A0454
+Signature: NotSigned
+```
+
 ## Release And Installer Notes
 
-Current stable release: `v0.3.3`.
+Current stable release: `v0.3.4`.
 
 Release records and publishing helpers:
 
-- [CHANGELOG.md](./CHANGELOG.md) records the version history from v0.1.0 through v0.3.3.
+- [CHANGELOG.md](./CHANGELOG.md) records the version history from v0.1.0 through v0.3.4.
 - [RELEASE.md](./RELEASE.md) keeps detailed release build notes and artifact records.
 - [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) lists the required validation, manual install test, SHA256, Git tag, and installer backup steps.
 - [GITHUB_RELEASE_TEMPLATE.md](./GITHUB_RELEASE_TEMPLATE.md) provides the GitHub release note structure.
@@ -585,9 +607,9 @@ Release records and publishing helpers:
 Current Windows installer:
 
 ```text
-D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.3_x64-setup.exe
-Size: 36,607,712 bytes
-SHA256: 32526663F5BBD199081BFF31CCEEF21787EE3DD0B88941614EF160D8246F39F3
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.4_x64-setup.exe
+Size: 36,608,394 bytes
+SHA256: 221A0A0FA5D9DA09C55FBE40328212C854B684DA9A14E1B2D44B1FE9961A0454
 Signature: NotSigned
 ```
 

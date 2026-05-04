@@ -491,7 +491,7 @@ export function SettingsPage() {
       </Section>
 
       <Section eyebrow="About" icon={Info} title="About Luma">
-        <SettingRow label="Version" value="0.3.3" />
+        <SettingRow label="Version" value="0.3.4" />
         <SettingRow label="Stack" value="React, Zustand, Tauri, Rust, SQLite, Vite, Tailwind CSS" />
         <SettingRow
           label="Data boundary"
