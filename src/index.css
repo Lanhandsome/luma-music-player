@@ -293,6 +293,45 @@
   .scrollbar-soft {
     scrollbar-color: rgba(113, 113, 122, 0.28) transparent;
   }
+
+  .lyrics-scroll-mask {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 42px, #000 calc(100% - 54px), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 42px, #000 calc(100% - 54px), transparent 100%);
+  }
+
+  .lyric-line {
+    position: relative;
+    border-radius: 1rem;
+    overflow-wrap: anywhere;
+    transition:
+      background-color 220ms ease,
+      border-color 220ms ease,
+      color 220ms ease,
+      opacity 220ms ease,
+      text-shadow 220ms ease,
+      transform 220ms ease;
+  }
+
+  .lyric-line-active {
+    background: color-mix(in srgb, var(--accent) 13%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+    color: #ffffff;
+    text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 28%, transparent);
+    transform: translateX(2px);
+  }
+
+  .lyric-line-active::before {
+    content: '';
+    position: absolute;
+    left: 0.6rem;
+    top: 50%;
+    width: 0.25rem;
+    height: 1.6rem;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--accent-text), var(--accent));
+    box-shadow: 0 0 18px var(--accent-ring);
+    transform: translateY(-50%);
+  }
 }
 
 :root[data-theme='dark'] .bg-white,

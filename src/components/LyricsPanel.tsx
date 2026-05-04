@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isTauri } from '@tauri-apps/api/core';
-import { FileMusic, Trash2, Upload } from 'lucide-react';
+import { FileMusic, LocateFixed, Trash2, Upload } from 'lucide-react';
 import clsx from 'clsx';
 import type { Song, SongLyricsSource } from '../types/music';
 import { usePlayerStore } from '../store/playerStore';
@@ -24,6 +24,10 @@ function fileNameFromPath(filePath: string | null) {
   return filePath.split(/[\\/]/).pop() || filePath;
 }
 
+function clampScrollTop(value: number, max: number) {
+  return Math.min(Math.max(value, 0), max);
+}
+
 export function LyricsPanel({ song }: LyricsPanelProps) {
   const currentTime = usePlayerStore((state) => state.currentTime);
   const currentLyrics = usePlayerStore((state) => state.currentLyrics);
@@ -31,13 +35,23 @@ export function LyricsPanel({ song }: LyricsPanelProps) {
   const lyricsError = usePlayerStore((state) => state.lyricsError);
   const importLyricsForCurrentSong = usePlayerStore((state) => state.importLyricsForCurrentSong);
   const clearLyricsForCurrentSong = usePlayerStore((state) => state.clearLyricsForCurrentSong);
-  const activeLineRef = useRef<HTMLDivElement | null>(null);
+  const lyricsContainerRef = useRef<HTMLDivElement | null>(null);
+  const lineRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const activeLineIndexRef = useRef(-1);
+  const isAutoScrollingRef = useRef(false);
+  const isUserScrollingRef = useRef(false);
+  const userScrollTimeoutRef = useRef<number | null>(null);
+  const autoScrollReleaseTimeoutRef = useRef<number | null>(null);
+  const lastAutoScrolledKeyRef = useRef<string | null>(null);
+  const [isUserScrolling, setIsUserScrolling] = useState(false);
+  const [showBackToCurrent, setShowBackToCurrent] = useState(false);
   const lyrics = currentLyrics?.songId === song?.id ? currentLyrics : null;
   const isDesktopDemoSong = Boolean(song && isTauri() && song.source !== 'local');
   const canUseLyrics = Boolean(song) && !isDesktopDemoSong;
   const sourceLabel = lyrics ? lyricsSourceLabel[lyrics.source] : isDesktopDemoSong ? 'Desktop demo' : 'No source';
   const sourceFileName = fileNameFromPath(lyrics?.filePath ?? null);
   const timedLines = lyrics?.lines ?? [];
+  const lyricsKey = lyrics ? `${lyrics.songId}:${lyrics.updatedAt}:${timedLines.length}` : song?.id ?? 'none';
   const plainLyricsText = useMemo(() => {
     if (!lyrics) {
       return '';
@@ -63,17 +77,174 @@ export function LyricsPanel({ song }: LyricsPanelProps) {
   }, [currentTime, timedLines]);
 
   useEffect(() => {
-    if (activeLineIndex < 0) {
+    activeLineIndexRef.current = activeLineIndex;
+  }, [activeLineIndex]);
+
+  const isActiveLineNearCenter = useCallback(() => {
+    const activeIndex = activeLineIndexRef.current;
+    const container = lyricsContainerRef.current;
+    const line = activeIndex >= 0 ? lineRefs.current[activeIndex] : null;
+
+    if (!container || !line) {
+      return false;
+    }
+
+    const containerRect = container.getBoundingClientRect();
+    const lineRect = line.getBoundingClientRect();
+    const containerCenter = containerRect.top + containerRect.height / 2;
+    const lineCenter = lineRect.top + lineRect.height / 2;
+    const tolerance = Math.min(88, Math.max(42, container.clientHeight * 0.16));
+
+    return Math.abs(lineCenter - containerCenter) <= tolerance;
+  }, []);
+
+  const centerActiveLine = useCallback((behavior: ScrollBehavior = 'smooth') => {
+    const activeIndex = activeLineIndexRef.current;
+    const container = lyricsContainerRef.current;
+    const line = activeIndex >= 0 ? lineRefs.current[activeIndex] : null;
+
+    if (!container || !line) {
+      return false;
+    }
+
+    const maxScrollTop = Math.max(0, container.scrollHeight - container.clientHeight);
+    const targetTop = clampScrollTop(
+      line.offsetTop - container.clientHeight / 2 + line.clientHeight / 2,
+      maxScrollTop,
+    );
+
+    if (autoScrollReleaseTimeoutRef.current !== null) {
+      window.clearTimeout(autoScrollReleaseTimeoutRef.current);
+    }
+
+    isAutoScrollingRef.current = true;
+    container.scrollTo({ top: targetTop, behavior });
+    autoScrollReleaseTimeoutRef.current = window.setTimeout(
+      () => {
+        isAutoScrollingRef.current = false;
+        autoScrollReleaseTimeoutRef.current = null;
+      },
+      behavior === 'smooth' ? 700 : 80,
+    );
+
+    return true;
+  }, []);
+
+  const resumeAutoFollow = useCallback(() => {
+    if (userScrollTimeoutRef.current !== null) {
+      window.clearTimeout(userScrollTimeoutRef.current);
+      userScrollTimeoutRef.current = null;
+    }
+
+    isUserScrollingRef.current = false;
+    setIsUserScrolling(false);
+    setShowBackToCurrent(false);
+    lastAutoScrolledKeyRef.current = null;
+    centerActiveLine('smooth');
+  }, [centerActiveLine]);
+
+  const suspendAutoFollow = useCallback(() => {
+    if (activeLineIndexRef.current < 0) {
       return;
     }
 
-    activeLineRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  }, [activeLineIndex, lyrics?.songId]);
+    if (autoScrollReleaseTimeoutRef.current !== null) {
+      window.clearTimeout(autoScrollReleaseTimeoutRef.current);
+      autoScrollReleaseTimeoutRef.current = null;
+    }
+
+    isAutoScrollingRef.current = false;
+    isUserScrollingRef.current = true;
+    setIsUserScrolling(true);
+    setShowBackToCurrent(!isActiveLineNearCenter());
+
+    if (userScrollTimeoutRef.current !== null) {
+      window.clearTimeout(userScrollTimeoutRef.current);
+    }
+
+    userScrollTimeoutRef.current = window.setTimeout(() => {
+      isUserScrollingRef.current = false;
+      setIsUserScrolling(false);
+      setShowBackToCurrent(false);
+      lastAutoScrolledKeyRef.current = null;
+      centerActiveLine('smooth');
+    }, 5000);
+  }, [centerActiveLine, isActiveLineNearCenter]);
+
+  const handleLyricsScroll = useCallback(() => {
+    if (isAutoScrollingRef.current) {
+      return;
+    }
+
+    suspendAutoFollow();
+  }, [suspendAutoFollow]);
+
+  useEffect(() => {
+    const container = lyricsContainerRef.current;
+    lastAutoScrolledKeyRef.current = null;
+    isUserScrollingRef.current = false;
+    setIsUserScrolling(false);
+    setShowBackToCurrent(false);
+
+    if (userScrollTimeoutRef.current !== null) {
+      window.clearTimeout(userScrollTimeoutRef.current);
+      userScrollTimeoutRef.current = null;
+    }
+
+    if (!container) {
+      return;
+    }
+
+    if (autoScrollReleaseTimeoutRef.current !== null) {
+      window.clearTimeout(autoScrollReleaseTimeoutRef.current);
+      autoScrollReleaseTimeoutRef.current = null;
+    }
+
+    isAutoScrollingRef.current = true;
+    container.scrollTo({ top: 0, behavior: 'auto' });
+    autoScrollReleaseTimeoutRef.current = window.setTimeout(() => {
+      isAutoScrollingRef.current = false;
+      autoScrollReleaseTimeoutRef.current = null;
+    }, 80);
+  }, [lyricsKey]);
+
+  useEffect(() => {
+    if (activeLineIndex < 0 || timedLines.length === 0) {
+      return;
+    }
+
+    if (isUserScrollingRef.current) {
+      setShowBackToCurrent(!isActiveLineNearCenter());
+      return;
+    }
+
+    const autoScrollKey = `${lyricsKey}:${activeLineIndex}`;
+    if (lastAutoScrolledKeyRef.current === autoScrollKey) {
+      return;
+    }
+
+    lastAutoScrolledKeyRef.current = autoScrollKey;
+    setShowBackToCurrent(false);
+    centerActiveLine('smooth');
+  }, [activeLineIndex, centerActiveLine, isActiveLineNearCenter, lyricsKey, timedLines.length]);
+
+  useEffect(() => {
+    return () => {
+      if (userScrollTimeoutRef.current !== null) {
+        window.clearTimeout(userScrollTimeoutRef.current);
+      }
+
+      if (autoScrollReleaseTimeoutRef.current !== null) {
+        window.clearTimeout(autoScrollReleaseTimeoutRef.current);
+      }
+    };
+  }, []);
 
   return (
     <section
       aria-label="Lyrics"
-      className="flex min-h-[340px] flex-col rounded-[28px] border border-white/10 bg-white/[0.08] p-5 shadow-2xl backdrop-blur-2xl sm:p-6"
+      className="flex h-[min(64vh,620px)] min-h-[360px] flex-col rounded-[28px] border border-white/10 bg-white/[0.08] p-5 shadow-2xl backdrop-blur-2xl sm:p-6"
+      data-follow-paused={isUserScrolling ? 'true' : undefined}
     >
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
@@ -129,36 +300,69 @@ export function LyricsPanel({ song }: LyricsPanelProps) {
           Loading lyrics...
         </div>
       ) : timedLines.length > 0 ? (
-        <div className="min-h-0 flex-1 overflow-y-auto pr-2 scrollbar-soft">
-          <div className="flex flex-col gap-1 py-8">
-            {timedLines.map((line, index) => {
-              const active = index === activeLineIndex;
+        <div className="relative min-h-0 flex-1 overflow-hidden rounded-[22px]">
+          <div
+            ref={lyricsContainerRef}
+            className="lyrics-scroll-mask h-full overflow-y-auto pr-2 scrollbar-soft"
+            onPointerDown={suspendAutoFollow}
+            onScroll={handleLyricsScroll}
+            onTouchStart={suspendAutoFollow}
+            onWheel={suspendAutoFollow}
+          >
+            <div className="flex flex-col gap-2 py-8">
+              {timedLines.map((line, index) => {
+                const active = index === activeLineIndex;
+                const distance = activeLineIndex >= 0 ? Math.abs(index - activeLineIndex) : 3;
 
-              return (
-                <div
-                  key={`${line.time}-${index}`}
-                  ref={(node) => {
-                    if (active) {
-                      activeLineRef.current = node;
-                    }
-                  }}
-                  className={clsx(
-                    'rounded-2xl border px-4 py-2 text-lg transition duration-200',
-                    active
-                      ? 'border-white/14 bg-white/12 font-semibold text-white shadow-sm'
-                      : 'border-transparent font-medium text-white/40',
-                  )}
-                  aria-current={active ? 'true' : undefined}
-                >
-                  <span className="mr-3 text-xs font-semibold text-white/30">{formatDuration(line.time)}</span>
-                  {line.text}
-                </div>
-              );
-            })}
+                return (
+                  <div
+                    key={`${line.time}-${index}`}
+                    ref={(node) => {
+                      lineRefs.current[index] = node;
+                    }}
+                    className={clsx(
+                      'lyric-line border py-2.5 pl-6 pr-4 text-lg leading-8',
+                      active
+                        ? 'lyric-line-active text-xl font-semibold'
+                        : [
+                            'border-transparent font-medium',
+                            distance === 1
+                              ? 'text-white/58'
+                              : distance === 2
+                                ? 'text-white/43'
+                                : 'text-white/30',
+                          ],
+                    )}
+                    aria-current={active ? 'true' : undefined}
+                  >
+                    <span
+                      className={clsx(
+                        'mr-3 text-xs font-semibold transition',
+                        active ? 'text-accent' : 'text-white/28',
+                      )}
+                    >
+                      {formatDuration(line.time)}
+                    </span>
+                    {line.text}
+                  </div>
+                );
+              })}
+            </div>
           </div>
+
+          {showBackToCurrent ? (
+            <button
+              className="absolute bottom-3 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white shadow-2xl ring-1 ring-white/16 transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35"
+              onClick={resumeAutoFollow}
+              type="button"
+            >
+              <LocateFixed size={14} />
+              Back to current line
+            </button>
+          ) : null}
         </div>
       ) : lyrics ? (
-        <div className="min-h-0 flex-1 overflow-y-auto pr-2 scrollbar-soft">
+        <div className="lyrics-scroll-mask min-h-0 flex-1 overflow-y-auto pr-2 scrollbar-soft">
           <p className="mb-4 rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3 text-sm font-semibold text-white/66">
             No timed lyrics found
           </p>
