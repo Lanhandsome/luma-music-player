@@ -12,7 +12,7 @@ Target platform:
 Current release metadata:
 
 - Product name: `Luma Music Player`
-- Version: `0.3.4`
+- Version: `0.3.6`
 - Bundle identifier: `com.luma.musicplayer`
 - Publisher: `Luma Music Player`
 - Windows installer target: NSIS, current-user install mode
@@ -70,25 +70,33 @@ NSIS output location:
 src-tauri/target/release/bundle/nsis/
 ```
 
-Generated installer for version `0.3.4`:
+Generated installer for version `0.3.6`:
 
 ```text
-Luma Music Player_0.3.4_x64-setup.exe
+Luma Music Player_0.3.6_x64-setup.exe
 ```
 
 Current verified artifact:
 
 ```text
-D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.4_x64-setup.exe
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.6_x64-setup.exe
 ```
 
 Artifact details from the local build:
 
 ```text
-Size: 36,608,394 bytes
-SHA256: 221A0A0FA5D9DA09C55FBE40328212C854B684DA9A14E1B2D44B1FE9961A0454
+Size: 36,614,028 bytes
+SHA256: A503639E82E7573C6FF7E50C1DA3C9262889F002BD7AA371E0D35544BD75A847
 Signature: NotSigned
 ```
+
+## v0.3.6 Appearance Patch Scope
+
+- Settings > Appearance supports Dark, Light, and System themes.
+- Accent color presets are `rose`, `violet`, `blue`, `emerald`, and `amber`.
+- Desktop mode persists appearance settings in the existing SQLite `settings` table as `appearance_settings`.
+- Web/Demo mode persists appearance settings in `localStorage`.
+- This release does not change SQLite table structures, playback logic, lyrics logic, scan/import logic, playlist logic, dependencies, code signing, or auto-update behavior.
 
 Tauri build artifacts under `src-tauri/target/` are ignored by Git and should not be committed.
 
@@ -143,7 +151,7 @@ This keeps the installer smaller, but first install on machines without WebView2
 - Code signing is not configured. Windows SmartScreen may warn on first installs.
 - The current build target is NSIS only. MSI can be added later if required.
 - Startup auto-launch is still a disabled Settings placeholder.
-- Online lyric APIs, automatic lyric download, lyric scraping, iOS, cloud sync, and installer auto-update are out of scope for version `0.3.0`.
+- Online lyric APIs, automatic lyric download, lyric scraping, iOS, cloud sync, and installer auto-update are out of scope for version `0.3.6`.
 - If monitor layout changes heavily, a saved window position may need manual reset from SQLite `settings.window_state`.
 - On networks with unstable GitHub access, the first NSIS bundle run may time out while downloading Tauri's NSIS tools. Retrying usually works after the tools are cached under `%LOCALAPPDATA%\tauri\NSIS`.
 

@@ -4,13 +4,13 @@ Last updated: 2026-05-04
 
 ## Current Stable Release
 
-- Current stable version: `v0.3.4`.
-- `v0.3.4` is the latest verified icon refresh patch release.
-- Release focus: replacing the app icon with the purple/pink/blue neon moon, vinyl record, and music-note artwork.
-- `v0.3.4` preserves the v0.3.3 UI polish, v0.3.2 large-library performance cleanup, v0.3.1 Next/Previous playback resume fix, and v0.3.0 manual `.lrc` import and synced lyrics behavior.
-- `v0.3.4` does not change existing SQLite table structures.
-- Current installer: `D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.4_x64-setup.exe`
-- Current installer SHA256: `221A0A0FA5D9DA09C55FBE40328212C854B684DA9A14E1B2D44B1FE9961A0454`
+- Current stable version: `v0.3.6`.
+- `v0.3.6` is the latest verified appearance patch release.
+- Release focus: Settings > Appearance support for Dark, Light, System, and accent presets.
+- `v0.3.6` persists Desktop appearance settings through the existing SQLite `settings.appearance_settings` record and uses `localStorage` in Web/Demo mode.
+- `v0.3.6` preserves existing playback, queue, lyrics, scan/import, playlist logic, dependency versions, user media files, and existing SQLite table structures.
+- Current installer: `D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.6_x64-setup.exe`
+- Current installer SHA256: `A503639E82E7573C6FF7E50C1DA3C9262889F002BD7AA371E0D35544BD75A847`
 - Signature status: `NotSigned`
 
 ## v0.3.4 Icon Refresh Checkpoint
@@ -24,14 +24,16 @@ Last updated: 2026-05-04
 
 ## Appearance Theme and Accent Checkpoint
 
-- Status: implemented in the current working tree; not packaged and no version bump has been made.
+- Status: verified and packaged as `v0.3.6`.
+- Version numbers are `0.3.6`.
 - Scope: Settings > Appearance now supports `dark`, `light`, and `system` themes plus `rose`, `violet`, `blue`, `emerald`, and `amber` accent presets.
 - Theme and accent changes apply immediately through `document.documentElement` data attributes and CSS variables.
 - System theme uses `prefers-color-scheme` and updates when the OS light/dark preference changes.
 - Desktop mode persists appearance settings as the `appearance_settings` key in the existing SQLite `settings` table.
 - Web/Demo mode persists appearance settings in `localStorage` under `luma-music-player.appearance` and does not call Tauri APIs.
 - No SQLite table structure changes were made. Existing `songs`, `lyrics`, `playlists`, `playlist_songs`, settings, playback state, real music files, and real `.lrc` files are preserved.
-- Validation on 2026-05-04: `npm run typecheck`, `npm run build`, `cargo check --manifest-path src-tauri/Cargo.toml`, and `docker compose config` passed. Web/Demo headless Chrome CDP smoke passed for Dark/Light/System clicks, system media emulation, accent switching, localStorage persistence, Sidebar active accent, PlayerBar progress accent, and Now Playing/Lyrics readability.
+- Validation on 2026-05-04: `npm run typecheck`, `npm run build`, `cargo check --manifest-path src-tauri/Cargo.toml`, `npm run tauri build`, and `docker compose config` passed. Web/Demo headless Chrome CDP smoke passed for Dark/Light/System clicks, system media emulation, accent switching, localStorage persistence, Sidebar active accent, PlayerBar progress accent, and Now Playing/Lyrics readability.
+- Release artifact: `D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.6_x64-setup.exe`, size `36,614,028` bytes, SHA256 `A503639E82E7573C6FF7E50C1DA3C9262889F002BD7AA371E0D35544BD75A847`, signature `NotSigned`.
 
 ## Playlist Management Fix Checkpoint
 

@@ -40,12 +40,22 @@ Validation result - 2026-05-04:
 - `docker compose config`: passed.
 - Release exe / NSIS installer icon extraction: passed; both extracted icons match the new purple/pink/blue neon icon.
 
-## Appearance Theme and Accent Validation
+## v0.3.6 Appearance Theme and Accent Patch Validation
 
 Scope:
 
-- Focused Settings > Appearance theme and accent implementation.
-- No dependency upgrades, version bump, packaging, playback changes, lyrics changes, scan/import changes, playlist logic changes, SQLite table structure changes, database reset, or media-file deletion.
+- Focused Settings > Appearance theme and accent release build.
+- Version numbers are `0.3.6`.
+- No dependency upgrades, playback changes, lyrics changes, scan/import changes, playlist logic changes, SQLite table structure changes, database reset, code signing, auto-update, or media-file deletion.
+
+Release artifact:
+
+```text
+D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.6_x64-setup.exe
+Size: 36,614,028 bytes
+SHA256: A503639E82E7573C6FF7E50C1DA3C9262889F002BD7AA371E0D35544BD75A847
+Signature: NotSigned
+```
 
 Manual appearance checks:
 
@@ -65,6 +75,7 @@ Required command validation:
 npm run typecheck
 npm run build
 cargo check --manifest-path src-tauri/Cargo.toml
+npm run tauri build
 docker compose config
 ```
 
@@ -73,6 +84,7 @@ Validation result - 2026-05-04:
 - `npm run typecheck`: passed.
 - `npm run build`: passed.
 - `cargo check --manifest-path src-tauri/Cargo.toml`: passed.
+- `npm run tauri build`: passed and produced `Luma Music Player_0.3.6_x64-setup.exe`.
 - `docker compose config`: passed.
 - Web/Demo headless Chrome CDP smoke: passed. Confirmed `window.__TAURI_INTERNALS__` was false, Dark/Light/System were clickable, coming-soon labels were removed, System followed emulated light and dark `prefers-color-scheme`, all five accent presets changed `data-accent`, PlayerBar progress `accent-color` followed the preset, Sidebar active background followed the preset, `localStorage` persisted `{ "theme": "system", "accentColor": "amber" }`, reload restored the saved settings, and Now Playing/Lyrics remained readable in light mode.
 - Desktop command surface was checked through `cargo check` and Tauri command registration. Appearance settings reuse the existing key/value `settings` table and do not change `songs`, `playlists`, `playlist_songs`, or `lyrics`.

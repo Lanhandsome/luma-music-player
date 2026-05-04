@@ -1,5 +1,15 @@
 # Luma Music Player
 
+Current release: `v0.3.6` appearance patch.
+
+## v0.3.6 Appearance Patch
+
+- Settings > Appearance supports Dark, Light, and System themes.
+- Accent color presets: rose, violet, blue, emerald, and amber.
+- Desktop mode persists appearance settings in the existing SQLite `settings` table as `appearance_settings`.
+- Web/Demo mode persists appearance settings with the `localStorage` fallback key `luma-music-player.appearance`.
+- This patch does not change SQLite table structures, playback logic, lyrics logic, scan/import logic, playlist logic, dependencies, code signing, auto-update behavior, real music files, or real `.lrc` files.
+
 一个跨平台音乐播放器 MVP。前端使用 React + TypeScript + Vite + Tailwind CSS，状态管理使用 Zustand，桌面端使用 Tauri v2，Web 端可通过 Docker + Nginx 部署。
 
 当前 Windows 桌面端已经支持本地音乐库：手动导入音频文件、扫描音乐文件夹、Rust 侧解析 metadata、SQLite 持久化曲库、missing 状态同步，并通过 `tauri-plugin-persisted-scope` 保证应用重启后仍可访问和播放已授权的本地音乐。
