@@ -85,8 +85,8 @@ D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.3_x64-
 Artifact details from the local build:
 
 ```text
-Size: 36,609,237 bytes
-SHA256: 73A730DE10974A26697FA3D57A61D9AF73A9B39D575BFDF9EEFE3F1981B0BF27
+Size: 36,607,712 bytes
+SHA256: 32526663F5BBD199081BFF31CCEEF21787EE3DD0B88941614EF160D8246F39F3
 Signature: NotSigned
 ```
 
@@ -626,8 +626,8 @@ Current v0.3.3 installer:
 
 ```text
 D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.3_x64-setup.exe
-Size: 36,609,237 bytes
-SHA256: 73A730DE10974A26697FA3D57A61D9AF73A9B39D575BFDF9EEFE3F1981B0BF27
+Size: 36,607,712 bytes
+SHA256: 32526663F5BBD199081BFF31CCEEF21787EE3DD0B88941614EF160D8246F39F3
 Signature: NotSigned
 ```
 
