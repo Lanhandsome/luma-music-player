@@ -43,7 +43,7 @@ This avoids requiring MSI/WiX tooling during the first Windows release preparati
 
 ## App Icon
 
-The app icon is original project artwork, generated from:
+The app icon is original project artwork using a purple/pink/blue neon moon, vinyl record, and music-note style. It is generated from the source artwork at `src-tauri/icons/source-icon.png` with:
 
 ```bash
 python scripts/generate-icons.py
@@ -54,11 +54,13 @@ Generated Tauri icon files:
 - `src-tauri/icons/32x32.png`
 - `src-tauri/icons/128x128.png`
 - `src-tauri/icons/128x128@2x.png`
+- `src-tauri/icons/256x256.png`
 - `src-tauri/icons/icon.ico`
 - `src-tauri/icons/icon.png`
+- `src-tauri/icons/source-icon.png`
 - `src-tauri/icons/icon.svg`
 
-The icon uses a dark rounded-square background, a red/pink record shape, and a music-note mark. It does not use Apple logos or Apple official artwork.
+The icon uses a dark rounded-square background, neon crescent moon, black vinyl record, and gradient music-note mark. It does not use Apple logos or Apple official artwork.
 
 ## Installer Output
 
@@ -83,8 +85,8 @@ D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.3_x64-
 Artifact details from the local build:
 
 ```text
-Size: 36,553,964 bytes
-SHA256: 2C6FBB3CFF212676267EF86749F307DBC4AE8B3752952AE91511517B059FE93A
+Size: 36,609,237 bytes
+SHA256: 73A730DE10974A26697FA3D57A61D9AF73A9B39D575BFDF9EEFE3F1981B0BF27
 Signature: NotSigned
 ```
 
@@ -624,8 +626,8 @@ Current v0.3.3 installer:
 
 ```text
 D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.3_x64-setup.exe
-Size: 36,553,964 bytes
-SHA256: 2C6FBB3CFF212676267EF86749F307DBC4AE8B3752952AE91511517B059FE93A
+Size: 36,609,237 bytes
+SHA256: 73A730DE10974A26697FA3D57A61D9AF73A9B39D575BFDF9EEFE3F1981B0BF27
 Signature: NotSigned
 ```
 

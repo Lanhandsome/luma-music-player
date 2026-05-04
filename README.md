@@ -364,6 +364,12 @@ The expected filename pattern is:
 Luma Music Player_0.3.3_x64-setup.exe
 ```
 
+App icon assets are generated from the purple/pink/blue neon moon, vinyl record, and music-note artwork in `src-tauri/icons/source-icon.png`. Regenerate the Windows/Tauri icon set with:
+
+```bash
+python scripts/generate-icons.py
+```
+
 The installer uses a current-user NSIS install and WebView2 download bootstrapper. Installing, uninstalling, deleting playlists, resetting the SQLite library, or removing songs from the app does not delete real music files from the user's disk.
 
 Release build and installation verification details are in [RELEASE.md](./RELEASE.md).
@@ -560,8 +566,8 @@ Expected v0.3.3 NSIS build:
 
 ```text
 D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.3_x64-setup.exe
-Size: 36,553,964 bytes
-SHA256: 2C6FBB3CFF212676267EF86749F307DBC4AE8B3752952AE91511517B059FE93A
+Size: 36,609,237 bytes
+SHA256: 73A730DE10974A26697FA3D57A61D9AF73A9B39D575BFDF9EEFE3F1981B0BF27
 Signature: NotSigned
 ```
 
@@ -580,8 +586,8 @@ Current Windows installer:
 
 ```text
 D:\musicplayer\src-tauri\target\release\bundle\nsis\Luma Music Player_0.3.3_x64-setup.exe
-Size: 36,553,964 bytes
-SHA256: 2C6FBB3CFF212676267EF86749F307DBC4AE8B3752952AE91511517B059FE93A
+Size: 36,609,237 bytes
+SHA256: 73A730DE10974A26697FA3D57A61D9AF73A9B39D575BFDF9EEFE3F1981B0BF27
 Signature: NotSigned
 ```
 

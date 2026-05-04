@@ -1,19 +1,30 @@
 <svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="1024" height="1024" rx="220" fill="url(#bg)"/>
-  <circle cx="515" cy="505" r="360" fill="#ff3169"/>
-  <circle cx="538" cy="522" r="308" fill="#b12294" fill-opacity="0.82"/>
-  <circle cx="532" cy="518" r="198" fill="#121521" fill-opacity="0.94"/>
-  <circle cx="532" cy="518" r="78" fill="#ffdce8"/>
-  <path d="M260 617a285 285 0 0 1 423-270" stroke="#fff3f8" stroke-width="30" stroke-linecap="round" opacity=".55"/>
-  <path d="M575 250h60v385h-60z" fill="#fff6fa"/>
-  <path d="M415 300h220v65H415z" fill="#fff6fa"/>
-  <path d="M415 300h60v270h-60z" fill="#fff6fa"/>
-  <ellipse cx="413" cy="618" rx="88" ry="88" fill="#fff6fa"/>
-  <ellipse cx="603" cy="698" rx="98" ry="98" fill="#ff84b1"/>
+  <rect width="1024" height="1024" rx="190" fill="url(#bg)"/>
+  <path d="M514 181c-190 0-344 154-344 344s154 344 344 344c96 0 183-39 245-102-49 28-106 45-167 45-183 0-331-148-331-331 0-118 62-222 155-281a344 344 0 0 1 98-19Z" fill="url(#moon)"/>
+  <circle cx="580" cy="490" r="292" fill="#050717" stroke="#44207d" stroke-opacity=".65" stroke-width="6"/>
+  <circle cx="580" cy="490" r="230" stroke="#7d3db6" stroke-opacity=".34" stroke-width="3"/>
+  <circle cx="580" cy="490" r="185" stroke="#315abf" stroke-opacity=".25" stroke-width="3"/>
+  <circle cx="523" cy="513" r="61" fill="#140e27" stroke="#bf34e6" stroke-opacity=".72" stroke-width="6"/>
+  <path d="M628 240h49v398h-49z" fill="url(#note)"/>
+  <ellipse cx="582" cy="688" rx="84" ry="78" fill="url(#note)"/>
+  <path d="M660 244c82 22 142 96 129 171-9 52-43 114-111 185V410c-24-39-36-96-18-166Z" fill="url(#note)"/>
+  <path d="M191 178 205 215 243 228 205 241 191 279 178 241 139 228 178 215Z" fill="#ffc8ff"/>
+  <path d="M850 795 863 831 900 844 863 856 850 893 837 856 800 844 837 831Z" fill="#d8c8ff"/>
   <defs>
-    <linearGradient id="bg" x1="0" x2="1024" y1="0" y2="1024" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#151724"/>
-      <stop offset="1" stop-color="#080a12"/>
+    <linearGradient id="bg" x1="102" y1="58" x2="909" y2="945" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#090816"/>
+      <stop offset=".5" stop-color="#151136"/>
+      <stop offset="1" stop-color="#05091d"/>
+    </linearGradient>
+    <linearGradient id="moon" x1="178" y1="235" x2="771" y2="875" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff6ba5"/>
+      <stop offset=".55" stop-color="#c23cff"/>
+      <stop offset="1" stop-color="#3f86ff"/>
+    </linearGradient>
+    <linearGradient id="note" x1="516" y1="732" x2="780" y2="268" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff54ba"/>
+      <stop offset=".52" stop-color="#b66dff"/>
+      <stop offset="1" stop-color="#8ae6ff"/>
     </linearGradient>
   </defs>
 </svg>
