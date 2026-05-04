@@ -26,9 +26,7 @@ Run from the repository root:
 npm install
 npm run typecheck
 npm run build
-cd src-tauri
-cargo check
-cd ..
+cargo check --manifest-path src-tauri/Cargo.toml
 npm run tauri -- info
 npm run tauri build
 ```
@@ -182,7 +180,7 @@ Before tagging a release:
 
 - `npm run typecheck` passes.
 - `npm run build` passes.
-- `cargo check` passes in `src-tauri`.
+- `cargo check --manifest-path src-tauri/Cargo.toml` passes.
 - `npm run tauri -- info` runs without environment errors.
 - `npm run tauri build` generates the NSIS installer.
 - Manual installation smoke test passes.

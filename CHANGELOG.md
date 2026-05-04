@@ -22,7 +22,7 @@ Current stable release: `v0.3.7`
 - Preserved existing playback, lyrics, scan/import logic, playlist logic, dependencies, SQLite table structures, and user media files.
 - Did not add code signing, auto-update, dependency upgrades, or SQLite schema changes.
 
-## Unreleased - Playlist Management Fix
+## v0.3.5 - Playlist Interaction Fix
 
 - Improved Playlists creation with trimmed names, required-name blocking, duplicate-name blocking, loading state, immediate detail navigation, and short-lived success/error feedback.
 - Improved playlist detail management with editable name/description, created/updated metadata display, empty-playlist guidance, disabled empty Play action, and confirmed delete/clear actions.

@@ -4,7 +4,7 @@ Use this checklist for every Luma Music Player release or hotfix.
 
 ## Scope Lock
 
-- Confirm the release version and target tag, for example `v0.3.1`.
+- Confirm the release version and target tag, for example `v0.3.7`.
 - Confirm no unrelated feature work is included.
 - Confirm SQLite schema changes are intentional and documented.
 - Confirm no database reset, real music file deletion, or real `.lrc` file deletion is part of the release.
@@ -29,9 +29,7 @@ Run from the repository root unless noted:
 ```bash
 npm run typecheck
 npm run build
-cd src-tauri
-cargo check
-cd ..
+cargo check --manifest-path src-tauri/Cargo.toml
 npm run tauri -- info
 npm run tauri build
 docker compose config
@@ -46,7 +44,8 @@ docker compose config
 5. Confirm imported/scanned songs still play.
 6. Confirm playlists, liked songs, recently played, playback state, and lyrics records still load.
 7. For lyric releases, confirm imported `.lrc` lyrics still display after restart.
-8. For playback hotfixes, confirm PlayerBar and Now Playing controls use the same playback behavior.
+8. For lyrics UX releases, confirm the active lyric stays near center, manual scroll pauses following, and `Back to current line` restores following.
+9. For playback hotfixes, confirm PlayerBar and Now Playing controls use the same playback behavior.
 
 ## Artifact Record
 
@@ -103,3 +102,4 @@ git tag -a v<version> -m "Luma Music Player v<version>"
 - Attach the NSIS installer.
 - Include the SHA256 and `NotSigned` notice.
 - Include the WebView2 download bootstrapper note.
+- Confirm the release page links to the same tag and does not upload installers from `src-tauri/target` under a different filename without updating SHA256.
